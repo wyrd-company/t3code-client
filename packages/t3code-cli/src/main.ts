@@ -3,11 +3,14 @@
 //   implements: command-line
 // ---
 import { CommanderError, type Command } from "commander";
+import { ProfileManager } from "@wyrd-company/t3code-lib";
 import { createInvocation, type Invocation } from "./context.ts";
 import { exitCodeFor, failureFor, UnimplementedCommandError } from "./errors.ts";
 import { checkNode } from "./options.ts";
 import { emptyExecution, Output, type OutputSink } from "./output.ts";
 import { registerCommands, type CommandHandlers, type CommandSurface } from "./registration.ts";
+import { loadSettings } from "./settings/load.ts";
+import { configuredProfiles, redactSettings } from "./settings/configuredProfiles.ts";
 import { packageVersions, reportVersion } from "./version.ts";
 
 export type InvocationHandler = (
@@ -65,7 +68,13 @@ export async function main(
               selected.name() === "wait" ||
               (selected.name() === "start" && argv.includes("--wait"));
           });
-        if (!command.commands.length && path !== "version" && !paths.includes(path))
+        if (
+          !command.commands.length &&
+          path !== "version" &&
+          path !== "config validate" &&
+          path !== "config show" &&
+          !paths.includes(path)
+        )
           command.description(`${command.description()} [implementation pending]`);
         if (command.commands.length) install(command.commands, `${path} `);
         else
@@ -76,12 +85,28 @@ export async function main(
               options["json"] === true,
               path === "requests watch" || options["stream"] === true,
             );
-            invocation = createInvocation(options, output, undefined, versions.cli);
             execution =
               path === "run" ||
               path === "thread send" ||
               path === "thread wait" ||
               (path === "thread start" && options["wait"] === true);
+            const profiles = new ProfileManager();
+            const settings = await loadSettings(profiles.configDir, options);
+            if (path === "config validate") {
+              output.finish({ data: { valid: true }, exitCode: 0 }, "Configuration is valid.");
+              return;
+            }
+            if (path === "config show") {
+              const data = redactSettings(settings);
+              output.finish({ data, exitCode: 0 }, JSON.stringify(data, null, 2));
+              return;
+            }
+            invocation = createInvocation(
+              options,
+              output,
+              configuredProfiles(profiles, settings),
+              versions.cli,
+            );
             if (path === "version") await reportVersion(invocation);
             else if (paths.includes(path)) await handlers[path]!(args, selected, invocation);
             else throw new UnimplementedCommandError();

@@ -94,10 +94,10 @@ string. A client that omits it sees a reference as a saved, redacted secret.</p>
 <dt><a href="#HTTP_USAGE_LIMIT_SOURCES_CAPABILITY">HTTP_USAGE_LIMIT_SOURCES_CAPABILITY</a></dt>
 <dd><p>Usage limit sources may be of kind <code>http</code>, not only <code>cliproxy</code>; without it they are left out.</p>
 </dd>
-<dt><a href="#OrchestrationProjectShell">OrchestrationProjectShell</a></dt>
+<dt><a href="https://wyrd.foo/docs/t3c/library-types-2#OrchestrationProjectShell">OrchestrationProjectShell</a></dt>
 <dd><p>Project summary shared by the shell and the application project APIs.</p>
 </dd>
-<dt><a href="#ProjectMutation">ProjectMutation</a></dt>
+<dt><a href="https://wyrd.foo/docs/t3c/library-types-2#ProjectMutation">ProjectMutation</a></dt>
 <dd><p>What <code>projects.mutate</code> and <code>POST /api/projects/mutate</code> accept.</p>
 </dd>
 <dt><a href="https://wyrd.foo/docs/t3c/library-types-2#UsageDay">UsageDay</a></dt>
@@ -115,6 +115,16 @@ tokens. <code>reasoningTokens</code> is a subset of <code>outputTokens</code>; n
 ## Functions
 
 <dl>
+<dt><a href="https://wyrd.foo/docs/t3c/library-types-2#vaultCredentialSource">vaultCredentialSource()</a></dt>
+<dd><p>Store profile credentials in OpenBao or Vault KV v2, including proof-bound keys.</p>
+<pre><code class="language-ts">export function vaultCredentialSource(options: VaultCredentialSourceOptions): CredentialSource;
+</code></pre>
+</dd>
+<dt><a href="https://wyrd.foo/docs/t3c/library-types-2#normalizeVaultAddress">normalizeVaultAddress()</a></dt>
+<dd><p>Canonicalize an HTTPS origin and optional base path, or resolve a Unix socket path.</p>
+<pre><code class="language-ts">export function normalizeVaultAddress(address: string, directory = process.cwd()): string;
+</code></pre>
+</dd>
 <dt><a href="https://wyrd.foo/docs/t3c/library-types-2#assetUrlParams">assetUrlParams()</a></dt>
 <dd><p>The <code>assets.read</code> params of a <code>relativeUrl</code> from <code>assets.createUrl</code>.</p>
 <pre><code class="language-ts">export function assetUrlParams(relativeUrl: string): { token: string; path: string };
@@ -472,19 +482,5 @@ string. A client that omits it sees a reference as a saved, redacted secret.
 ## HTTP\_USAGE\_LIMIT\_SOURCES\_CAPABILITY
 
 Usage limit sources may be of kind `http`, not only `cliproxy`; without it they are left out.
-
-**Kind**: global constant  
-<a name="OrchestrationProjectShell"></a>
-
-## OrchestrationProjectShell
-
-Project summary shared by the shell and the application project APIs.
-
-**Kind**: global constant  
-<a name="ProjectMutation"></a>
-
-## ProjectMutation
-
-What `projects.mutate` and `POST /api/projects/mutate` accept.
 
 **Kind**: global constant

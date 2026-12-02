@@ -198,9 +198,18 @@ it("wires the command entry point to generate and check the complete output set"
   const scripts = NodePath.join(root, "packages/t3code-cli/scripts");
   const published = NodePath.join(root, "docs/user/t3c");
   await NodeFS.mkdir(scripts, { recursive: true });
-  await NodeFS.mkdir(published, { recursive: true });
+  await NodeFS.mkdir(NodePath.join(published, "assets"), { recursive: true });
+  const specifications = NodePath.join(root, "docs/specifications");
+  await NodeFS.mkdir(specifications, { recursive: true });
+  for (const name of ["configuration.yml", "configuration.schema.v1.json"]) {
+    await NodeFS.copyFile(
+      new URL(`../../docs/specifications/${name}`, import.meta.url),
+      NodePath.join(specifications, name),
+    );
+  }
   for (const filename of [
     "docs.mjs",
+    "configurationReference.mjs",
     "docsProjection.mjs",
     "docsOutputs.mjs",
     "docsNavigation.mjs",
@@ -219,13 +228,23 @@ it("wires the command entry point to generate and check the complete output set"
     "schemaVersion: 1\nproducts:\n  t3c:\n    nav: [{section: Reference, groups: [{group: Commands, pages: [commands]}]}]\n",
   );
   await NodeFS.writeFile(NodePath.join(root, "docs/api.md"), fixture);
+  await NodeFS.writeFile(
+    NodePath.join(root, "package.json"),
+    '{"name":"docs-fixture","private":true}',
+  );
   const run = (args: string[]) =>
     NodeCP.spawnSync(process.execPath, [NodePath.join(scripts, "docs.mjs"), ...args], {
       encoding: "utf8",
     });
   expect(run(["--check"]).status).toBe(1);
-  expect(run([]).status).toBe(0);
+  const build = run([]);
+  expect(build.status, build.stderr).toBe(0);
   expect(run(["--check"]).status).toBe(0);
+  await NodeFS.writeFile(NodePath.join(published, "credential-settings.md"), "stale");
+  const stale = run(["--check"]);
+  expect(stale.status).toBe(1);
+  expect(stale.stderr).toContain("credential-settings.md");
+  expect(run([]).status).toBe(0);
   await NodeFS.unlink(NodePath.join(published, "library-authentication.md"));
   const missing = run(["--check"]);
   expect(missing.status).toBe(1);

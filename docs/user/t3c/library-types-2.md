@@ -10,6 +10,20 @@ relationships:
 
 # Shared types and constants (2)
 
+<a name="OrchestrationProjectShell"></a>
+
+## OrchestrationProjectShell
+
+Project summary shared by the shell and the application project APIs.
+
+**Kind**: global constant  
+<a name="ProjectMutation"></a>
+
+## ProjectMutation
+
+What `projects.mutate` and `POST /api/projects/mutate` accept.
+
+**Kind**: global constant  
 <a name="UsageDay"></a>
 
 ## UsageDay
@@ -32,6 +46,28 @@ tokens. `reasoningTokens` is a subset of `outputTokens`; never add it on top.
 A provider whose lists are absent when they equal the reader's. No defaults fill them.
 
 **Kind**: global constant  
+<a name="vaultCredentialSource"></a>
+
+## vaultCredentialSource()
+
+Store profile credentials in OpenBao or Vault KV v2, including proof-bound keys.
+
+```ts
+export function vaultCredentialSource(options: VaultCredentialSourceOptions): CredentialSource;
+```
+
+**Kind**: global function  
+<a name="normalizeVaultAddress"></a>
+
+## normalizeVaultAddress()
+
+Canonicalize an HTTPS origin and optional base path, or resolve a Unix socket path.
+
+```ts
+export function normalizeVaultAddress(address: string, directory = process.cwd()): string;
+```
+
+**Kind**: global function  
 <a name="assetUrlParams"></a>
 
 ## assetUrlParams()

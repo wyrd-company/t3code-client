@@ -35,6 +35,11 @@ export {
   type StoredCredentials,
 } from "./auth/credentialStore.ts";
 export {
+  vaultCredentialSource,
+  type VaultCredentialSourceOptions,
+} from "./auth/vaultCredentialStore.ts";
+export { normalizeVaultAddress, T3VaultCredentialError } from "./auth/vaultTransport.ts";
+export {
   AuthClient,
   type ExchangePairingTokenOptions,
   type SetAccessTokenOptions,

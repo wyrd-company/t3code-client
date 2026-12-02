@@ -1,0 +1,42 @@
+$schema: https://refinery.systems/ontology/specification
+title: t3c credential configuration
+description: |
+  t3c reads `config.yml` from `$T3C_CONFIG_HOME`, `$XDG_CONFIG_HOME/t3c` or
+  `~/.config/t3c` in that order, using the first applicable directory. A missing
+  default file is allowed. `--config` (or `-c`) selects an explicit file and
+  takes precedence over `T3C_CONFIG`. An explicit file must be readable.
+  The profile registry remains in `config.json` in the normal profile directory.
+
+  Settings apply in ascending precedence from defaults to the selected file,
+  environment variables, and flags. Each source is validated before merging.
+  Relative paths and `unix://` socket paths resolve against the directory of
+  their YAML file, or the working directory for environment variables and flags.
+  A leading `~/` expands to the user's home directory.
+
+  OpenBao and Vault aliases apply when `credential-store` selects `vault`.
+  Within the environment layer the `T3C_` variable wins, then the `BAO_` alias,
+  then the `VAULT_` alias. The `vault.auth` mapping is replaced as a unit.
+  In token mode supply exactly one of `file` and `value`. Supplying a token
+  source through the environment or flags implies token mode if mode is omitted.
+  In none mode omit `token`. An alias token is bound to its corresponding
+  alias address when present. Every other authentication mapping is bound to
+  the address in effect at its own configuration layer. Changing the effective
+  address requires authentication bound to the new address.
+
+  `t3c config validate` and `t3c config show` check the selected configuration
+  without reading token files, contacting Vault or loading profile credentials.
+  `show` redacts direct token values. Use `--json` for structured output.
+format: json-schema
+validation-criteria: >-
+  Use configuration.schema.v1.json to validate each settings layer at runtime.
+  Check flags and environment names against cli-surface.json as part of task
+  check. Generate the configuration reference and downloadable schema from the
+  definition. Check relative socket and token paths, authentication replacement
+  and server binding, redaction, and default file compatibility. Verify the
+  pairing, session import, authenticated command and logout sequence against
+  OpenBao KV v2 and the pinned stock T3 Code server.
+relationships:
+  references:
+    - command-line
+    - library-auth
+    - profiles
