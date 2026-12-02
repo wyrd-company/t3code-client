@@ -1,14 +1,14 @@
 {
   "name": "@wyrd-company/t3code-cli",
-  "version": "0.2.7",
+  "version": "0.2.8",
   "lockfileVersion": 3,
   "requires": true,
   "packages": {
     "": {
       "name": "@wyrd-company/t3code-cli",
-      "version": "0.2.7",
+      "version": "0.2.8",
       "dependencies": {
-        "@wyrd-company/t3code-lib": "0.8.0",
+        "@wyrd-company/t3code-lib": "0.8.1",
         "commander": "^15.0.0",
         "semver": "^7.8.5",
         "yaml": "^2.9.1",
@@ -22,9 +22,9 @@
       }
     },
     "node_modules/@wyrd-company/t3code-lib": {
-      "version": "0.8.0",
-      "resolved": "https://registry.npmjs.org/@wyrd-company/t3code-lib/-/t3code-lib-0.8.0.tgz",
-      "integrity": "sha512-/UxjIXTk5rzXUrtj6sYdAnleHwI7P6O+gV47bBmlOBcOmvah7VUVuusAfOSh1aoSzY6VfAx9NbQvKQom3GulCg==",
+      "version": "0.8.1",
+      "resolved": "https://registry.npmjs.org/@wyrd-company/t3code-lib/-/t3code-lib-0.8.1.tgz",
+      "integrity": "sha512-4OGVKppcAmCveMwEojDrJFpO+j5VysDSeMV9nj+q2roIe6W6c5oHdX1ckKjIal9bYbXGdJoy8eE1K321J9QW8g==",
       "license": "MIT",
       "dependencies": {
         "zod": "^4.6.5"

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.9
+
+### Features
+
+- Support storing t3c profile credentials in OpenBao or Vault KV v2 over HTTPS and Unix sockets.
+
 ## 0.4.8
 
 ### Fixes

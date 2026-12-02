@@ -10,8 +10,8 @@ assets:
 products:
   t3c:
     name: t3c
-    version: 0.2.7
-    docs-version: 0.4.8
+    version: 0.2.8
+    docs-version: 0.4.9
     release-unit: t3code-cli
     tagline: Run T3 Code conversations from your terminal and automation.
     blurb: A Node command-line client and TypeScript library for stock T3 Code. Pair
