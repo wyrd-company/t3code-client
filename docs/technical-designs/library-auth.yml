@@ -64,6 +64,13 @@ proposed-design:
     }
     ```
 
+    `vaultCredentialSource(options)` supplies an OpenBao/Vault KV v2 store for
+    `ProfileManager` via the existing credential source. It uses HTTPS or a
+    Unix socket, validates KV responses, checks the stored server origin, and
+    persists the entire credential record. Clearing a profile removes its KV
+    metadata and versions. Vault failures raise `T3VaultCredentialError` with
+    the storage code and a diagnostic that excludes server response data.
+
     `AuthClient` is the only module that reads or writes the credential store.
     The HTTP and socket transports ask it for the current token through a
     function, never the store directly. `AuthEnvironmentScope` stays a strict

@@ -11,7 +11,10 @@ import {
   T3PreconditionError,
   T3RpcError,
   T3TimeoutError,
+  T3VaultCredentialError,
 } from "@wyrd-company/t3code-lib";
+
+import { ConfigurationError } from "./settings/load.ts";
 
 export class UnimplementedCommandError extends Error {}
 
@@ -81,7 +84,9 @@ export function failureFor(error: unknown, context: ErrorContext = "connection")
     message:
       error instanceof UnimplementedCommandError
         ? "Command implementation pending."
-        : (messages[exitCode] ?? "Command failed."),
+        : error instanceof T3VaultCredentialError || error instanceof ConfigurationError
+          ? error.message
+          : (messages[exitCode] ?? "Command failed."),
     ...(error instanceof T3AuthError && error.requiredScope !== undefined
       ? { requiredScope: error.requiredScope }
       : {}),

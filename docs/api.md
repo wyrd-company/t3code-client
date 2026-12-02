@@ -53,6 +53,9 @@ TypeScript declarations ship with the package.
 <dt><a href="#T3TimeoutError">T3TimeoutError</a></dt>
 <dd><p>A caller-selected wait exceeded its time bound.</p>
 </dd>
+<dt><a href="#T3VaultCredentialError">T3VaultCredentialError</a></dt>
+<dd><p>A credential store failure safe to display, including to a CLI user.</p>
+</dd>
 <dt><a href="#AuthClient">AuthClient</a></dt>
 <dd><p>Auth control plane and the sole owner of credential-store access.</p>
 </dd>
@@ -872,6 +875,16 @@ unrecognised <code>_tag</code> decodes as <code>{ unknown: true, raw }</code>. U
 <pre><code class="language-ts">export function fileCredentialStore(path: string): CredentialStore;
 </code></pre>
 </dd>
+<dt><a href="#vaultCredentialSource">vaultCredentialSource()</a></dt>
+<dd><p>Store profile credentials in OpenBao or Vault KV v2, including proof-bound keys.</p>
+<pre><code class="language-ts">export function vaultCredentialSource(options: VaultCredentialSourceOptions): CredentialSource;
+</code></pre>
+</dd>
+<dt><a href="#normalizeVaultAddress">normalizeVaultAddress()</a></dt>
+<dd><p>Canonicalize an HTTPS origin and optional base path, or resolve a Unix socket path.</p>
+<pre><code class="language-ts">export function normalizeVaultAddress(address: string, directory = process.cwd()): string;
+</code></pre>
+</dd>
 <dt><a href="#generateDpopKey">generateDpopKey()</a></dt>
 <dd><p>Generate a P-256 key. The caller owns it until a token exchange stores it.</p>
 <pre><code class="language-ts">export function generateDpopKey(): DpopPrivateJwk;
@@ -1317,6 +1330,13 @@ A call or stream was cancelled by the caller (abort signal or early return).
 ## T3TimeoutError
 
 A caller-selected wait exceeded its time bound.
+
+**Kind**: global class  
+<a name="T3VaultCredentialError"></a>
+
+## T3VaultCredentialError
+
+A credential store failure safe to display, including to a CLI user.
 
 **Kind**: global class  
 <a name="AuthClient"></a>
@@ -4812,6 +4832,28 @@ Create an atomic JSON credential store with 0600 files; the parent directory mus
 
 ```ts
 export function fileCredentialStore(path: string): CredentialStore;
+```
+
+**Kind**: global function  
+<a name="vaultCredentialSource"></a>
+
+## vaultCredentialSource()
+
+Store profile credentials in OpenBao or Vault KV v2, including proof-bound keys.
+
+```ts
+export function vaultCredentialSource(options: VaultCredentialSourceOptions): CredentialSource;
+```
+
+**Kind**: global function  
+<a name="normalizeVaultAddress"></a>
+
+## normalizeVaultAddress()
+
+Canonicalize an HTTPS origin and optional base path, or resolve a Unix socket path.
+
+```ts
+export function normalizeVaultAddress(address: string, directory = process.cwd()): string;
 ```
 
 **Kind**: global function  

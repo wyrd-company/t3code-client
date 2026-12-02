@@ -10,6 +10,86 @@
   },
   "global-options": [
     {
+      "name": "config",
+      "flags": ["--config", "-c"],
+      "kind": "option",
+      "value": { "type": "file" },
+      "description": "Read CLI settings from this YAML file.",
+      "env-vars": ["T3C_CONFIG"]
+    },
+    {
+      "name": "credential-store",
+      "flags": ["--credential-store"],
+      "kind": "option",
+      "value": {
+        "type": "enum",
+        "values": ["file", "vault"]
+      },
+      "description": "Where t3c keeps saved profile credentials.",
+      "env-vars": ["T3C_CREDENTIAL_STORE"]
+    },
+    {
+      "name": "vault-address",
+      "flags": ["--vault-address"],
+      "kind": "option",
+      "value": {
+        "type": "string"
+      },
+      "description": "Vault HTTPS origin with an optional base path, or unix:// followed by a socket path.",
+      "env-vars": ["T3C_VAULT_ADDRESS", "BAO_ADDR", "VAULT_ADDR"]
+    },
+    {
+      "name": "vault-mount",
+      "flags": ["--vault-mount"],
+      "kind": "option",
+      "value": {
+        "type": "string"
+      },
+      "description": "KV v2 mount, without API prefixes.",
+      "env-vars": ["T3C_VAULT_MOUNT"]
+    },
+    {
+      "name": "vault-path",
+      "flags": ["--vault-path"],
+      "kind": "option",
+      "value": {
+        "type": "string"
+      },
+      "description": "KV path prefix dedicated to this set of profiles.",
+      "env-vars": ["T3C_VAULT_PATH"]
+    },
+    {
+      "name": "vault-ca-file",
+      "flags": ["--vault-ca-file"],
+      "kind": "option",
+      "value": {
+        "type": "file"
+      },
+      "description": "PEM CA bundle for HTTPS. Socket connections ignore it.",
+      "env-vars": ["T3C_VAULT_CA_FILE"]
+    },
+    {
+      "name": "vault-auth-mode",
+      "flags": ["--vault-auth-mode"],
+      "kind": "option",
+      "value": {
+        "type": "enum",
+        "values": ["token", "none"]
+      },
+      "description": "Send a Vault token or rely on authentication outside t3c, such as through a local agent.",
+      "env-vars": ["T3C_VAULT_AUTH_MODE"]
+    },
+    {
+      "name": "vault-auth-token-file",
+      "flags": ["--vault-auth-token-file"],
+      "kind": "option",
+      "value": {
+        "type": "file"
+      },
+      "description": "Read the Vault token from this file, for example an agent token sink or a service credential mount.",
+      "env-vars": ["T3C_VAULT_AUTH_TOKEN_FILE"]
+    },
+    {
       "name": "server",
       "flags": ["--server"],
       "kind": "option",
@@ -1266,6 +1346,19 @@
               }
             }
           ]
+        }
+      ]
+    },
+    {
+      "name": "config",
+      "subcommands": [
+        {
+          "name": "validate",
+          "summary": "Validate the CLI settings without contacting OpenBao or Vault."
+        },
+        {
+          "name": "show",
+          "summary": "Show the effective CLI settings with secret values redacted."
         }
       ]
     },

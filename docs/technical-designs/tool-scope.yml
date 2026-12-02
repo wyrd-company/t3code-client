@@ -345,6 +345,7 @@ proposed-design:
     | `auth status` | Pass: `t3 auth session list` lists server sessions, not t3c profile connection status and selection. | Pass: preflight saved targets before dispatch. |
     | `auth switch` | Pass: stock has no selection operation for t3c client profiles. | Pass: change the default target for steps that use the selected profile. |
     | `auth logout` | Pass: `t3 auth session revoke` revokes a server session, not the client's saved credential. | Pass: remove local target credentials during teardown or rotation. |
+    | `config validate`, `config show` | Pass: stock T3 Code has no t3c credential-store settings. | Pass: check t3c configuration and inspect redacted effective settings without authenticating to an external service. |
     | `server info` | Pass: `t3 doctor` diagnoses installation/runtime health, not the paired server's descriptor and live model catalog. | Pass: choose compatible models and capabilities before launch. |
     | `version` | Pass: `t3 --version` prints its own version, not the CLI/library target and reachable-server comparison. | Pass: diagnose version drift in job logs without gating execution. |
     | `schedule list` | Pass: stock CLI has no schedule inventory command. | Pass: enumerate jobs on a selected server before reconciliation. |

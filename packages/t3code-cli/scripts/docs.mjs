@@ -5,6 +5,7 @@
 // ---
 import * as NodeFSP from "node:fs/promises";
 import * as NodePath from "node:path";
+import { syncConfigurationReference } from "./configurationReference.mjs";
 import { projectReference } from "./docsProjection.mjs";
 import { syncReference } from "./docsOutputs.mjs";
 import { syncNavigation } from "./docsNavigation.mjs";
@@ -15,3 +16,4 @@ const pages = projectReference(content);
 const check = process.argv.includes("--check");
 await syncReference(NodePath.join(repository, "docs/user/t3c"), pages, check);
 await syncNavigation(NodePath.join(repository, "docs/user/docs.yml"), pages, check);
+await syncConfigurationReference(repository, check);

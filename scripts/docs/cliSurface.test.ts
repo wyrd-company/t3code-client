@@ -92,6 +92,8 @@ describe("normative CLI surface content", () => {
       "thread respond": "Answer a user-input request or decide an approval.",
       "project list": "List projects.",
       "project ensure": "Find or create the project for a workspace directory.",
+      "config validate": "Validate the CLI settings without contacting OpenBao or Vault.",
+      "config show": "Show the effective CLI settings with secret values redacted.",
       "auth pair": "Validate and store a server profile credential.",
       "auth status": "Probe every profile and report its metadata and current marker.",
       "auth switch": "Select the current profile.",

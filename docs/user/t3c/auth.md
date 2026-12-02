@@ -66,10 +66,81 @@ Blank environment inputs fall through as defined in the
 [library configuration contract](https://github.com/wyrd-company/t3code-client/blob/main/docs/profiles.md#configuration).
 
 Config and credentials are separate. The config root uses `T3C_CONFIG_HOME`,
-then `$XDG_CONFIG_HOME/t3c`, then `~/.config/t3c`. Each named profile has its own
-0600 credential file. Logout removes the local profile and its credential;
-it does not revoke the upstream session. Removing current clears the current
-selection without choosing another profile.
+then `$XDG_CONFIG_HOME/t3c`, then `~/.config/t3c`. The default store keeps a separate 0600 credential file
+for each profile. Logout clears the credential from the selected store and
+removes the local profile. The upstream T3 Code session remains valid until
+it expires or is revoked on the server. Removing the current profile clears
+the current selection.
+
+## Store credentials in OpenBao or Vault
+
+Add a `config.yml` alongside the profile registry, or point `--config` at a
+settings file. Use a KV v2 mount and a path prefix dedicated to this profile
+registry. The Vault record holds the session token, metadata and any
+proof-bound private key.
+
+```yaml
+credential-store: vault
+vault:
+  address: https://vault.example.com
+  mount: secret
+  path: t3c/team-a
+  auth:
+    mode: token
+    token:
+      file: /run/credentials/vault-token
+```
+
+For a local agent that supplies its own authentication, use its socket and
+set the authentication mode to `none`.
+
+```yaml
+credential-store: vault
+vault:
+  address: unix:///run/openbao/agent.sock
+  path: t3c/team-a
+  auth:
+    mode: none
+```
+
+For HTTPS with a private CA, set `vault.ca-file` to a PEM bundle.
+A token file can come from an agent's token sink or an unattended service's
+credential mount. t3c reads the file when it needs to contact Vault. Restrict
+file and socket access to the intended client. Configure auto-auth or token
+rotation outside t3c. The [credential settings reference](https://wyrd.foo/docs/t3c/credential-settings)
+lists flags, environment variables and precedence.
+
+Grant the token or agent these capabilities, adjusting the mount and path to
+match the settings.
+
+```hcl
+path "secret/data/t3c/team-a/*" {
+  capabilities = ["create", "read", "update"]
+}
+path "secret/metadata/t3c/team-a/*" {
+  capabilities = ["delete"]
+}
+```
+
+The client writes complete records without a check-and-set version. Use a
+mount and prefix without mandatory check-and-set. Vault logout deletes the
+selected profile's KV v2 metadata and all its stored versions. Other profile
+records and the upstream T3 Code session are unaffected.
+
+Run `t3c config validate` and `t3c config show` to check the settings before
+pairing. Then run `t3c auth pair` as above and `t3c auth status` to verify the
+credential works from a new invocation.
+
+To switch an existing profile registry to Vault, choose the backend and pair
+or import credentials again. The local registry contains profile names, URLs
+and defaults. Each of those profiles needs a credential in the selected store.
+To clear an old file-backed profile with `auth logout`, do so before switching
+to Vault. Logout also removes the profile and its defaults. To retain those
+defaults, switch stores and re-pair first, then remove the old credential file.
+
+A Vault storage failure exits 1 and reports the failing operation. The
+configured backend remains in use. A failed write can consume a single-use
+pairing token, in which case retry with a fresh one.
 
 ## Set request watch defaults
 

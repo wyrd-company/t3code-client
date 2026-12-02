@@ -82,9 +82,7 @@ export function fileCredentialStore(path: string): CredentialStore {
           "[redacted]",
         );
       }
-      const result = StoredCredentialsSchema.safeParse(raw);
-      if (!result.success) throw new T3DecodeError(`credential file ${path}`, result.error, raw);
-      return clone(result.data);
+      return checkedStoredCredentials(raw, `credential file ${path}`);
     },
     async save(credentials) {
       const result = StoredCredentialsSchema.safeParse(credentials);
@@ -116,6 +114,15 @@ export function fileCredentialStore(path: string): CredentialStore {
       }
     },
   };
+}
+
+export function checkedStoredCredentials(
+  raw: unknown,
+  source = "stored credentials",
+): StoredCredentials {
+  const result = StoredCredentialsSchema.safeParse(raw);
+  if (!result.success) throw new T3DecodeError(source, result.error, raw);
+  return clone(result.data);
 }
 
 function clone(credentials: {

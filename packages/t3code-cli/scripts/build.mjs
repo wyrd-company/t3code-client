@@ -8,6 +8,10 @@ await NodeFSP.copyFile(
   new URL("../../../docs/specifications/cli-surface.json", import.meta.url),
   new URL("../commandSurface.json", import.meta.url),
 );
+await NodeFSP.copyFile(
+  new URL("../../../docs/specifications/configuration.schema.v1.json", import.meta.url),
+  new URL("../configurationSchema.json", import.meta.url),
+);
 NodeChildProcess.execFileSync("pnpm", ["exec", "tsc", "-p", "tsconfig.build.json"], {
   stdio: "inherit",
 });

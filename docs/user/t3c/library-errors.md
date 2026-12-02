@@ -50,6 +50,9 @@ relationships:
 <dt><a href="#T3TimeoutError">T3TimeoutError</a></dt>
 <dd><p>A caller-selected wait exceeded its time bound.</p>
 </dd>
+<dt><a href="#T3VaultCredentialError">T3VaultCredentialError</a></dt>
+<dd><p>A credential store failure safe to display, including to a CLI user.</p>
+</dd>
 </dl>
 
 ## Constants
@@ -236,6 +239,13 @@ A call or stream was cancelled by the caller (abort signal or early return).
 ## T3TimeoutError
 
 A caller-selected wait exceeded its time bound.
+
+**Kind**: global class  
+<a name="T3VaultCredentialError"></a>
+
+## T3VaultCredentialError
+
+A credential store failure safe to display, including to a CLI user.
 
 **Kind**: global class  
 <a name="RpcErrorRecord"></a>

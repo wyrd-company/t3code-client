@@ -39,7 +39,9 @@ are preserved as supplied. Explicit flags keep their existing input semantics.
 }
 ```
 
-The config has no credentials. Each profile has a separate mode-0600 credential file. Concurrent config writers must be serialized by the caller.
+The config has no credentials. The default store uses a separate mode-0600
+credential file for each profile. Concurrent config writers must be serialized
+by the caller.
 
 Missing config means no profiles. Invalid JSON, an invalid config shape, an
 invalid server URL, or a current name absent from `servers` raises
@@ -150,7 +152,7 @@ Unknown names supplied to `switch` or `logout` remain `T3PreconditionError`.
 
 `list()` returns names and URLs. `getCurrent()` returns the current profile or
 undefined. `switch(name)` requires an existing profile. `logout(name?)` clears
-the selected profile's local credential through `AuthClient` and removes its
+the selected profile's saved credential through `AuthClient` and removes its
 config entry. Without a name it uses current. Removing current clears current
 without selecting another server. Logout does not revoke the upstream session.
 
@@ -172,10 +174,13 @@ await profiles.logout("sample");
 
 `CredentialSource` receives a profile and its default file path, then returns
 an existing `CredentialStore` synchronously or asynchronously. The default calls
-`fileCredentialStore(path)`. A future Vault/OpenBao or keyring integration can
-supply this factory without changing profile resolution. No such client ships
-with the library. Store implementations follow the library's typed-error
-contract: `load`, `save` and `clear` reject with `T3Error` subclasses.
+`fileCredentialStore(path)`. The library also supplies
+`vaultCredentialSource(options)` for OpenBao or Vault KV v2. t3c selects that
+factory when configured for Vault. Other library consumers can pass it
+explicitly. A Vault profile key is the SHA-256 digest of the JSON-encoded
+profile name under the configured prefix. The store checks the record's server
+origin before returning credentials and deletes every KV version on clear.
+Store operations reject with `T3Error` subclasses.
 
 ```ts
 import { ProfileManager, type CredentialSource } from "@wyrd-company/t3code-lib";

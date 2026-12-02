@@ -1,0 +1,29 @@
+$schema: https://refinery.systems/ontology/decision-record
+title: Store external profile credentials in OpenBao or Vault KV v2
+relationships:
+  references:
+    - configuration
+    - library-auth
+description: >-
+  t3c needs a credential store for an operator-managed OpenBao or Vault instance
+  that keeps each complete profile record and permits targeted removal.
+considered-options:
+  kv-v1: >-
+    KV v1 replaces and clears credentials directly. A store using it cannot
+    restore a previous credential after an operational mistake.
+  kv-v2: >-
+    KV v2 versions each profile record. Its metadata endpoint deletes every
+    version of a single record without granting write access to other prefixes.
+decision-outcome:
+  chosen-option: kv-v2
+  justification: >-
+    Use KV v2 for versioned writes and delete metadata for logout. This keeps
+    credentials stored through t3c for one profile isolated at a single path and
+    removes superseded credentials along with the active version on logout.
+expected-outcomes:
+  positive: >-
+    Operators can authorize read and write on data paths and delete on metadata
+    paths within one client prefix.
+  negative: >-
+    A KV v1 mount cannot serve this backend. The token or agent policy must
+    authorize metadata deletion for logout to succeed.

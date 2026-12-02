@@ -5,6 +5,7 @@ assets:
   - t3c/assets/demo.gif
   - t3c/assets/watch-approvals.gif
   - t3c/assets/logo.svg
+  - t3c/assets/configuration.schema.v1.json
   - t3mcp/assets/logo.svg
 products:
   t3c:
@@ -47,6 +48,7 @@ products:
           - group: Using t3c
             pages:
               - commands
+              - credential-settings
               - policy
               - dagu
               - complementary-tools

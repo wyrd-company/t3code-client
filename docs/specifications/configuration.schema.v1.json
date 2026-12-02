@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "t3c configuration",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "credential-store": {
+      "type": "string",
+      "enum": ["file", "vault"],
+      "default": "file",
+      "description": "Where t3c keeps saved profile credentials."
+    },
+    "vault": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "address": {
+          "type": "string",
+          "pattern": "\\S",
+          "x-env-aliases": ["BAO_ADDR", "VAULT_ADDR"],
+          "description": "Vault HTTPS origin with an optional base path, or unix:// followed by a socket path."
+        },
+        "mount": {
+          "type": "string",
+          "pattern": "^(?!.*(?:^|/)\\.{1,2}(?:/|$))[A-Za-z0-9_.-]+(?:/[A-Za-z0-9_.-]+)*$",
+          "default": "secret",
+          "description": "KV v2 mount, without API prefixes."
+        },
+        "path": {
+          "type": "string",
+          "pattern": "^(?!.*(?:^|/)\\.{1,2}(?:/|$))[A-Za-z0-9_.-]+(?:/[A-Za-z0-9_.-]+)*$",
+          "default": "t3c/profiles",
+          "description": "KV path prefix dedicated to this set of profiles."
+        },
+        "ca-file": {
+          "type": "string",
+          "pattern": "\\S",
+          "description": "PEM CA bundle for HTTPS. Socket connections ignore it."
+        },
+        "auth": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["mode"],
+          "properties": {
+            "mode": {
+              "type": "string",
+              "enum": ["token", "none"],
+              "description": "Send a Vault token or rely on authentication outside t3c, such as through a local agent."
+            },
+            "token": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "file": {
+                  "type": "string",
+                  "pattern": "\\S",
+                  "description": "Read the Vault token from this file, for example an agent token sink or a service credential mount."
+                },
+                "value": {
+                  "type": "string",
+                  "pattern": "^[!-~]+$",
+                  "writeOnly": true,
+                  "x-env-aliases": ["BAO_TOKEN", "VAULT_TOKEN"],
+                  "description": "Literal Vault token. Use a token file or agent for unattended deployments."
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

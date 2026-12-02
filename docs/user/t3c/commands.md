@@ -32,8 +32,11 @@ Environment inputs follow the [library configuration contract](https://github.co
 including its blank-value handling.
 
 The configuration root is `T3C_CONFIG_HOME`, then `$XDG_CONFIG_HOME/t3c`,
-then `~/.config/t3c`. `config.json` holds named servers and `current`. Each profile has its own
-0600 credential file in `credentials/`. The secret-free config is written
+then `~/.config/t3c`. `config.json` holds named servers and `current`. The
+default store keeps a separate 0600 file per profile in `credentials/`.
+Use `config.yml` to opt into an OpenBao or Vault store. See
+[credential settings](https://wyrd.foo/docs/t3c/credential-settings).
+The secret-free profile registry is written
 atomically with mode 0644. URL matching uses the normalized server origin.
 Resolution reports which flag, environment or profile source won. An explicit
 URL without a matching profile uses empty in-memory credentials unless overridden. `CredentialSource` is the library seam
