@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.9
+
+### Fixes
+
+- Renew eligible shared t3c profiles when authenticating MCP tools.
+
 ## 0.1.8
 
 ### Fixes

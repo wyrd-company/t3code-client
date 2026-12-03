@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.10
+
+### Fixes
+
+- Use `t3c auth pair --renewable` with a link from `t3 pair` or `t3 auth pairing create` to create a profile that renews its access token during use. Existing profiles keep their original expiry.
+
 ## 0.4.9
 
 ### Features

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.8.2
+
+### Features
+
+- Enable automatic renewal for eligible proof-bound pairing sessions with `T3ClientOptions.renewPairingSessions`. Read the access token and proof key together through `AuthClient.requestCredential()`. Custom credential stores can implement `CredentialStore.saveRenewal()` to save a renewed token only when the original credential is still current.
+
 ## 0.8.1
 
 ### Features
