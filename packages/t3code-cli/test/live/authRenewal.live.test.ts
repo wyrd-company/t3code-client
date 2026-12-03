@@ -9,7 +9,7 @@ import * as NodePath from "node:path";
 import { expect, it } from "vite-plus/test";
 import { ProfileManager, T3Client } from "@wyrd-company/t3code-lib";
 
-it("renews a real proof-bound pairing profile before opening an RPC socket", async () => {
+it("renews a real proof-bound pairing profile before an authenticated request", async () => {
   const url = process.env["T3_LIVE_URL"]!;
   const configDir = await NodeFSP.mkdtemp(NodePath.join(NodeOS.tmpdir(), "t3c-renewal-live-"));
   const issuer = T3Client.create({ baseUrl: url, accessToken: process.env["T3_LIVE_TOKEN"]! });
@@ -33,6 +33,7 @@ it("renews a real proof-bound pairing profile before opening an RPC socket", asy
       `${url}/pair#token=${encodeURIComponent(credential)}`,
       "--name",
       profile,
+      "--renewable",
     );
     expect(paired.status).toBe(0);
     const resolved = await profiles.resolveProfile(profile);

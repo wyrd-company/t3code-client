@@ -78,7 +78,11 @@ export class SharedClient implements ClientProvider {
               : { credentialsFile: options.credentialsFile }),
           })
         : await this.#profiles.resolveProfile(options.profile);
-    const client = await this.#create({ ...resolved, clientLabel: "t3code-mcp" });
+    const client = await this.#create({
+      ...resolved,
+      clientLabel: "t3code-mcp",
+      renewPairingSessions: resolved.sources.credentials === "profile",
+    });
     if (this.#closed) {
       await client.close();
       throw new T3InterruptedError("The MCP connection closed during initialization.");

@@ -10,6 +10,7 @@ import { ProfileManager } from "@wyrd-company/t3code-lib";
 import { FakeT3Server } from "../../../t3code-lib/test/support/fakeServer.ts";
 import { main } from "../../src/main.ts";
 import { authHandlers } from "../../src/auth.ts";
+import { inspectionHandlers } from "../../src/execution/inspection/index.ts";
 import type { CommandSurface } from "../../src/registration.ts";
 
 export const auth = {
@@ -83,7 +84,7 @@ export async function authHarness() {
             stderr += s;
           },
         },
-        authHandlers,
+        { ...authHandlers, "project list": inspectionHandlers["project list"]! },
       );
       return { code, stdout, stderr, result: JSON.parse(stdout) };
     },

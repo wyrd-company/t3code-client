@@ -47,3 +47,17 @@ export function pairingRenewalRejected(): T3AuthError {
     reason: "pairing_renewal_rejected",
   });
 }
+
+export function pairingRenewalConflict(): T3AuthError {
+  return new T3AuthError(
+    "The stored credential changed during renewal. Retry with the current profile.",
+    {
+      code: "auth_invalid",
+      status: 401,
+      method: "LOCAL",
+      path: "profile",
+      body: undefined,
+      reason: "pairing_renewal_conflict",
+    },
+  );
+}

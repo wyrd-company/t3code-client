@@ -10,11 +10,13 @@ import { authStatus } from "./authStatus.ts";
 
 export const authHandlers: Record<string, InvocationHandler> = {
   "auth pair": async (args, command, invocation) => {
-    const input = await pairInput(args[0], command.optsWithGlobals());
+    const options = command.optsWithGlobals();
+    const input = await pairInput(args[0], options);
+    const dpop = options["renewable"] === true ? { dpopKey: generateDpopKey() } : undefined;
     invocation.errorContext = "connection";
     const profile = input.session
       ? await invocation.profiles.setAccessToken(input, input.token)
-      : await invocation.profiles.pair(input, input.token, { dpopKey: generateDpopKey() });
+      : await invocation.profiles.pair(input, input.token, dpop);
     invocation.output.finish(
       { data: profile, exitCode: 0 },
       `Paired ${profile.name} (${profile.url}).`,

@@ -36,6 +36,7 @@ import {
 } from "./credentialStore.ts";
 import {
   isPairingRenewalRejection,
+  pairingRenewalConflict,
   pairingRenewalDue,
   pairingRenewalRejected,
   RenewalConflict,
@@ -305,7 +306,7 @@ export class AuthClient {
           Date.parse(current.expiresAt ?? "") > this.clock.now().getTime()
         )
           return current;
-        throw pairingRenewalRejected();
+        throw pairingRenewalConflict();
       }
       if (!isPairingRenewalRejection(error)) throw error;
       this.#rejectedToken = previous.accessToken;

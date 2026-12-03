@@ -80,4 +80,69 @@ describe("DPoP token renewal", () => {
     await expect(client.currentScopes()).resolves.toEqual(["access:read"]);
     expect(onChange).toHaveBeenCalledExactlyOnceWith("replacement");
   });
+
+  it("does not request renewal again for a rejected token in the same client", async () => {
+    const token =
+      Buffer.from(JSON.stringify({ kind: "session", rnw: 1 })).toString("base64url") + ".sample";
+    const store = memoryCredentialStore({
+      accessToken: token,
+      dpopKey: generateDpopKey(),
+      expiresAt: "2000-01-01T00:00:00.000Z",
+    });
+    const fetch = vi.fn(async () =>
+      Response.json({ reason: "invalid_credential" }, { status: 401 }),
+    );
+    const client = T3Client.create({
+      baseUrl: "https://example.invalid",
+      fetch,
+      credentials: store,
+      renewPairingSessions: true,
+    });
+    try {
+      await expect(client.auth.sessionState()).rejects.toMatchObject({
+        reason: "pairing_renewal_rejected",
+      });
+      await expect(client.auth.sessionState()).rejects.toMatchObject({
+        reason: "pairing_renewal_rejected",
+      });
+      expect(fetch).toHaveBeenCalledExactlyOnceWith(
+        new URL("https://example.invalid/oauth/token"),
+        expect.objectContaining({ method: "POST" }),
+      );
+    } finally {
+      await client.close();
+    }
+  });
+
+  it("asks the caller to retry when re-pairing changes the proof key during renewal", async () => {
+    const old = {
+      accessToken:
+        Buffer.from(JSON.stringify({ kind: "session", rnw: 1 })).toString("base64url") + ".sample",
+      dpopKey: generateDpopKey(),
+      expiresAt: "2000-01-01T00:00:00.000Z",
+    };
+    const store = memoryCredentialStore(old);
+    let respond!: (value: Response) => void;
+    const reply = new Promise<Response>((resolve) => {
+      respond = resolve;
+    });
+    const fetch = vi.fn(() => reply);
+    const client = T3Client.create({
+      baseUrl: "https://example.invalid",
+      fetch,
+      credentials: store,
+      renewPairingSessions: true,
+    });
+    try {
+      const pending = client.auth.sessionState();
+      await vi.waitFor(() => expect(fetch).toHaveBeenCalledOnce());
+      const replacement = { ...old, accessToken: "new-session", dpopKey: generateDpopKey() };
+      await store.save(replacement);
+      respond(response());
+      await expect(pending).rejects.toMatchObject({ reason: "pairing_renewal_conflict" });
+      expect(await store.load()).toEqual(replacement);
+    } finally {
+      await client.close();
+    }
+  });
 });

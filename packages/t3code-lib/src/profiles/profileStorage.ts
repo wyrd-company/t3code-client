@@ -18,17 +18,27 @@ export function profileStore(store: CredentialStore, path: string, named = false
       throw new T3StorageError(`Could not access profile credentials at ${path}.`, { cause });
     }
   }
-  async function locked<T>(action: () => Promise<T>): Promise<T> {
-    if (!named) return action();
+  async function locked<T>(action: (checkLock: () => void) => Promise<T>): Promise<T> {
+    if (!named) return action(() => {});
     await NodeFSP.mkdir(NodePath.dirname(path), { recursive: true });
+    let compromised: Error | undefined;
+    function checkLock() {
+      if (compromised !== undefined) throw compromised;
+    }
     const unlock = await lockfile.lock(path, {
       realpath: false,
-      retries: { retries: 12, minTimeout: 25, maxTimeout: 500 },
+      stale: 10_000,
+      retries: { retries: 26, minTimeout: 50, maxTimeout: 500 },
+      onCompromised: (error) => {
+        compromised = error;
+      },
     });
     try {
-      return await action();
+      const result = await action(checkLock);
+      checkLock();
+      return result;
     } finally {
-      await unlock();
+      if (compromised === undefined) await unlock();
     }
   }
   return {
@@ -39,9 +49,10 @@ export function profileStore(store: CredentialStore, path: string, named = false
       ? {
           saveRenewal: (previous, value) =>
             local(() =>
-              locked(async () => {
+              locked(async (checkLock) => {
                 if (store.saveRenewal !== undefined) return store.saveRenewal(previous, value);
                 if (!sameCredentials(previous, await store.load())) return false;
+                checkLock();
                 await store.save(value);
                 return true;
               }),

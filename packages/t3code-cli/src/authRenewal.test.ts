@@ -4,11 +4,14 @@
 // ---
 import * as NodeFSP from "node:fs/promises";
 import * as NodePath from "node:path";
-import { afterEach, beforeEach, expect, it } from "vite-plus/test";
+import { afterEach, beforeEach, expect, it, vi } from "vite-plus/test";
+import { fileCredentialStore, T3Client } from "@wyrd-company/t3code-lib";
 import { auth, authHarness, expiry } from "../test/support/authHarness.ts";
+import { exitCodeFor, failureFor } from "./errors.ts";
 
-const renewableToken = (label: string) =>
-  `${Buffer.from(JSON.stringify({ kind: "session", rnw: 1 })).toString("base64url")}.${label}`;
+const signedToken = (claims: object, label: string) =>
+  `${Buffer.from(JSON.stringify(claims)).toString("base64url")}.${label}`;
+const renewableToken = (label: string) => signedToken({ kind: "session", rnw: 1 }, label);
 const original = renewableToken("sample-original-signature");
 const renewed = renewableToken("sample-renewed-signature");
 const pairingToken = "sample-pairing-token";
@@ -27,6 +30,7 @@ async function pair(token = original, seconds = 0) {
     "auth",
     "pair",
     `${h.server.httpUrl}/pair#token=${pairingToken}`,
+    "--renewable",
   ]);
   expect(pairing.code).toBe(0);
   return pairing;
@@ -134,26 +138,101 @@ it.each(["expired_credential", "invalid_credential"])(
   },
 );
 
-it("skips renewal for a proof-bound token without the server's renewal claim", async () => {
-  await pair("sample-nonrenewable-token");
-  const status = await h.invoke(["auth", "status"]);
-  expect(status.code).toBe(0);
+it.each([{ kind: "session" }, { kind: "other", rnw: 1 }])(
+  "skips renewal for a proof-bound token with claims %j",
+  async (claims) => {
+    const token = signedToken(claims, "sample-nonrenewable-signature");
+    await pair(token);
+    const status = await h.invoke(["auth", "status"]);
+    expect(status.code).toBe(0);
+    expect(
+      h.server.routes.requests.filter((request) => request.path === "/oauth/token"),
+    ).toHaveLength(1);
+    const session = h.server.routes.requests.find(
+      (request) => request.path === "/api/auth/session",
+    );
+    expect(session?.headers["authorization"]).toBe(`DPoP ${token}`);
+  },
+);
+
+it.each([false, true])(
+  "keeps the server's bearer credential with --renewable %s",
+  async (renew) => {
+    const result = await h.invoke([
+      "auth",
+      "pair",
+      `${h.server.httpUrl}/pair#token=${pairingToken}`,
+      ...(renew ? ["--renewable"] : []),
+    ]);
+    expect(result.code).toBe(0);
+    const resolved = await h.profiles.resolve();
+    const stored = await resolved.credentials.load();
+    expect(stored.accessToken).toBe("paired-token");
+    expect(stored.dpopKey).toBeUndefined();
+    expect(Boolean(h.server.routes.requests[0]?.headers["dpop"])).toBe(renew);
+    expect((await h.invoke(["auth", "status"])).code).toBe(0);
+  },
+);
+
+it("uses credential overrides as supplied on an authenticated project command", async () => {
+  await pair();
+  const profile = (await h.profiles.resolve()).credentials;
+  const stored = await profile.load();
+  const path = NodePath.join(h.directory, "override.json");
+  await fileCredentialStore(path).save(stored);
+  const originalFile = await NodeFSP.readFile(path, "utf8");
+  h.server.routes.route("GET /api/orchestration/shell", () => ({
+    status: 200,
+    body: { schemaVersion: 1, snapshotSequence: 1, projects: [], threads: [], archivedThreads: [] },
+  }));
+  expect((await h.invoke(["project", "list", "--credentials", path])).code).toBe(0);
+  vi.stubEnv("T3_TOKEN", "sample-bearer-override");
+  expect((await h.invoke(["project", "list"])).code).toBe(0);
+  const requests = h.server.routes.requests;
+  expect(requests.filter((request) => request.path === "/oauth/token")).toHaveLength(1);
   expect(
-    h.server.routes.requests.filter((request) => request.path === "/oauth/token"),
-  ).toHaveLength(1);
-  const session = h.server.routes.requests.find((request) => request.path === "/api/auth/session");
-  expect(session?.headers["authorization"]).toBe("DPoP sample-nonrenewable-token");
+    requests
+      .filter((request) => request.path === "/api/orchestration/shell")
+      .map((request) => request.headers["authorization"]),
+  ).toEqual([`DPoP ${original}`, "Bearer sample-bearer-override"]);
+  expect(await NodeFSP.readFile(path, "utf8")).toBe(originalFile);
+  expect(await profile.load()).toEqual(stored);
+
+  await h.profiles.logout();
+  vi.stubEnv("T3_TOKEN", "");
+  const status = await h.invoke([
+    "auth",
+    "status",
+    "--server",
+    h.server.httpUrl,
+    "--credentials",
+    path,
+  ]);
+  expect(status.code).toBe(0);
+  expect(requests.filter((request) => request.path === "/oauth/token")).toHaveLength(1);
+  expect(await NodeFSP.readFile(path, "utf8")).toBe(originalFile);
 });
 
-it("keeps a bearer credential as issued by a server that ignores the pairing proof", async () => {
-  const result = await h.invoke(["auth", "pair", `${h.server.httpUrl}/pair#token=${pairingToken}`]);
-  expect(result.code).toBe(0);
-  const resolved = await h.profiles.resolve();
-  const stored = await resolved.credentials.load();
-  expect(stored.accessToken).toBe("paired-token");
-  expect(stored.dpopKey).toBeUndefined();
-  expect(h.server.routes.requests[0]?.headers["dpop"]).toBeTruthy();
-  expect((await h.invoke(["auth", "status"])).code).toBe(0);
+it("gives re-pair instructions when a rejected WebSocket ticket prevents connection", async () => {
+  await h.register();
+  h.server.routes.route("POST /api/auth/websocket-ticket", () => ({
+    status: 401,
+    body: { reason: "invalid_credential", token: "sample-private-token" },
+  }));
+  const client = T3Client.create(await h.profiles.resolve());
+  try {
+    const error: unknown = await client.connect().catch((cause: unknown) => cause);
+    expect(error).toMatchObject({ code: "connection", cause: { code: "auth_invalid" } });
+    expect(exitCodeFor(error)).toBe(9);
+    const failure = failureFor(error);
+    expect(failure).toMatchObject({
+      code: "auth_invalid",
+      message: expect.stringContaining("t3c auth pair"),
+    });
+    expect(failure.message).not.toContain("sample-private-token");
+  } finally {
+    await client.close();
+  }
 });
 
 it("keeps the saved credential when two CLI invocations renew the same profile", async () => {

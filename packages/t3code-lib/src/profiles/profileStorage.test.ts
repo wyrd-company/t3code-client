@@ -5,6 +5,7 @@
 import * as NodeFSP from "node:fs/promises";
 import * as NodeOS from "node:os";
 import * as NodePath from "node:path";
+import { setTimeout as delay } from "node:timers/promises";
 import { afterEach, beforeEach, expect, it } from "vite-plus/test";
 import {
   ProfileManager,
@@ -14,6 +15,7 @@ import {
   memoryCredentialStore,
 } from "../index.ts";
 import { saveConfig } from "./profileConfig.ts";
+import { profileStore } from "./profileStorage.ts";
 
 let directory: string;
 beforeEach(async () => {
@@ -116,4 +118,46 @@ it("classifies explicit credential-file I/O as storage", async () => {
   } finally {
     await client.close();
   }
+});
+
+it("holds the filesystem lock across the comparison and write from another store", async () => {
+  const path = NodePath.join(directory, "candidate.json");
+  const old = { accessToken: "sample-old" };
+  const renewed = { accessToken: "sample-renewed" };
+  const replacement = { accessToken: "sample-replacement" };
+  const backend = memoryCredentialStore(old);
+  let writing!: () => void;
+  const started = new Promise<void>((resolve) => {
+    writing = resolve;
+  });
+  let release!: () => void;
+  const blocked = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  const renewalStore = profileStore(
+    {
+      ...backend,
+      async save(value) {
+        writing();
+        await blocked;
+        await backend.save(value);
+      },
+    },
+    path,
+    true,
+  );
+  const otherStore = profileStore(backend, path, true);
+  const pending = renewalStore.saveRenewal!(old, renewed);
+  await started;
+  const replacing = otherStore.save(replacement);
+  try {
+    expect((await NodeFSP.stat(`${path}.lock`)).isDirectory()).toBe(true);
+    expect(await Promise.race([replacing.then(() => "written"), delay(75, "waiting")])).toBe(
+      "waiting",
+    );
+  } finally {
+    release();
+    await Promise.all([pending, replacing]);
+  }
+  expect(await backend.load()).toEqual(replacement);
 });

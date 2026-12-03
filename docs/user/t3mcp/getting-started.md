@@ -47,7 +47,10 @@ Replace `sample` with your saved profile name. All entries launch the same stdio
 server with `npx -y @wyrd-company/t3code-mcp --profile sample`; Codex uses TOML
 and OpenCode uses a local command array.
 
-Pair the profile with `t3c auth pair` first. `--profile` selects an exact saved
+Pair the profile with `t3c auth pair` first. To create a renewable profile, use
+a link from `t3 pair` or `t3 auth pairing create` and pass `--renewable` to t3c.
+The MCP server renews eligible saved profiles when it authenticates and saves
+the new token for later use. `--profile` selects an exact saved
 profile and ignores environment overrides. Alternatively, `--server` and
 `--credentials` use the same resolution as t3c. A named profile conflicts with
 direct flags. Without a named profile, `T3_SERVER_URL`, `T3_TOKEN` and the current

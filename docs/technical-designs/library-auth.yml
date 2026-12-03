@@ -73,8 +73,11 @@ proposed-design:
     The server verifies the token and proof and enforces the session window.
     A terminal renewal rejection is surfaced as `auth_invalid`. The CLI enables
     this option for saved profile credentials and supplies a new proof key for
-    a pairing exchange. Explicitly supplied access tokens keep their original
-    behavior.
+    a pairing exchange when the user passes `--renewable`. T3 Code uses the
+    same opaque link format for renewable plain pairing and other grants, so
+    the CLI preserves the default bearer exchange. The MCP server renews
+    eligible tokens from the shared profile store as well. Explicitly supplied
+    access tokens keep their original behavior.
 
     `vaultCredentialSource(options)` supplies an OpenBao/Vault KV v2 store for
     `ProfileManager` via the existing credential source. It uses HTTPS or a

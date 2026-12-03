@@ -37,19 +37,30 @@ interactive prompt. A pairing link and a split token source cannot be combined.
 
 ### Keep a pairing session active
 
-When the server issues a renewable pairing session, t3c saves its proof key
-with the token in the configured credential store. Commands that authenticate
+On a server that supports renewable pairing, such as T3 Code 0.1.13, create a
+link with `t3 pair` or `t3 auth pairing create` and pair with `--renewable`.
+
+```bash
+t3c auth pair 'https://server.example/pair#token=PAIRING_TOKEN' --name sample --renewable
+```
+
+Use the default `t3c auth pair` for the startup link printed by `t3 serve` and
+other links that cannot renew. On T3 Code 0.1.13, the startup link gives a
+30-day bearer session by default. If you pass `--renewable` with that link,
+the server issues a one-hour session with no renewal. Both links contain
+opaque pairing codes, so t3c relies on you to select the mode before exchange.
+
+For renewable sessions, t3c saves the proof key with the token in the
+configured credential store. Commands that authenticate
 with that profile, including `t3c auth status`, renew the one-hour access
 token when it is about to expire or has already expired. Each renewal saves
 the replacement token for future commands and extends the server's session
 window by 30 days.
 
 If the session goes 30 days without renewal or the server revokes it, run
-`t3c auth pair` with a fresh link and the same profile name. Renewal requires a
-server that supports renewable pairing, such as T3 Code 0.1.13, and a plain
-pairing link. Existing bearer profiles and imported tokens keep their original
-expiry. If the server issues a non-renewable credential, t3c uses the expiry
-the server returns. Pair again to enable renewal for an existing profile on a
+`t3c auth pair --renewable` with a fresh link and the same profile name.
+Existing bearer profiles and imported tokens keep their original expiry.
+Pair again with `--renewable` to enable renewal for an existing profile on a
 compatible server. Credentials supplied
 through `--credentials` or `T3_TOKEN` are used as supplied.
 
