@@ -61,7 +61,10 @@ it("renews a real proof-bound pairing profile before an authenticated request", 
     const rejected = cli("project", "list", "--server", url);
     expect(rejected.status).toBe(9);
     expect(JSON.parse(rejected.stdout)).toMatchObject({
-      error: { code: "auth_invalid", message: expect.stringContaining("t3c auth pair") },
+      error: {
+        code: "auth_invalid",
+        message: expect.stringContaining("t3c auth pair --renewable"),
+      },
     });
   } finally {
     await client?.close();

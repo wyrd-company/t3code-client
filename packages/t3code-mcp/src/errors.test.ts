@@ -43,7 +43,8 @@ it("reports rejected renewal while opening a socket without quoting the server e
   const error = new T3ConnectionError("open_failed", "Could not open the socket.", { cause: auth });
   expect(safeError(error)).toEqual({
     code: "auth_invalid",
-    message: "Pairing session could not be renewed. Run t3c auth pair with a new pairing link.",
+    message:
+      "Pairing session could not be renewed. Run t3c auth pair --renewable with a new pairing link.",
   });
 });
 

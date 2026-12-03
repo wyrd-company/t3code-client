@@ -227,7 +227,7 @@ All three controls require `orchestration:operate`.
 
 ## Auth commands
 
-`auth pair [link]` exchanges a single-use pairing token or validates an issued
+`auth pair [link] [--renewable]` exchanges a single-use pairing token or validates an issued
 session token before storing it. A link carries `/pair#token=...` or `?token=`.
 Split inputs use `--server URL` with exactly one of `--pairing-token T`,
 `--pairing-token-stdin`, or `--token-stdin`. The last form imports an already
@@ -235,9 +235,11 @@ issued session token; the others exchange a pairing token. `--name` overrides
 the default profile name, the server host. Repeated calls add named servers;
 the first validated pair becomes current; later additions preserve current.
 
-Token issuance uses upstream `t3 auth session issue --ttl 30d --token-only`,
-`t3 auth pairing create`, or `t3 pair`. The CLI consumes their credentials
-through the library's native APIs.
+Issue session tokens with upstream `t3 auth session issue --ttl 30d --token-only`.
+Use `--renewable` with a link from `t3 auth pairing create` or `t3 pair` on a
+compatible server. Use the default exchange for the startup link printed by
+`t3 serve` and other links that cannot renew. See
+[Keep a pairing session active](auth.md#keep-a-pairing-session-active).
 
 `auth status` reports every profile's URL, label, scopes, expiry and current
 marker and probes each server's `/.well-known/t3/environment`. It returns

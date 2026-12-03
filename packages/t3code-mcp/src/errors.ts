@@ -66,7 +66,8 @@ export function safeError(cause: unknown): { code: string; message: string } {
   if (error instanceof T3AuthError && error.reason === "pairing_renewal_rejected") {
     return {
       code: error.code,
-      message: "Pairing session could not be renewed. Run t3c auth pair with a new pairing link.",
+      message:
+        "Pairing session could not be renewed. Run t3c auth pair --renewable with a new pairing link.",
     };
   }
   if (error instanceof T3AuthError && error.reason === "pairing_renewal_conflict") {

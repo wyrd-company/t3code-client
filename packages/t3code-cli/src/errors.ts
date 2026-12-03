@@ -87,7 +87,7 @@ export function failureFor(cause: unknown, context: ErrorContext = "connection")
       error instanceof UnimplementedCommandError
         ? "Command implementation pending."
         : error instanceof T3AuthError && error.reason === "pairing_renewal_rejected"
-          ? "Pairing session could not be renewed. Run t3c auth pair with a new pairing link."
+          ? "Pairing session could not be renewed. Run t3c auth pair --renewable with a new pairing link."
           : error instanceof T3AuthError && error.reason === "pairing_renewal_conflict"
             ? "Profile credentials changed during renewal. Retry the command."
             : error instanceof T3VaultCredentialError || error instanceof ConfigurationError

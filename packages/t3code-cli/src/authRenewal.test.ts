@@ -128,7 +128,7 @@ it.each(["expired_credential", "invalid_credential"])(
     expect(status.code).toBe(9);
     expect(status.result.error).toMatchObject({
       code: "auth_invalid",
-      message: expect.stringContaining("t3c auth pair"),
+      message: expect.stringContaining("t3c auth pair --renewable"),
     });
     expect(
       h.server.routes.requests.filter((request) => request.path === "/oauth/token"),

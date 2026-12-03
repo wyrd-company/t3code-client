@@ -136,7 +136,11 @@ describe("DPoP token renewal", () => {
     try {
       const pending = client.auth.sessionState();
       await vi.waitFor(() => expect(fetch).toHaveBeenCalledOnce());
-      const replacement = { ...old, accessToken: "new-session", dpopKey: generateDpopKey() };
+      const replacement = {
+        accessToken: "new-session",
+        dpopKey: generateDpopKey(),
+        expiresAt: "2099-01-01T00:00:00.000Z",
+      };
       await store.save(replacement);
       respond(response());
       await expect(pending).rejects.toMatchObject({ reason: "pairing_renewal_conflict" });
