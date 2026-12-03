@@ -80,7 +80,9 @@ export function createInvocation(
     const resolved = await invocation.resolve();
     client = T3Client.create({
       ...resolved,
+      renewPairingSessions: resolved.sources.credentials === "profile",
       credentials: {
+        ...resolved.credentials,
         async load() {
           try {
             return await resolved.credentials.load();

@@ -3,6 +3,7 @@
 //   implements: command-line
 //   references: profiles
 // ---
+import { generateDpopKey } from "@wyrd-company/t3code-lib";
 import type { InvocationHandler } from "./main.ts";
 import { pairInput } from "./authInput.ts";
 import { authStatus } from "./authStatus.ts";
@@ -13,7 +14,7 @@ export const authHandlers: Record<string, InvocationHandler> = {
     invocation.errorContext = "connection";
     const profile = input.session
       ? await invocation.profiles.setAccessToken(input, input.token)
-      : await invocation.profiles.pair(input, input.token);
+      : await invocation.profiles.pair(input, input.token, { dpopKey: generateDpopKey() });
     invocation.output.finish(
       { data: profile, exitCode: 0 },
       `Paired ${profile.name} (${profile.url}).`,

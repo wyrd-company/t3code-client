@@ -26,6 +26,7 @@ proposed-design:
     export interface CredentialStore {
       load(): Promise<StoredCredentials>;
       save(c: StoredCredentials): Promise<void>;
+      saveRenewal?(previous: StoredCredentials, renewed: StoredCredentials): Promise<boolean>;
       clear(): Promise<void>;
     }
     export function memoryCredentialStore(initial?: StoredCredentials): CredentialStore;
@@ -58,11 +59,22 @@ proposed-design:
       hasScope(scope: AuthEnvironmentScope): Promise<boolean>;
       ensureScopes(required: AuthEnvironmentScope[]): Promise<void>; // throws T3AuthError with the missing scope
       currentDpopKey(): Promise<DpopPrivateJwk | undefined>;
+      requestCredential(): Promise<StoredCredentials>; // token and proof key from the same record
       scopesSync(): AuthGrantedScope[] | undefined; // from the last credential loaded or saved; no store round trip
       readonly credentialsVersion: number; // increments on every save or clear that changes the credential
       onCredentialsChange(handler: (change: "replacement" | "renewal") => void): () => void;
     }
     ```
+
+    `T3ClientOptions.renewPairingSessions` enables on-demand renewal before
+    authenticated HTTP requests and socket handshakes. The client uses the
+    signed session token's `rnw` claim as a scheduling hint and tries renewal
+    when the stored token expires within a minute or has already expired.
+    The server verifies the token and proof and enforces the session window.
+    A terminal renewal rejection is surfaced as `auth_invalid`. The CLI enables
+    this option for saved profile credentials and supplies a new proof key for
+    a pairing exchange. Explicitly supplied access tokens keep their original
+    behavior.
 
     `vaultCredentialSource(options)` supplies an OpenBao/Vault KV v2 store for
     `ProfileManager` via the existing credential source. It uses HTTPS or a

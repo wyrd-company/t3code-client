@@ -245,7 +245,7 @@ export class ProfileManager {
   async #store(profile: Profile): Promise<CredentialStore> {
     const path = credentialPath(this.configDir, profile.name);
     try {
-      return profileStore(await this.#source(profile, path), path);
+      return profileStore(await this.#source(profile, path), path, true);
     } catch (cause) {
       if (cause instanceof T3Error && !(cause instanceof T3ConnectionError)) throw cause;
       throw new T3StorageError(`Could not select the profile credential store at ${path}.`, {

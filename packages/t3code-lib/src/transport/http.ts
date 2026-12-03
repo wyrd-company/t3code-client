@@ -14,7 +14,8 @@ import { httpError, parseBody } from "./httpAnswer.ts";
 export interface HttpTransportOptions {
   baseUrl: string;
   fetch?: typeof fetch;
-  getAccessToken: () => Promise<string | undefined>;
+  getAccessToken?: () => Promise<string | undefined>;
+  getCredential?: () => Promise<{ accessToken?: string; dpopKey?: DpopPrivateJwk }>;
   /** The key of a proof-bound session; its requests carry `Authorization: DPoP` and a proof. */
   getDpopKey?: () => Promise<DpopPrivateJwk | undefined>;
   /** The `fetch` carries the session itself, as a cookie jar does; no token is required. */
@@ -46,6 +47,7 @@ export class HttpTransport {
   readonly #baseUrl: string;
   readonly #fetch: typeof fetch;
   readonly #getAccessToken: () => Promise<string | undefined>;
+  readonly #getCredential: HttpTransportOptions["getCredential"];
   readonly #getDpopKey: (() => Promise<DpopPrivateJwk | undefined>) | undefined;
   readonly #fetchAuthenticates: boolean;
   readonly #userAgent: string | undefined;
@@ -53,7 +55,8 @@ export class HttpTransport {
   constructor(options: HttpTransportOptions) {
     this.#baseUrl = options.baseUrl;
     this.#fetch = options.fetch ?? globalThis.fetch;
-    this.#getAccessToken = options.getAccessToken;
+    this.#getAccessToken = options.getAccessToken ?? (async () => undefined);
+    this.#getCredential = options.getCredential;
     this.#getDpopKey = options.getDpopKey;
     this.#fetchAuthenticates = options.fetchAuthenticates ?? false;
     this.#userAgent = options.userAgent;
@@ -162,6 +165,10 @@ export class HttpTransport {
       return { accessToken: undefined, dpopKey: request.dpopKey };
     }
     try {
+      if (this.#getCredential !== undefined) {
+        const { accessToken, dpopKey } = await this.#getCredential();
+        return { accessToken, dpopKey: request.dpopKey ?? dpopKey };
+      }
       const accessToken = await this.#getAccessToken();
       const dpopKey =
         request.dpopKey ?? (accessToken === undefined ? undefined : await this.#getDpopKey?.());

@@ -27,7 +27,7 @@ import { AuthClient } from "./auth/authClient.ts";
 import { createDpopProof } from "./auth/dpop.ts";
 import { memoryCredentialStore, type CredentialStore } from "./auth/credentialStore.ts";
 import { T3AuthError, T3PreconditionError } from "./errors.ts";
-import { HttpRouteClient } from "./http/client.ts";
+import { HttpRouteClient, routeRequest } from "./http/client.ts";
 import { httpRoutes, type HttpRoutes } from "./http/registry.ts";
 import type { BackoffPolicy } from "./internal/backoff.ts";
 import type { Logger } from "./internal/logger.ts";
@@ -67,6 +67,8 @@ export interface T3ClientOptions {
   readonly credentials?: CredentialStore;
   /** Convenience: seeds a fresh in-memory store. Not combined with `credentials`. */
   readonly accessToken?: string;
+  /** Renew eligible proof-bound pairing sessions before authenticated use. Defaults to false. */
+  readonly renewPairingSessions?: boolean;
   readonly clientLabel?: string;
   /** Sent as `clientAppVersion` on the socket upgrade. */
   readonly clientAppVersion?: string;
@@ -123,15 +125,14 @@ export class T3Client {
       );
     const http = new HttpTransport({
       baseUrl: options.baseUrl,
-      getAccessToken: () => this.auth.currentAccessToken(),
-      getDpopKey: () => this.auth.currentDpopKey(),
+      getCredential: () => this.auth.requestCredential(),
       userAgent: userAgent(options),
       ...(options.fetch === undefined ? {} : { fetch: options.fetch }),
       ...(options.fetchAuthenticates === undefined
         ? {}
         : { fetchAuthenticates: options.fetchAuthenticates }),
     });
-    this.auth = new AuthClient(http, credentials);
+    this.auth = new AuthClient(http, credentials, undefined, options.renewPairingSessions);
     this.routes = new HttpRouteClient(http, httpRoutes, {
       getScopes: () => this.auth.scopesSync(),
     });
@@ -143,11 +144,19 @@ export class T3Client {
         const url = socketUrl(options);
         if (socketAuth === "ticket") {
           // Only a ticket minted for the RPC use is bound to the key; a bare ticket is not.
-          const key = await this.auth.currentDpopKey();
+          const { accessToken, dpopKey: key } = await this.auth.requestCredential();
           const { ticket } =
-            key === undefined
+            accessToken === undefined
               ? await this.auth.websocketTicket()
-              : await this.routes.call("auth.webSocketTicketFor", { params: { use: "rpc" } });
+              : await http.requestWithAccessToken(
+                  key === undefined
+                    ? routeRequest(httpRoutes["auth.webSocketTicket"], undefined)
+                    : routeRequest(httpRoutes["auth.webSocketTicketFor"], {
+                        params: { use: "rpc" },
+                      }),
+                  accessToken,
+                  key,
+                );
           url.searchParams.set("wsTicket", ticket);
           // A socket cannot set headers, so the proof rides in the query.
           if (key !== undefined) {
@@ -299,15 +308,18 @@ export class T3Client {
    * dead credential into a fatal `open_failed` instead.
    */
   async #bearerHeaders(url: URL): Promise<Record<string, string>> {
-    const token = await this.auth.currentAccessToken();
+    const { accessToken: token, dpopKey: key } = await this.auth.requestCredential();
     if (token === undefined) {
       throw socketAuthError("missing_credential", "The socket upgrade needs an access token.");
     }
-    const state = await this.auth.sessionState();
+    const state = await this.auth.http.requestWithAccessToken(
+      routeRequest(httpRoutes["auth.session"], undefined),
+      token,
+      key,
+    );
     if (!state.authenticated) {
       throw socketAuthError("invalid_credential", "The access token does not authenticate.");
     }
-    const key = await this.auth.currentDpopKey();
     if (key === undefined) return { authorization: `Bearer ${token}` };
     return {
       authorization: `DPoP ${token}`,

@@ -141,6 +141,55 @@ it("treats KV v2 soft-deletion as absence and rejects other failures with safe d
   );
 });
 
+it("saves a renewal with KV compare-and-set and preserves a concurrent write", async () => {
+  const first = { ...credentials, accessToken: "first-renewal" };
+  const second = { ...credentials, accessToken: "second-renewal" };
+  let version = 1;
+  let stored = credentials;
+  let replaceBeforeWrite = false;
+  const attemptedVersions: number[] = [];
+  await withSocket(
+    (request, response) => {
+      if (request.method === "GET") {
+        response.end(
+          JSON.stringify({
+            data: { data: { server: origin, credentials: stored }, metadata: { version } },
+          }),
+        );
+        return;
+      }
+      let body = "";
+      request.setEncoding("utf8").on("data", (chunk: string) => (body += chunk));
+      request.on("end", () => {
+        const { options, data } = JSON.parse(body) as {
+          options: { cas: number };
+          data: { credentials: StoredCredentials };
+        };
+        attemptedVersions.push(options.cas);
+        if (replaceBeforeWrite) {
+          ++version;
+          stored = { accessToken: "concurrent-pair" };
+        }
+        if (options.cas !== version) {
+          response.writeHead(400).end();
+          return;
+        }
+        stored = data.credentials;
+        response.end(JSON.stringify({ data: { version: ++version } }));
+      });
+    },
+    async (address) => {
+      const store = await vaultCredentialSource({ address })({ name: "name", url: origin }, "");
+      await expect(store.saveRenewal!(credentials, first)).resolves.toBe(true);
+      await expect(store.saveRenewal!(credentials, second)).resolves.toBe(false);
+      replaceBeforeWrite = true;
+      await expect(store.saveRenewal!(first, second)).resolves.toBe(false);
+      await expect(store.load()).resolves.toEqual({ accessToken: "concurrent-pair" });
+      expect(attemptedVersions).toEqual([1, 2]);
+    },
+  );
+});
+
 it("rejects ambiguous endpoints and reports socket and token source errors as storage failures", async () => {
   for (const address of [
     "http://vault.example",

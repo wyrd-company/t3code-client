@@ -28,6 +28,7 @@ export interface CliFailure {
 
 /** Context describes the operation that failed, never inferred from error prose. */
 export function exitCodeFor(error: unknown, context: ErrorContext = "connection"): ExitCode {
+  if (pairingRenewalRejected(error)) return 9;
   if (error instanceof T3Error && error.code === "storage") return 1;
   if (error instanceof T3PreconditionError) return 2;
   if (error instanceof T3AuthError) return 9;
@@ -73,22 +74,30 @@ export function failureFor(error: unknown, context: ErrorContext = "connection")
     5: "Timed out; run remains active.",
     6: "Timed out; interruption requested.",
     8: "Server connection failed.",
-    9: "Credential rejected or required scope missing.",
+    9: "Credential rejected or required scope missing. Check the credential and its grants, or re-pair with t3c auth pair.",
     10: "Selected resource not found.",
   };
   return {
-    code:
-      error instanceof Error && "code" in error && typeof error.code === "string"
+    code: pairingRenewalRejected(error)
+      ? "auth_invalid"
+      : error instanceof Error && "code" in error && typeof error.code === "string"
         ? error.code
         : "unexpected",
     message:
       error instanceof UnimplementedCommandError
         ? "Command implementation pending."
-        : error instanceof T3VaultCredentialError || error instanceof ConfigurationError
-          ? error.message
-          : (messages[exitCode] ?? "Command failed."),
+        : pairingRenewalRejected(error)
+          ? "Pairing session could not be renewed. Run t3c auth pair with a new pairing link."
+          : error instanceof T3VaultCredentialError || error instanceof ConfigurationError
+            ? error.message
+            : (messages[exitCode] ?? "Command failed."),
     ...(error instanceof T3AuthError && error.requiredScope !== undefined
       ? { requiredScope: error.requiredScope }
       : {}),
   };
+}
+
+function pairingRenewalRejected(error: unknown): boolean {
+  const cause = error instanceof T3ConnectionError ? error.cause : error;
+  return cause instanceof T3AuthError && cause.reason === "pairing_renewal_rejected";
 }

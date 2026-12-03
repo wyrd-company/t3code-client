@@ -198,6 +198,8 @@ export interface CredentialStore {
   load(): Promise<StoredCredentials>;
   /** Persist validated credential metadata. */
   save(credentials: StoredCredentials): Promise<void>;
+  /** Atomically save a renewal if the credential used to renew is still the one stored. */
+  saveRenewal?(previous: StoredCredentials, renewed: StoredCredentials): Promise<boolean>;
   /** Forget the local credential without revoking the server session. */
   clear(): Promise<void>;
 }

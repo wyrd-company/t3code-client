@@ -33,8 +33,20 @@ export interface CredentialStore {
   load(): Promise<StoredCredentials>;
   /** Persist validated credential metadata. */
   save(credentials: StoredCredentials): Promise<void>;
+  /** Atomically save a renewal if the credential used to renew is still the one stored. */
+  saveRenewal?(previous: StoredCredentials, renewed: StoredCredentials): Promise<boolean>;
   /** Forget the local credential without revoking the server session. */
   clear(): Promise<void>;
+}
+
+export function sameCredentials(a: StoredCredentials, b: StoredCredentials): boolean {
+  return (
+    a.accessToken === b.accessToken &&
+    a.expiresAt === b.expiresAt &&
+    a.sessionMethod === b.sessionMethod &&
+    a.dpopKey?.d === b.dpopKey?.d &&
+    (a.scopes ?? []).join(" ") === (b.scopes ?? []).join(" ")
+  );
 }
 
 const StoredCredentialsSchema = z.looseObject({

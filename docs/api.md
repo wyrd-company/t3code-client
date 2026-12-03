@@ -1364,6 +1364,7 @@ Auth control plane and the sole owner of credential-store access.
   - [.revokeOtherClients()](#AuthClient+revokeOtherClients)
   - [.currentAccessToken()](#AuthClient+currentAccessToken)
   - [.currentDpopKey()](#AuthClient+currentDpopKey)
+  - [.requestCredential()](#AuthClient+requestCredential)
   - [.currentScopes()](#AuthClient+currentScopes)
   - [.hasScope()](#AuthClient+hasScope)
   - [.ensureScopes()](#AuthClient+ensureScopes)
@@ -1442,7 +1443,7 @@ async exchangePairingToken(
 
 ### authClient.renewAccessToken()
 
-Renews a DPoP pairing session on demand. The caller schedules renewal before expiry.
+Renews a DPoP pairing session on demand, including after the access token expires.
 
 ```ts
 renewAccessToken(): Promise<AuthAccessTokenResultType>;
@@ -1550,6 +1551,17 @@ The key of a proof-bound session; `undefined` for a bearer session.
 
 ```ts
 async currentDpopKey(): Promise<DpopPrivateJwk | undefined>;
+```
+
+**Kind**: instance method of [<code>AuthClient</code>](#AuthClient)  
+<a name="AuthClient+requestCredential"></a>
+
+### authClient.requestCredential()
+
+Load the token and proof key together, renewing a configured pairing session when due.
+
+```ts
+async requestCredential(): Promise<StoredCredentials>;
 ```
 
 **Kind**: instance method of [<code>AuthClient</code>](#AuthClient)  
@@ -5203,6 +5215,8 @@ export interface CredentialStore {
   load(): Promise<StoredCredentials>;
   /** Persist validated credential metadata. */
   save(credentials: StoredCredentials): Promise<void>;
+  /** Atomically save a renewal if the credential used to renew is still the one stored. */
+  saveRenewal?(previous: StoredCredentials, renewed: StoredCredentials): Promise<boolean>;
   /** Forget the local credential without revoking the server session. */
   clear(): Promise<void>;
 }
