@@ -43,6 +43,11 @@ The config has no credentials. The default store uses a separate mode-0600
 credential file for each profile. Concurrent config writers must be serialized
 by the caller.
 
+Named credential writes, renewal saves and logout share a lock under the
+profile's config directory. A renewal replaces the credential only if the
+store still holds the record used to request it. The Vault backend also uses
+the record's KV version to make a renewal write conditional in Vault.
+
 Missing config means no profiles. Invalid JSON, an invalid config shape, an
 invalid server URL, or a current name absent from `servers` raises
 `T3PreconditionError` (`code: "precondition"`). File access and config writes

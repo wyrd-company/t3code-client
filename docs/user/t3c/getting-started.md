@@ -41,8 +41,10 @@ brew upgrade wyrd-company/tools/t3c
 ```
 
 On the server, use upstream `t3 pair` or `t3 auth pairing create` to obtain a
-pairing link. Pair it through `t3c auth pair '<pairing-link>'`. For an issued
-session token, use stdin so the token stays out of the argument list:
+pairing link. Pair it through `t3c auth pair '<pairing-link>'`. Add
+`--renewable` to [keep the profile active](auth.md#keep-a-pairing-session-active)
+on a compatible server. For an issued session token, use stdin so the token
+stays out of the argument list.
 
 ```sh
 t3c auth pair --server https://server.example --token-stdin --name example

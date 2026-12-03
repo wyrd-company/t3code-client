@@ -29,7 +29,18 @@ import {
 import type { AuthSessionId } from "../schemas/common.ts";
 import type { ExecutionEnvironmentDescriptor as ExecutionEnvironmentDescriptorType } from "../schemas/environment.ts";
 import type { HttpTransport } from "../transport/http.ts";
-import type { CredentialStore, StoredCredentials } from "./credentialStore.ts";
+import {
+  sameCredentials,
+  type CredentialStore,
+  type StoredCredentials,
+} from "./credentialStore.ts";
+import {
+  isPairingRenewalRejection,
+  pairingRenewalConflict,
+  pairingRenewalDue,
+  pairingRenewalRejected,
+  RenewalConflict,
+} from "./pairingRenewal.ts";
 import { ensureScopes as requireScopes, hasScope as includesScope } from "./scopes.ts";
 
 export interface ExchangePairingTokenOptions {
@@ -51,16 +62,24 @@ export class AuthClient {
   #cached: StoredCredentials | undefined;
   #version = 0;
   #renewal: Promise<AuthAccessTokenResultType> | undefined;
+  #rejectedToken: string | undefined;
   readonly #changeHandlers = new Set<(change: "replacement" | "renewal") => void>();
 
   readonly http: HttpTransport;
   readonly credentials: CredentialStore;
   readonly clock: Clock;
+  readonly #autoRenew: boolean;
 
-  constructor(http: HttpTransport, credentials: CredentialStore, clock: Clock = systemClock) {
+  constructor(
+    http: HttpTransport,
+    credentials: CredentialStore,
+    clock: Clock = systemClock,
+    autoRenew = false,
+  ) {
     this.http = http;
     this.credentials = credentials;
     this.clock = clock;
+    this.#autoRenew = autoRenew;
   }
 
   /** Increments every time this client saves or clears a different credential. */
@@ -124,16 +143,20 @@ export class AuthClient {
     return result;
   }
 
-  /** Renews a DPoP pairing session on demand. The caller schedules renewal before expiry. */
+  /** Renews a DPoP pairing session on demand, including after the access token expires. */
   renewAccessToken(): Promise<AuthAccessTokenResultType> {
-    this.#renewal ??= this.#renewAccessToken().finally(() => {
+    return this.#startRenewal();
+  }
+
+  #startRenewal(previous?: StoredCredentials): Promise<AuthAccessTokenResultType> {
+    this.#renewal ??= this.#renewAccessToken(previous).finally(() => {
       this.#renewal = undefined;
     });
     return this.#renewal;
   }
 
-  async #renewAccessToken(): Promise<AuthAccessTokenResultType> {
-    const previous = await this.#load();
+  async #renewAccessToken(snapshot?: StoredCredentials): Promise<AuthAccessTokenResultType> {
+    const previous = snapshot ?? (await this.#load());
     const { accessToken, dpopKey } = previous;
     if (accessToken === undefined || dpopKey === undefined) {
       throw new T3PreconditionError("Access token renewal requires a DPoP session.");
@@ -150,15 +173,13 @@ export class AuthClient {
           requested_token_type: "urn:ietf:params:oauth:token-type:access_token",
         },
       },
-      { dpopKey },
+      { dpopKey, ...(snapshot === undefined ? {} : { signal: AbortSignal.timeout(30_000) }) },
     );
-    const stored = await this.credentials.load();
-    if (this.#version !== version || !sameCredentials(previous, stored)) {
-      throw new T3PreconditionError("The stored credential changed during renewal.");
-    }
     if (result.token_type !== "DPoP") {
+      if (snapshot !== undefined) throw pairingRenewalRejected();
       throw new T3PreconditionError("The renewal response did not contain a DPoP token.");
     }
+    if (this.#version !== version) throw new RenewalConflict();
     await this.#saveExchangeResult(result, dpopKey, previous);
     return result;
   }
@@ -174,16 +195,22 @@ export class AuthClient {
       bound &&
       renewedFrom?.sessionMethod === "dpop-access-token" &&
       renewedFrom.scopes?.toSorted().join(" ") === scopes.toSorted().join(" ");
-    await this.#save(
-      {
-        accessToken: result.access_token,
-        scopes,
-        expiresAt: new Date(this.clock.now().getTime() + result.expires_in * 1_000).toISOString(),
-        sessionMethod: bound ? "dpop-access-token" : "bearer-access-token",
-        ...(bound && dpopKey !== undefined ? { dpopKey } : {}),
-      },
-      isSameSession ? "renewal" : "replacement",
-    );
+    const next: StoredCredentials = {
+      accessToken: result.access_token,
+      scopes,
+      expiresAt: new Date(this.clock.now().getTime() + result.expires_in * 1_000).toISOString(),
+      sessionMethod: bound ? "dpop-access-token" : "bearer-access-token",
+      ...(bound && dpopKey !== undefined ? { dpopKey } : {}),
+    };
+    if (renewedFrom !== undefined) {
+      if (this.credentials.saveRenewal !== undefined) {
+        if (!(await this.credentials.saveRenewal(renewedFrom, next))) throw new RenewalConflict();
+        this.#remember(next, isSameSession ? "renewal" : "replacement");
+        return;
+      }
+      if (!sameCredentials(renewedFrom, await this.credentials.load())) throw new RenewalConflict();
+    }
+    await this.#save(next, isSameSession ? "renewal" : "replacement");
   }
 
   /** Validate an issued token before saving its session metadata. */
@@ -257,7 +284,34 @@ export class AuthClient {
 
   /** The key of a proof-bound session; `undefined` for a bearer session. */
   async currentDpopKey(): Promise<DpopPrivateJwk | undefined> {
-    return (await this.#load()).dpopKey;
+    return (await this.requestCredential()).dpopKey;
+  }
+
+  /** Load the token and proof key together, renewing a configured pairing session when due. */
+  async requestCredential(): Promise<StoredCredentials> {
+    const previous = await this.#load();
+    if (!this.#autoRenew || !pairingRenewalDue(previous, this.clock.now().getTime())) {
+      return previous;
+    }
+    if (this.#rejectedToken === previous.accessToken) throw pairingRenewalRejected();
+    try {
+      await this.#startRenewal(previous);
+      return await this.#load();
+    } catch (error) {
+      if (error instanceof RenewalConflict) {
+        const current = await this.#load();
+        if (
+          current.dpopKey?.d === previous.dpopKey?.d &&
+          current.accessToken !== previous.accessToken &&
+          Date.parse(current.expiresAt ?? "") > this.clock.now().getTime()
+        )
+          return current;
+        throw pairingRenewalConflict();
+      }
+      if (!isPairingRenewalRejection(error)) throw error;
+      this.#rejectedToken = previous.accessToken;
+      throw pairingRenewalRejected();
+    }
   }
 
   /** Load and return the scopes granted to the current credential. */
@@ -303,16 +357,6 @@ export class AuthClient {
 /** The token exchange reports scopes as one space-separated string. */
 function splitScopes(value: string): AuthGrantedScopeType[] {
   return value.split(/\s+/u).filter(Boolean);
-}
-
-function sameCredentials(a: StoredCredentials, b: StoredCredentials): boolean {
-  return (
-    a.accessToken === b.accessToken &&
-    a.expiresAt === b.expiresAt &&
-    a.sessionMethod === b.sessionMethod &&
-    a.dpopKey?.d === b.dpopKey?.d &&
-    (a.scopes ?? []).join(" ") === (b.scopes ?? []).join(" ")
-  );
 }
 
 function credentialsFromState(token: string, state: AuthSessionStateType): StoredCredentials {

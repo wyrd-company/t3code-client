@@ -27,7 +27,8 @@ export interface CliFailure {
 }
 
 /** Context describes the operation that failed, never inferred from error prose. */
-export function exitCodeFor(error: unknown, context: ErrorContext = "connection"): ExitCode {
+export function exitCodeFor(cause: unknown, context: ErrorContext = "connection"): ExitCode {
+  const error = socketAuthCause(cause);
   if (error instanceof T3Error && error.code === "storage") return 1;
   if (error instanceof T3PreconditionError) return 2;
   if (error instanceof T3AuthError) return 9;
@@ -64,7 +65,8 @@ export function exitCodeForState(state: string): ExitCode {
 }
 
 /** Fixed diagnostic prose prevents raw server, file and token input disclosure. */
-export function failureFor(error: unknown, context: ErrorContext = "connection"): CliFailure {
+export function failureFor(cause: unknown, context: ErrorContext = "connection"): CliFailure {
+  const error = socketAuthCause(cause);
   const exitCode = exitCodeFor(error, context);
   const messages: Record<number, string> = {
     1: "Command failed.",
@@ -73,7 +75,7 @@ export function failureFor(error: unknown, context: ErrorContext = "connection")
     5: "Timed out; run remains active.",
     6: "Timed out; interruption requested.",
     8: "Server connection failed.",
-    9: "Credential rejected or required scope missing.",
+    9: "Credential rejected or required scope missing. Check the credential and its grants, or re-pair with t3c auth pair.",
     10: "Selected resource not found.",
   };
   return {
@@ -84,11 +86,23 @@ export function failureFor(error: unknown, context: ErrorContext = "connection")
     message:
       error instanceof UnimplementedCommandError
         ? "Command implementation pending."
-        : error instanceof T3VaultCredentialError || error instanceof ConfigurationError
-          ? error.message
-          : (messages[exitCode] ?? "Command failed."),
+        : error instanceof T3AuthError && error.reason === "pairing_renewal_rejected"
+          ? "Pairing session could not be renewed. Run t3c auth pair --renewable with a new pairing link."
+          : error instanceof T3AuthError && error.reason === "pairing_renewal_conflict"
+            ? "Profile credentials changed during renewal. Retry the command."
+            : error instanceof T3VaultCredentialError || error instanceof ConfigurationError
+              ? error.message
+              : (messages[exitCode] ?? "Command failed."),
     ...(error instanceof T3AuthError && error.requiredScope !== undefined
       ? { requiredScope: error.requiredScope }
       : {}),
   };
+}
+
+function socketAuthCause(error: unknown): unknown {
+  return error instanceof T3ConnectionError &&
+    error.reason === "open_failed" &&
+    error.cause instanceof T3AuthError
+    ? error.cause
+    : error;
 }

@@ -36,22 +36,30 @@ export async function authStatus(invocation: Invocation): Promise<void> {
     invocation.options.credentials !== undefined ||
     Boolean(process.env["T3_SERVER_URL"]?.trim()) ||
     Boolean(process.env["T3_TOKEN"]?.trim());
+  const saved = profiles.find((profile) => profile.current);
   let effective:
     | (Probe & { url: string | null; sources: ResolvedProfile["sources"] | null })
     | null = null;
   if (current !== null || override) {
     try {
       const resolved = await invocation.resolve();
+      const matching =
+        resolved.sources.credentials === "profile"
+          ? profiles.find(
+              (profile) =>
+                profile.name === resolved.profile?.name && profile.url === resolved.baseUrl,
+            )
+          : undefined;
       effective = {
         url: resolved.baseUrl,
         sources: resolved.sources,
-        ...(await probe(resolved, invocation)),
+        ...(matching === undefined ? await probe(resolved, invocation) : savedProbe(matching)),
       };
     } catch (error) {
       effective = { url: null, sources: null, ...failed(error) };
     }
   }
-  const selected = override ? effective : profiles.find((profile) => profile.current);
+  const selected = override ? effective : saved;
   const exitCode = selected?.exitCode ?? 0;
   const data = { profiles, current, effective };
   const lines = [
@@ -90,6 +98,7 @@ async function probe(resolved: ResolvedProfile, invocation: Invocation): Promise
   };
   const client = T3Client.create({
     ...resolved,
+    renewPairingSessions: resolved.sources.credentials === "profile",
     openTimeoutMs: durationMs(invocation.options.connectTimeout ?? "30s"),
     clientLabel: "t3c",
   });
@@ -103,12 +112,17 @@ async function probe(resolved: ResolvedProfile, invocation: Invocation): Promise
     result.expiresAt = state.expiresAt ?? null;
     if (state.expiresAt !== undefined && Date.parse(state.expiresAt) <= Date.now()) {
       result.exitCode = 9;
-      result.error = { code: "expired", message: "Credential expired." };
+      result.error = {
+        code: "expired",
+        message:
+          "Credential expired. Re-pair the profile with t3c auth pair or supply a fresh token.",
+      };
     } else if (!state.authenticated) {
       result.exitCode = 9;
       result.error = {
         code: "auth_invalid",
-        message: "Credential rejected or required scope missing.",
+        message:
+          "Credential rejected or required scope missing. Check the credential and its grants, or re-pair with t3c auth pair.",
       };
     }
     return result;
@@ -121,6 +135,11 @@ async function probe(resolved: ResolvedProfile, invocation: Invocation): Promise
   } finally {
     await client.close();
   }
+}
+
+function savedProbe(probe: Probe & { name: string; url: string; current: boolean }): Probe {
+  const { name: _name, url: _url, current: _current, ...result } = probe;
+  return result;
 }
 function failed(error: unknown): Probe {
   return {

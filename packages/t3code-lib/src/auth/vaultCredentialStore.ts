@@ -7,7 +7,11 @@ import * as NodeCrypto from "node:crypto";
 import { z } from "zod";
 import { T3PreconditionError } from "../errors.ts";
 import type { CredentialSource } from "../profiles/profileManager.ts";
-import { checkedStoredCredentials, type StoredCredentials } from "./credentialStore.ts";
+import {
+  checkedStoredCredentials,
+  sameCredentials,
+  type StoredCredentials,
+} from "./credentialStore.ts";
 import { normalizeVaultAddress, T3VaultCredentialError, vaultRequest } from "./vaultTransport.ts";
 
 export interface VaultCredentialSourceOptions {
@@ -53,35 +57,54 @@ export function vaultCredentialSource(options: VaultCredentialSourceOptions): Cr
     const key = NodeCrypto.createHash("sha256").update(JSON.stringify(profile.name)).digest("hex");
     const dataPath = `/v1/${mount}/data/${prefix}/${key}`;
     const metadataPath = `/v1/${mount}/metadata/${prefix}/${key}`;
+    async function read() {
+      const reply = await vaultRequest(transport, "read", dataPath);
+      const payload = parseJson(reply.body);
+      if (reply.status === 404 && isAbsent(payload)) return undefined;
+      if (reply.status !== 200) throw statusError("read", reply.status);
+      const read = envelope.safeParse(payload);
+      if (!read.success) {
+        throw new T3VaultCredentialError("read", "Expected an OpenBao/Vault KV v2 record.");
+      }
+      if (read.data.data.data.server !== profile.url) {
+        throw new T3VaultCredentialError(
+          "read",
+          "The stored credential belongs to another server.",
+        );
+      }
+      return {
+        credentials: checked("read", read.data.data.data.credentials),
+        version: read.data.data.metadata.version,
+      };
+    }
+    async function write(credentials: StoredCredentials, version?: number): Promise<boolean> {
+      const reply = await vaultRequest(transport, "write", dataPath, {
+        data: { server: profile.url, credentials: checked("write", credentials) },
+        ...(version === undefined ? {} : { options: { cas: version } }),
+      });
+      if (version !== undefined && reply.status === 400 && (await read())?.version !== version) {
+        return false;
+      }
+      if (reply.status !== 200) throw statusError("write", reply.status);
+      if (!written.safeParse(parseJson(reply.body)).success) {
+        throw new T3VaultCredentialError(
+          "write",
+          "Expected an OpenBao/Vault KV v2 write response.",
+        );
+      }
+      return true;
+    }
     return {
       async load() {
-        const reply = await vaultRequest(transport, "read", dataPath);
-        const payload = parseJson(reply.body);
-        if (reply.status === 404 && isAbsent(payload)) return {};
-        if (reply.status !== 200) throw statusError("read", reply.status);
-        const read = envelope.safeParse(payload);
-        if (!read.success) {
-          throw new T3VaultCredentialError("read", "Expected an OpenBao/Vault KV v2 record.");
-        }
-        if (read.data.data.data.server !== profile.url) {
-          throw new T3VaultCredentialError(
-            "read",
-            "The stored credential belongs to another server.",
-          );
-        }
-        return checked("read", read.data.data.data.credentials);
+        return (await read())?.credentials ?? {};
       },
       async save(credentials) {
-        const reply = await vaultRequest(transport, "write", dataPath, {
-          data: { server: profile.url, credentials: checked("write", credentials) },
-        });
-        if (reply.status !== 200) throw statusError("write", reply.status);
-        if (!written.safeParse(parseJson(reply.body)).success) {
-          throw new T3VaultCredentialError(
-            "write",
-            "Expected an OpenBao/Vault KV v2 write response.",
-          );
-        }
+        await write(credentials);
+      },
+      async saveRenewal(previous, renewed) {
+        const current = await read();
+        if (current === undefined || !sameCredentials(previous, current.credentials)) return false;
+        return write(renewed, current.version);
       },
       async clear() {
         // Deleting data alone would leave older versions and the ability to undelete them.

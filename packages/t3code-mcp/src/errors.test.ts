@@ -3,7 +3,13 @@
 //   verifies: mcp
 // ---
 import { expect, it } from "vite-plus/test";
-import { T3HttpError, T3RpcError, T3StorageError, T3AuthError } from "@wyrd-company/t3code-lib";
+import {
+  T3ConnectionError,
+  T3HttpError,
+  T3RpcError,
+  T3StorageError,
+  T3AuthError,
+} from "@wyrd-company/t3code-lib";
 import { ToolRefusal, refuseRpcError, safeError } from "./errors.ts";
 
 it("withholds upstream bodies, parser causes and credential-bearing exception text", () => {
@@ -23,6 +29,23 @@ it("withholds upstream bodies, parser causes and credential-bearing exception te
 it("preserves missing-permission classification without echoing the server message", () => {
   const error = T3AuthError.insufficientScope("diagnostics:read", "sample");
   expect(safeError(error)).toMatchObject({ code: "insufficient_scope" });
+});
+
+it("reports rejected renewal while opening a socket without quoting the server error", () => {
+  const auth = new T3AuthError("Sample private token.", {
+    code: "auth_invalid",
+    status: 401,
+    method: "POST",
+    path: "/oauth/token",
+    body: undefined,
+    reason: "pairing_renewal_rejected",
+  });
+  const error = new T3ConnectionError("open_failed", "Could not open the socket.", { cause: auth });
+  expect(safeError(error)).toEqual({
+    code: "auth_invalid",
+    message:
+      "Pairing session could not be renewed. Run t3c auth pair --renewable with a new pairing link.",
+  });
 });
 
 it("maps a matching RPC error to a refusal and passes other failures through", async () => {
