@@ -51,6 +51,11 @@ it("renews a real proof-bound pairing profile before opening an RPC socket", asy
     expect(state.authenticated).toBe(true);
     expect(state.sessionId).toBeDefined();
     await issuer.auth.revokeClient(state.sessionId!);
+    const refusedTicket = cli("project", "list", "--server", url);
+    expect(refusedTicket.status).toBe(9);
+    expect(JSON.parse(refusedTicket.stdout)).toMatchObject({
+      error: { code: "auth_invalid", message: expect.stringContaining("t3c auth pair") },
+    });
     await resolved.credentials.save({ ...persisted, expiresAt: past });
     const rejected = cli("project", "list", "--server", url);
     expect(rejected.status).toBe(9);

@@ -27,8 +27,8 @@ export interface CliFailure {
 }
 
 /** Context describes the operation that failed, never inferred from error prose. */
-export function exitCodeFor(error: unknown, context: ErrorContext = "connection"): ExitCode {
-  if (pairingRenewalRejected(error)) return 9;
+export function exitCodeFor(cause: unknown, context: ErrorContext = "connection"): ExitCode {
+  const error = socketAuthCause(cause);
   if (error instanceof T3Error && error.code === "storage") return 1;
   if (error instanceof T3PreconditionError) return 2;
   if (error instanceof T3AuthError) return 9;
@@ -65,7 +65,8 @@ export function exitCodeForState(state: string): ExitCode {
 }
 
 /** Fixed diagnostic prose prevents raw server, file and token input disclosure. */
-export function failureFor(error: unknown, context: ErrorContext = "connection"): CliFailure {
+export function failureFor(cause: unknown, context: ErrorContext = "connection"): CliFailure {
+  const error = socketAuthCause(cause);
   const exitCode = exitCodeFor(error, context);
   const messages: Record<number, string> = {
     1: "Command failed.",
@@ -78,15 +79,14 @@ export function failureFor(error: unknown, context: ErrorContext = "connection")
     10: "Selected resource not found.",
   };
   return {
-    code: pairingRenewalRejected(error)
-      ? "auth_invalid"
-      : error instanceof Error && "code" in error && typeof error.code === "string"
+    code:
+      error instanceof Error && "code" in error && typeof error.code === "string"
         ? error.code
         : "unexpected",
     message:
       error instanceof UnimplementedCommandError
         ? "Command implementation pending."
-        : pairingRenewalRejected(error)
+        : error instanceof T3AuthError && error.reason === "pairing_renewal_rejected"
           ? "Pairing session could not be renewed. Run t3c auth pair with a new pairing link."
           : error instanceof T3VaultCredentialError || error instanceof ConfigurationError
             ? error.message
@@ -97,7 +97,10 @@ export function failureFor(error: unknown, context: ErrorContext = "connection")
   };
 }
 
-function pairingRenewalRejected(error: unknown): boolean {
-  const cause = error instanceof T3ConnectionError ? error.cause : error;
-  return cause instanceof T3AuthError && cause.reason === "pairing_renewal_rejected";
+function socketAuthCause(error: unknown): unknown {
+  return error instanceof T3ConnectionError &&
+    error.reason === "open_failed" &&
+    error.cause instanceof T3AuthError
+    ? error.cause
+    : error;
 }
