@@ -57,6 +57,14 @@ function requireRenewedCredential() {
   }));
 }
 
+function gate() {
+  let resolve!: () => void;
+  const promise = new Promise<void>((done) => {
+    resolve = done;
+  });
+  return { promise, resolve };
+}
+
 it.each([0, 30])(
   "renews a proof-bound profile with %i seconds left and uses the saved renewal on later invocations",
   async (seconds) => {
@@ -152,20 +160,30 @@ it("keeps the saved credential when two CLI invocations renew the same profile",
   await pair();
   requireRenewedCredential();
   let requests = 0;
-  let release!: () => void;
-  const bothRenewing = new Promise<void>((resolve) => {
-    release = resolve;
-  });
+  const firstRequest = gate();
+  const secondRequest = gate();
+  const firstReply = gate();
+  const secondReply = gate();
   h.server.routes.route("POST /oauth/token", async () => {
-    if (++requests === 2) release();
-    await bothRenewing;
-    return issued(renewed, 3600);
+    if (++requests === 1) {
+      firstRequest.resolve();
+      await firstReply.promise;
+      return issued(renewed, 3600);
+    }
+    secondRequest.resolve();
+    await secondReply.promise;
+    return issued(renewableToken("late-renewal-signature"), 3600);
   });
-  const [first, second] = await Promise.all([
-    h.invoke(["auth", "status"]),
-    h.invoke(["auth", "status"]),
-  ]);
-  expect([first.code, second.code]).toEqual([0, 0]);
+  const first = h.invoke(["auth", "status"]);
+  await firstRequest.promise;
+  const second = h.invoke(["auth", "status"]);
+  await secondRequest.promise;
+  firstReply.resolve();
+  const firstStatus = await first;
+  secondReply.resolve();
+  const secondStatus = await second;
+  expect([firstStatus.code, secondStatus.code]).toEqual([0, 0]);
+  expect((await (await h.profiles.resolve()).credentials.load()).accessToken).toBe(renewed);
   expect((await h.invoke(["auth", "status"])).code).toBe(0);
   expect(requests).toBe(2);
 });
