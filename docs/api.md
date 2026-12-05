@@ -77,8 +77,8 @@ absent file. Omitted or false <code>allowMissing</code> retains the missing-file
 The optional boolean result field <code>exists</code> can be omitted by the server;
 omission does not mean that the file is absent.</p>
 <p><code>projects.files.listIgnored({ cwd })</code> lists the untracked files git ignores
-under <code>cwd</code>, each with a trimmed nonempty <code>path</code> and a nonnegative integer
-<code>byteLength</code>. The server leaves out wholly ignored folders and ignored
+under <code>cwd</code>. Each entry has a nonempty <code>path</code> that preserves leading and trailing whitespace and a nonnegative integer <code>byteLength</code>.
+The server leaves out wholly ignored folders and ignored
 symbolic links, and caps the list; <code>truncated</code> is true when more files
 matched than it returned. A directory outside a repository returns no files.
 A malformed file entry is left out and the other entries remain. A missing or
@@ -683,7 +683,7 @@ message, <code>finished</code> answers <code>finish</code>, and <code>error</cod
 <dd><p>Every HTTP route of the target build that has an entry, by upstream group and endpoint name.</p>
 </dd>
 <dt><a href="#SPEECH_MAX_OPTIONS_BYTES">SPEECH_MAX_OPTIONS_BYTES</a></dt>
-<dd><p>The largest options JSON the server reads.</p>
+<dd><p>The stock limit in bytes for HTTP options JSON or a speech stream start frame.</p>
 </dd>
 <dt><a href="#DEFAULT_SPEECH_TRANSCRIPTION_OPTIONS">DEFAULT_SPEECH_TRANSCRIPTION_OPTIONS</a></dt>
 <dd><p>The default recognition preferences, as upstream&#39;s clients send them.</p>
@@ -1667,8 +1667,8 @@ The optional boolean result field `exists` can be omitted by the server;
 omission does not mean that the file is absent.
 
 `projects.files.listIgnored({ cwd })` lists the untracked files git ignores
-under `cwd`, each with a trimmed nonempty `path` and a nonnegative integer
-`byteLength`. The server leaves out wholly ignored folders and ignored
+under `cwd`. Each entry has a nonempty `path` that preserves leading and trailing whitespace and a nonnegative integer `byteLength`.
+The server leaves out wholly ignored folders and ignored
 symbolic links, and caps the list; `truncated` is true when more files
 matched than it returned. A directory outside a repository returns no files.
 A malformed file entry is left out and the other entries remain. A missing or
@@ -4441,7 +4441,7 @@ Every HTTP route of the target build that has an entry, by upstream group and en
 
 ## SPEECH\_MAX\_OPTIONS\_BYTES
 
-The largest options JSON the server reads.
+The stock limit in bytes for HTTP options JSON or a speech stream start frame.
 
 **Kind**: global constant  
 <a name="DEFAULT_SPEECH_TRANSCRIPTION_OPTIONS"></a>

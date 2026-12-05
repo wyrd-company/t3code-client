@@ -99,7 +99,7 @@ When `voice.status` reports `supportsModelLinking`, `voice.linkModels` uses a mo
 file, or the model files of a folder, from elsewhere on the server's disk. It needs
 `settings:write` and `filesystem:read`, and a model's `linkedFrom` names its file only
 to a session with `filesystem:read`.
-On 0.1.14, `modelLoadState` can report `unloaded`, `loaded` or `busy`.
+On 0.1.14, `modelLoadState` can report `unloaded`, `loaded` or `busy`. The HTTP options JSON and the WebSocket start frame each have a 300,000-byte UTF-8 limit. A 0.1.13 server still applies its 128,000-byte limit.
 A transcription body is up to five minutes of 16 kHz mono Float32 PCM, framed
 with its recognition options:
 
@@ -359,6 +359,8 @@ The server reads its traces, its process tree and its host. Most of these reads 
 record and the result keeps what the server could read.
 
 T3 Code 0.1.14 reports process names or provider labels in `command`. Use `pid` and `startTimeMs` to identify a process when signaling it.
+
+`client.diagnostics.hostResources()` can return `diskFreeBytes` and `diskTotalBytes` on 0.1.14. A null value means the measurement was unavailable. Older servers can omit the fields.
 
 `client.diagnostics` wraps the reads: `traces`, `processes`, `hostResources`,
 `resourceHistory` and `storageCleanupReport`. The last one returns the first item of

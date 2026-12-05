@@ -95,11 +95,19 @@ describe("SpeechStream", () => {
     expect(String(error)).not.toContain("sample-ticket");
   });
 
-  it("refuses invalid or oversized options before it opens", () => {
+  it("refuses invalid options before it opens", () => {
     expect(() => speechStreamStart({ speechLanguage: "x" } as never)).toThrow(T3PreconditionError);
-    // The options object keeps unknown keys, so only the size check refuses this one.
-    const oversized = { ...DEFAULT_SPEECH_TRANSCRIPTION_OPTIONS, sample: "x".repeat(128_000) };
-    expect(() => speechStreamStart(oversized)).toThrow("too large");
+  });
+
+  it("accepts a 300,000-byte start frame and refuses the first byte over the limit", () => {
+    const base = { ...DEFAULT_SPEECH_TRANSCRIPTION_OPTIONS, sample: "語" };
+    const encoder = new TextEncoder();
+    const baseBytes = encoder.encode(JSON.stringify({ type: "start", options: base })).byteLength;
+    const options = { ...base, sample: base.sample + "x".repeat(300_000 - baseBytes) };
+    expect(encoder.encode(speechStreamStart(options)).byteLength).toBe(300_000);
+    expect(() => speechStreamStart({ ...options, sample: options.sample + "x" })).toThrow(
+      "too large",
+    );
   });
 });
 

@@ -120,8 +120,8 @@ export function normalizeWorkspaceRoot(workspaceRoot: string): string {
  * omission does not mean that the file is absent.
  *
  * `projects.files.listIgnored({ cwd })` lists the untracked files git ignores
- * under `cwd`, each with a trimmed nonempty `path` and a nonnegative integer
- * `byteLength`. The server leaves out wholly ignored folders and ignored
+ * under `cwd`. Each entry has a nonempty `path` that preserves leading and trailing whitespace and a nonnegative integer `byteLength`.
+ * The server leaves out wholly ignored folders and ignored
  * symbolic links, and caps the list; `truncated` is true when more files
  * matched than it returned. A directory outside a repository returns no files.
  * A malformed file entry is left out and the other entries remain. A missing or
