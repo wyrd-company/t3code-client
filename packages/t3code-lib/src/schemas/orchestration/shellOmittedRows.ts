@@ -37,7 +37,7 @@ export type OrchestrationV2GetWorktreeThreadIdsInput = z.infer<
   typeof OrchestrationV2GetWorktreeThreadIdsInput
 >;
 
-/** Active threads on a worktree path, including subagent children a shell can leave out. */
+/** Thread IDs on a worktree path, including archived threads on stock T3 Code 0.1.14. */
 export const OrchestrationV2WorktreeThreadIds = z.looseObject({
   threadIds: z.array(ThreadId),
 });

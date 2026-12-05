@@ -65,6 +65,9 @@ describe.skipIf(!ownsServer)("stock 0.1.14 workspace, handoff, preview and voice
       }),
     ).resolves.toEqual({ projectId: destination.id, cwd: directory });
     expect((await client.threads.projection(id)).thread.worktreePath).toBe(directory);
+    await client.threads.archive(id);
+    await expect(client.shell.worktreeThreadIds(directory)).resolves.toContain(id);
+    await client.threads.unarchive(id);
 
     const scratch = await client.rpc.call("threads.moveWorkspace", {
       threadId: id,
