@@ -114,7 +114,10 @@ export class ShellApi {
     return this.rpc.call("orchestration.getThreadFamily", { threadId }, signal);
   }
 
-  /** Active threads on a worktree path, including subagent children a snapshot can leave out. */
+  /**
+   * Threads on a worktree path, including subagent children a snapshot can leave out.
+   * Stock T3 Code 0.1.14 includes archived threads. Older servers may omit them.
+   */
   async worktreeThreadIds(worktreePath: string, signal?: AbortSignal): Promise<ThreadId[]> {
     const { threadIds } = await this.rpc.call(
       "orchestration.getWorktreeThreadIds",
