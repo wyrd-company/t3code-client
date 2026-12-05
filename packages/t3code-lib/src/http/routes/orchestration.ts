@@ -98,6 +98,7 @@ export const orchestrationRoutes = {
         throughEntryId: TrimmedNonEmptyString.optional(),
         view: z.enum(["conversation", "activity", "work"]).optional(),
         deferWork: Flag,
+        detach: Flag,
       }),
     }),
     success: OrchestrationV2ThreadHistoryPage,

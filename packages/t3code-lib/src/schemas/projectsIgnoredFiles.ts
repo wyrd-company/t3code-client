@@ -16,7 +16,7 @@ export const ProjectListIgnoredFilesInput = z.looseObject({
 export type ProjectListIgnoredFilesInput = z.infer<typeof ProjectListIgnoredFilesInput>;
 
 export const ProjectIgnoredFile = z.looseObject({
-  path: TrimmedNonEmptyString,
+  path: z.string().min(1),
   byteLength: NonNegativeInt,
 });
 export type ProjectIgnoredFile = z.infer<typeof ProjectIgnoredFile>;

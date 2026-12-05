@@ -41,9 +41,7 @@ for await (const item of viewer) {
 const { tabGone, reconnect, hostSetup } = await viewer.closed;
 ```
 
-The server sends one frame and waits. The iterator tells the server to go on when you
-ask for the next item, so a slow consumer gets only the newest frame. Keep reading
-while you wait for a message.
+The iterator acknowledges a JPEG when you ask for the next item. Keep reading while you wait for a message. T3 Code 0.1.14 measures the link with empty binary probes, which the library acknowledges before delivering the next image. The server may send multiple images before receiving an acknowledgement on a fast link.
 
 Each viewer is its own socket. It does not reconnect by itself, and `client.close()`
 does not end it. A `break` or `viewer.close()` does. `viewer.closed` names the reason:
@@ -52,6 +50,8 @@ needs a command before its browser can start (`hostSetup`). A session without
 `preview:operate`, or a viewer with `interactive: false`, only watches: the server drops
 what it sends, and its `control` messages have `canOperate: false`. Only the viewer in
 control can answer a file picker.
+
+On 0.1.14, a `hostSetup` message carries the full command. The same details are available on `viewer.closed`, including when the socket’s close reason carries a shorter command.
 
 `subscribePreviewEvents` follows every tab, and `subscribeDiscoveredLocalServers` the
 listeners that the environment finds, which include other processes on that host. The

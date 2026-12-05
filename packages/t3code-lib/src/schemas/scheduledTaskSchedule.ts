@@ -29,10 +29,17 @@ const Weekday = z.number().int().min(0).max(6);
 
 /** `true` when a dedupe template is only body, headers, query and request placeholders plus literal text. */
 export function isWebhookDedupeTemplate(template: string): boolean {
-  const placeholders = /\{\{\s*(?:(?:body|headers|query)(?:\.[^{}.\s]+)*|request)\s*\}\}/g;
+  const placeholders = /\{\{([^{}]*)\}\}/g;
   const matches = [...template.matchAll(placeholders)];
   const remainder = template.replace(placeholders, "");
-  return matches.length > 0 && !remainder.includes("{{") && !remainder.includes("}}");
+  return (
+    matches.length > 0 &&
+    matches.every(([, expression]) =>
+      /^(?:(?:body|headers|query)(?:\.\s*[^.\s][^.]*)*|request)$/.test(expression!.trim()),
+    ) &&
+    !remainder.includes("{{") &&
+    !remainder.includes("}}")
+  );
 }
 
 const WebhookDedupeTemplate = z.string().refine(isWebhookDedupeTemplate, {

@@ -235,6 +235,7 @@ export type ServerProviderResetCredits = z.infer<typeof ServerProviderResetCredi
 export const ServerProviderUsageLimits = z.looseObject({
   checkedAt: IsoDateTime,
   windows: forwardCompatibleArray(ServerProviderUsageWindow),
+  needsUsageAccess: z.literal(true).optional(),
   /** A $0 monthly spend cap, which has no percentage and so is not a window. */
   zeroSpendCap: z.boolean().optional(),
   /** Opaque credential identity when the provider does not report an account. */

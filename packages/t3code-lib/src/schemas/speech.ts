@@ -8,7 +8,7 @@
  */
 import { z } from "zod";
 
-import { TrimmedNonEmptyString, forwardCompatibleLiteral } from "./common.ts";
+import { NonBlankString, TrimmedNonEmptyString, forwardCompatibleLiteral } from "./common.ts";
 
 export const CloudSpeechApiKey = TrimmedNonEmptyString.max(4096).regex(
   /^(?![a-z][a-z\d+.-]*:\/\/)[!-~]+$/i,
@@ -158,12 +158,13 @@ export type EnvironmentSpeechModelDownload = z.infer<typeof EnvironmentSpeechMod
 export const EnvironmentSpeechModelRequest = z.looseObject({ modelId: SpeechModelId });
 /** A model file, or a folder to search for them, on the environment's own disk. */
 export const EnvironmentSpeechModelLinkRequest = z.looseObject({
-  path: TrimmedNonEmptyString.max(4096),
+  path: NonBlankString.max(4096),
 });
 export type EnvironmentSpeechModelLinkRequest = z.infer<typeof EnvironmentSpeechModelLinkRequest>;
 
 const SupportedSpeechStatus = z
   .looseObject({
+    modelLoadState: forwardCompatibleLiteral(["unloaded", "loaded", "busy"]).optional(),
     supported: z.literal(true),
     state: forwardCompatibleLiteral(["missing-model", "ready", "transcribing"]),
     modelId: SpeechModelId,

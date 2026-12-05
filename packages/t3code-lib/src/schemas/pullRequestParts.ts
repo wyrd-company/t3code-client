@@ -122,7 +122,7 @@ export type PullRequestThreadComment = z.infer<typeof PullRequestThreadComment>;
 
 export const PullRequestReviewThread = z.looseObject({
   id: TrimmedNonEmptyString,
-  path: TrimmedNonEmptyString,
+  path: z.string().min(1),
   line: PositiveInt.nullable(),
   side: forwardCompatibleLiteral(["left", "right"]),
   isResolved: z.boolean(),
@@ -159,6 +159,7 @@ export const PullRequestCommit = z.looseObject({
   messageHeadline: z.string(),
   committedDate: IsoDateTime,
   additions: NonNegativeInt.optional(),
+  changedFiles: NonNegativeInt.optional(),
   deletions: NonNegativeInt.optional(),
   authors: z.array(PullRequestActor).optional(),
 });

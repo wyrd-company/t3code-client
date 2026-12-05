@@ -4,16 +4,21 @@
 // ---
 /** Mirrors `packages/contracts/src/filesystem.ts`. */
 import { z } from "zod";
-import { NonNegativeInt, TrimmedNonEmptyString, forwardCompatibleLiteral } from "./common.ts";
+import {
+  NonBlankString,
+  NonNegativeInt,
+  TrimmedNonEmptyString,
+  forwardCompatibleLiteral,
+} from "./common.ts";
 
-const FILESYSTEM_PATH_MAX_LENGTH = 512;
+const FILESYSTEM_PATH_MAX_LENGTH = 4096;
 
 export const FILESYSTEM_METADATA_BATCH_LIMIT = 64;
 
 export const FilesystemGetMetadataInput = z.looseObject({
   /** Absolute host paths, including `~/`; a client anchors a relative path itself. */
   paths: z
-    .array(TrimmedNonEmptyString.max(FILESYSTEM_PATH_MAX_LENGTH))
+    .array(NonBlankString.max(FILESYSTEM_PATH_MAX_LENGTH))
     .min(1)
     .max(FILESYSTEM_METADATA_BATCH_LIMIT),
 });
@@ -34,18 +39,18 @@ export type FilesystemGetMetadataResult = z.infer<typeof FilesystemGetMetadataRe
 
 export const FilesystemBrowseInput = z.looseObject({
   partialPath: TrimmedNonEmptyString.max(FILESYSTEM_PATH_MAX_LENGTH),
-  cwd: TrimmedNonEmptyString.max(FILESYSTEM_PATH_MAX_LENGTH).optional(),
+  cwd: NonBlankString.max(FILESYSTEM_PATH_MAX_LENGTH).optional(),
 });
 export type FilesystemBrowseInput = z.infer<typeof FilesystemBrowseInput>;
 
 export const FilesystemBrowseEntry = z.looseObject({
-  name: TrimmedNonEmptyString,
-  fullPath: TrimmedNonEmptyString,
+  name: z.string().min(1),
+  fullPath: z.string().min(1),
 });
 export type FilesystemBrowseEntry = z.infer<typeof FilesystemBrowseEntry>;
 
 export const FilesystemBrowseResult = z.looseObject({
-  parentPath: TrimmedNonEmptyString,
+  parentPath: NonBlankString,
   entries: z.array(FilesystemBrowseEntry),
 });
 export type FilesystemBrowseResult = z.infer<typeof FilesystemBrowseResult>;

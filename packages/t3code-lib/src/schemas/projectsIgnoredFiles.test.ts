@@ -35,14 +35,15 @@ describe("ignored file listing schemas", () => {
     }
   });
 
-  it("decodes file entries with a trimmed path, zero byteLength and unknown metadata", () => {
+  it("preserves file names with edge whitespace, zero byteLength and unknown metadata", () => {
     expect(
       ProjectIgnoredFile.parse({ path: " nested/build.log ", byteLength: 0, mode: "x" }),
-    ).toEqual({ path: "nested/build.log", byteLength: 0, mode: "x" });
+    ).toEqual({ path: " nested/build.log ", byteLength: 0, mode: "x" });
+    expect(ProjectIgnoredFile.parse({ path: " ", byteLength: 1 }).path).toBe(" ");
   });
 
   it("rejects a malformed path on an otherwise valid file entry", () => {
-    for (const path of [undefined, "", "  ", 3, null, ["sample.env"]]) {
+    for (const path of [undefined, "", 3, null, ["sample.env"]]) {
       const entry = path === undefined ? { byteLength: 1 } : { path, byteLength: 1 };
       expect(ProjectIgnoredFile.safeParse(entry).success, String(path)).toBe(false);
     }

@@ -4,7 +4,12 @@
 // ---
 import { z } from "zod";
 
-import { EnvironmentId, TrimmedNonEmptyString, forwardCompatibleLiteral } from "./common.ts";
+import {
+  GitRefName,
+  EnvironmentId,
+  TrimmedNonEmptyString,
+  forwardCompatibleLiteral,
+} from "./common.ts";
 
 /** The orchestration wire protocol this client speaks; the server refuses others. */
 export const ORCHESTRATION_PROTOCOL_VERSION = 2;
@@ -237,7 +242,7 @@ export type RepositoryOrigin = z.infer<typeof RepositoryOrigin>;
 
 export const RepositoryIdentityLocator = z.looseObject({
   source: z.literal("git-remote"),
-  remoteName: TrimmedNonEmptyString,
+  remoteName: GitRefName,
   remoteUrl: TrimmedNonEmptyString,
 });
 export type RepositoryIdentityLocator = z.infer<typeof RepositoryIdentityLocator>;

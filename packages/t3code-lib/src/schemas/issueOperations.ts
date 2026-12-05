@@ -133,6 +133,8 @@ export const IssueCreateResult = z.looseObject({
 export type IssueCreateResult = z.infer<typeof IssueCreateResult>;
 
 export const IssueCommentInput = z.looseObject({
+  /** Trackers with comment audiences default to an internal comment. */
+  audience: z.enum(["internal", "public"]).optional(),
   ...IssueRef.shape,
   body: CommentBody,
 });
@@ -216,10 +218,16 @@ export const IssueAssigneeCandidate = z.looseObject({
 });
 export type IssueAssigneeCandidate = z.infer<typeof IssueAssigneeCandidate>;
 
+export const IssueCandidatesInput = IssueScopeRef.extend({
+  query: z.string().max(320).optional(),
+});
+export type IssueCandidatesInput = z.infer<typeof IssueCandidatesInput>;
+
 /** The labels and people a scope offers, read when a picker opens rather than with every issue. */
 export const IssueCandidates = z.looseObject({
   labels: z.array(IssueLabelCandidate),
   assignees: z.array(IssueAssigneeCandidate),
+  assigneeSearch: z.boolean().optional(),
   /** The tracker has more than were read, so somebody missing is not necessarily ineligible. */
   truncated: z.boolean(),
 });

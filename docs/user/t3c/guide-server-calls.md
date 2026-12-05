@@ -61,6 +61,8 @@ repositories one level below it and folders named by its `.code-workspace` file.
 and tracked folders, each with a state of `git`, `plain` or `missing`. Both calls
 need `filesystem:read`.
 
+On 0.1.14, `workspace.listFolders` can report `hasCommits: false` for a Git folder with no commit to base a worktree on. Paths returned by filesystem browsing and project file listings can have leading or trailing spaces. Use the paths as returned. Project file reads and writes and filesystem metadata accept paths up to 4,096 characters. When `projects.readFile` returns `readOnly: true`, a symlink crosses the workspace boundary and the server refuses a write through it.
+
 Use `trackedFolders` on project creation or to replace the entire list of added
 folders. Use `trackFolders` and `untrackFolders` to edit the server's current list
 without replacing other entries. Folder paths are absolute on the server, and
@@ -97,6 +99,7 @@ When `voice.status` reports `supportsModelLinking`, `voice.linkModels` uses a mo
 file, or the model files of a folder, from elsewhere on the server's disk. It needs
 `settings:write` and `filesystem:read`, and a model's `linkedFrom` names its file only
 to a session with `filesystem:read`.
+On 0.1.14, `modelLoadState` can report `unloaded`, `loaded` or `busy`.
 A transcription body is up to five minutes of 16 kHz mono Float32 PCM, framed
 with its recognition options:
 
@@ -230,6 +233,8 @@ returned over HTTP use status 503. T3 Code 0.1.12 uses status 502 for those
 failures. Inspect the tag to distinguish the operation failure from server
 startup and other temporarily unavailable responses.
 
+On 0.1.14, if issue detail reports `commentAudiences: true`, `issues.comment` defaults to an internal note. Pass `audience: "public"` for a customer reply. When `commentsUnavailable` is true, the issue was read and the comments could not be loaded. If `issues.candidates` reports `assigneeSearch: true`, pass a name or email in `query` to look for people outside the initial list. Send the advertised `credential.fields` with the token when connecting a tracker that requires a site or an account email.
+
 ## Provider runtime modes
 
 For the workspace's runtime-mode restrictions, use
@@ -352,6 +357,8 @@ does not allow fails with `use-disallowed-provider`. A scheduled task that the p
 The server reads its traces, its process tree and its host. Most of these reads need
 `diagnostics:read`. A failed read is part of the result: `error` is an `Option`
 record and the result keeps what the server could read.
+
+T3 Code 0.1.14 reports process names or provider labels in `command`. Use `pid` and `startTimeMs` to identify a process when signaling it.
 
 `client.diagnostics` wraps the reads: `traces`, `processes`, `hostResources`,
 `resourceHistory` and `storageCleanupReport`. The last one returns the first item of

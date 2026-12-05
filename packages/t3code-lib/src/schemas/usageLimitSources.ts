@@ -53,6 +53,7 @@ export const UsageLimitSourceSnapshot = z.looseObject({
   accounts: forwardCompatibleArray(UsageLimitSourceAccount),
   /** The accounts an `http` source reports, each with its usage windows. */
   quotaAccounts: forwardCompatibleArray(HttpQuotaAccount).optional(),
+  unreadProviders: z.array(TrimmedNonEmptyString).optional(),
   error: TrimmedNonEmptyString.optional(),
 });
 export type UsageLimitSourceSnapshot = z.infer<typeof UsageLimitSourceSnapshot>;

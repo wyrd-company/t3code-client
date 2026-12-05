@@ -46,6 +46,7 @@ const ProviderInstanceEnvironmentVariable = z.looseObject({
 });
 
 export const ProviderInstanceConfig = z.looseObject({
+  usageAccess: z.enum(["allowed", "denied"]).optional(),
   driver: ProviderDriverKind,
   displayName: TrimmedNonEmptyString.optional(),
   accentColor: TrimmedNonEmptyString.optional(),

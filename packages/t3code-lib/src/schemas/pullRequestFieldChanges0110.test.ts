@@ -76,7 +76,8 @@ describe("pull request field changes of 0.1.10", () => {
     expect(PullRequestDiffInput.parse({ ...ref, path: "big.lock" })).toMatchObject({
       path: "big.lock",
     });
-    rejects(PullRequestDiffInput, { ...ref, path: " " });
+    expect(PullRequestDiffInput.parse({ ...ref, path: " " }).path).toBe(" ");
+    rejects(PullRequestDiffInput, { ...ref, path: "" });
     const diff = { patch: "", truncated: true, nextCursor: null, withheldFilesReadable: true };
     expect(PullRequestDiffResult.parse(diff).withheldFilesReadable).toBe(true);
     rejects(PullRequestDiffResult, { ...diff, withheldFilesReadable: "yes" });

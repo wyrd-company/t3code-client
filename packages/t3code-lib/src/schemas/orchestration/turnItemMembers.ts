@@ -76,7 +76,12 @@ const forkSource = taggedUnionWithUnknown("type", [
 ]);
 
 export const OrchestrationV2TurnItemMembers = [
-  z.looseObject({ ...base, type: z.literal("notification"), ...OrchestrationV2Notification.shape }),
+  z.looseObject({
+    ...base,
+    type: z.literal("notification"),
+    ...OrchestrationV2Notification.shape,
+    detailTruncated: z.boolean().optional(),
+  }),
   z.looseObject({
     ...base,
     ...OrchestrationV2CreationFields,
@@ -137,7 +142,7 @@ export const OrchestrationV2TurnItemMembers = [
   z.looseObject({
     ...base,
     type: z.literal("file_change"),
-    fileName: TrimmedNonEmptyString,
+    fileName: z.string().min(1),
     additions: NonNegativeInt.optional(),
     deletions: NonNegativeInt.optional(),
     diffStr: z.string().optional(),
@@ -213,7 +218,9 @@ export const OrchestrationV2TurnItemMembers = [
     /** Notices without a level predate it and are warnings. */
     level: forwardCompatibleLiteral(["info", "warning", "error"]).optional(),
     /** An MCP server that a sign-in from the thread would fix (`provider.mcpSignIn.start`). */
-    mcpSignIn: z.looseObject({ server: z.string() }).optional(),
+    mcpSignIn: z
+      .looseObject({ server: z.string(), requested: z.literal(true).optional() })
+      .optional(),
   }),
   z.looseObject({
     ...base,

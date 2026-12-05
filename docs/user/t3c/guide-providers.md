@@ -74,7 +74,14 @@ from the registry, or a local command:
 const instanceId = schemas.common.providerInstanceId("sample-agent");
 const input = { instanceId, projectId };
 
-const { sessions } = await client.rpc.call("server.listAcpRegistrySessions", input);
+const { sessions, longNextCursor, nextCursor } = await client.rpc.call(
+  "server.listAcpRegistrySessions",
+  input,
+);
+const cursor = longNextCursor ?? nextCursor;
+if (cursor !== null) {
+  await client.rpc.call("server.listAcpRegistrySessions", { ...input, cursor });
+}
 const { threadId } = await client.rpc.call("server.importAcpRegistrySession", {
   ...input,
   sessionId: sessions[0].sessionId,
@@ -86,3 +93,7 @@ instance's snapshot reports the capability. A session with an imported thread re
 `server.deleteAcpRegistrySession`: delete the thread first.
 `server.setAcpRegistryProvider` sends `headers` to the agent, and no method returns
 them. A failure is an `AcpRegistryOperationError`, whose `reason` names the cause.
+
+Treat ACP cursors as opaque. On 0.1.14, a cursor longer than 2,048 characters arrives in `longNextCursor`. If importing history fails after the server creates the thread, `AcpRegistryOperationError.threadId` identifies that thread.
+
+When usage summaries report `accessRequests` or usage limits report `needsUsageAccess`, the server is waiting for permission to read the provider’s local usage files or sign-in. With the user’s decision, set the instance’s `usageAccess` to `"allowed"` or `"denied"` through `server.updateSettings`. `client.server.refreshProviders({ limitsOnly: true })` refreshes usage limits and delivers the update on the config stream.

@@ -1,5 +1,5 @@
 {
-  "reference": "t3code v0.1.13, bc0f04da94f64b5e487c598761a43b4cf06b2ac9, apps/server/src/mcp/toolkits/**/tools.ts",
+  "reference": "t3code v0.1.14, c0eed7328db2609e5a535be704e90638aef1c111, apps/server/src/mcp/toolkits/**/tools.ts",
   "tools": [
     "ci_logs",
     "ci_rerun",
@@ -57,6 +57,8 @@
     "t3_environment_read",
     "t3_environment_unlink",
     "t3_feedback",
+    "t3_mcp_server_update",
+    "t3_mcp_servers_read",
     "t3_pending_request",
     "t3_preview_close",
     "t3_preview_list",
@@ -71,6 +73,8 @@
     "t3_theme_read",
     "t3_theme_set",
     "t3_thread_configure",
+    "t3_thread_handoff",
+    "t3_thread_import",
     "t3_thread_interrupt",
     "t3_thread_launch",
     "t3_thread_list",
