@@ -22,6 +22,8 @@ export const OrchestrationV2LinkOrigin = z.looseObject({
   label: z.string(),
   /** Omitted when the origin was stamped before access was recorded. */
   access: AuthMcpClientGrantedAccess.optional(),
+  /** The destination user took over this imported thread. */
+  adopted: z.literal(true).optional(),
 });
 export type OrchestrationV2LinkOrigin = z.infer<typeof OrchestrationV2LinkOrigin>;
 

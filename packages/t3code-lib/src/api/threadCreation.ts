@@ -2,6 +2,7 @@
  * Thread creation inputs and the wire payloads `threads.create` and
  * `threads.launch` send, with server bookkeeping filled in.
  */
+import type { ThreadToolOverrides } from "../schemas/agentTools.ts";
 import type { ProjectId, ThreadId } from "../schemas/common.ts";
 import type { OrchestrationV2Command } from "../schemas/orchestration/commands.ts";
 import type { ChatAttachment } from "../schemas/orchestration/attachments.ts";
@@ -27,6 +28,7 @@ export interface ThreadCreateInput {
   readonly interactionMode?: ProviderInteractionMode;
   readonly branch?: string | null;
   readonly worktreePath?: string | null;
+  readonly toolOverrides?: ThreadToolOverrides;
   readonly origin?: CreationOrigin;
 }
 
@@ -70,6 +72,7 @@ export function threadCreateCommand(
     interactionMode: input.interactionMode ?? "default",
     branch: input.branch ?? null,
     worktreePath: input.worktreePath ?? null,
+    ...(input.toolOverrides === undefined ? {} : { toolOverrides: input.toolOverrides }),
   };
 }
 

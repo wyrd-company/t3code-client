@@ -70,6 +70,7 @@ export const THREAD_STATE_EVENT_TYPES = [
   "thread.pin-reordered",
   "thread.active-reordered",
   "thread.tags-updated",
+  "thread.tool-overrides-updated",
   "thread.visited",
   "thread.marked-unread",
   "thread.metadata-updated",

@@ -53,3 +53,10 @@ export const GuestShareCreateError = taggedError("GuestShareCreateError", {
     "changed",
   ]),
 });
+
+/** Why a linked-environment handoff could not be inspected or changed. */
+export const ThreadHandoffError = taggedError("ThreadHandoffError", {
+  reason: forwardCompatibleLiteral(["not_found", "refused", "failed", "project_required"]),
+  message: z.string(),
+  cause: Defect.optional(),
+});

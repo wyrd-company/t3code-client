@@ -5,6 +5,8 @@
 /** The app-level thread record of `orchestrationV2.ts`: `OrchestrationV2AppThread` and its parts. */
 import { ThreadIssueLink } from "../threadIssues.ts";
 import { z } from "zod";
+import { ThreadToolOverrides } from "../agentTools.ts";
+import { OrchestrationV2ThreadHandoff } from "./threadHandoff.ts";
 import {
   CommandId,
   GitRefName,
@@ -131,6 +133,8 @@ export const OrchestrationV2AppThread = z.looseObject({
   activeProviderThreadId: ProviderThreadId.nullable(),
   historyOrigin: OrchestrationV2ThreadHistoryOrigin.optional(),
   linkOrigin: OrchestrationV2LinkOrigin.optional(),
+  handoff: OrchestrationV2ThreadHandoff.optional(),
+  toolOverrides: ThreadToolOverrides.optional(),
   delegatedFrom: OrchestrationV2DelegatedFrom.optional(),
   workflowRun: OrchestrationV2WorkflowOrigin.optional(),
   lineage: OrchestrationV2AppThreadLineage,

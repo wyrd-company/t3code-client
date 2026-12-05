@@ -42,7 +42,10 @@ function redact(value: unknown, seen: WeakSet<object>): unknown {
   seen.add(value);
   const out: Record<string, unknown> = {};
   for (const [key, item] of Object.entries(value)) {
-    if (SECRET_MAP.test(key) && isPlainObject(item)) {
+    if (
+      (SECRET_MAP.test(key) && isPlainObject(item)) ||
+      (key === "value" && value["sensitive"] === true && typeof item === "string")
+    ) {
       out[key] = REDACTED;
       continue;
     }

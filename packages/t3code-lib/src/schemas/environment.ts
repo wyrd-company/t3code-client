@@ -206,6 +206,9 @@ export const ExecutionEnvironmentCapabilities = z.looseObject({
    */
   shellThreadFamilies: z.boolean().optional(),
   shellOlderSettled: z.boolean().optional(),
+  threadWorkspaceMoves: z.boolean().optional(),
+  threadImport: z.boolean().optional(),
+  htmlPreviewTheme: z.boolean().optional(),
   /** Server answers `pullRequests.subscribeLinkedThreadRefreshes`; older servers need polling. */
   linkedThreadRefreshes: z.boolean().optional(),
   /** Honors the `agentFeedback` setting; older servers drop it. */

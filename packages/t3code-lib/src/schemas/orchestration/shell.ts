@@ -5,6 +5,8 @@
 /** The lightweight cross-thread view: project and thread shells, their snapshot, and its stream. */
 import { ThreadIssueLink } from "../threadIssues.ts";
 import { z } from "zod";
+import { ThreadToolOverrides } from "../agentTools.ts";
+import { OrchestrationV2ThreadHandoff } from "./threadHandoff.ts";
 import {
   CommandId,
   GitRefName,
@@ -140,6 +142,8 @@ export const OrchestrationV2ThreadShell = z.looseObject({
   activeProviderThreadId: ProviderThreadId.nullable(),
   historyOrigin: OrchestrationV2ThreadHistoryOrigin.optional(),
   linkOrigin: OrchestrationV2LinkOrigin.optional(),
+  handoff: OrchestrationV2ThreadHandoff.optional(),
+  toolOverrides: ThreadToolOverrides.optional(),
   delegatedFrom: OrchestrationV2DelegatedFrom.optional(),
   workflowRun: OrchestrationV2WorkflowOrigin.optional(),
   opens: OrchestrationV2LenientThreadOpens.optional(),

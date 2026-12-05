@@ -84,9 +84,11 @@ import {
   PeerLinkError,
   PeerLinkRequestError,
   PeerLinkThreadReadError,
+  ThreadHandoffError,
 } from "./rpcErrors/links.ts";
 import { workspaceRpcErrors } from "./rpcErrors/workspace.ts";
 import { fileRpcErrors } from "./rpcErrors/files.ts";
+import { messageAndCause, taggedError } from "./rpcErrors/shared.ts";
 import { McpAppRequestError } from "./rpcErrors/mcpApps.ts";
 import { deviceRpcErrors } from "./rpcErrors/device.ts";
 import { previewRpcErrors } from "./rpcErrors/preview.ts";
@@ -120,6 +122,8 @@ export * from "./rpcErrors/workspace.ts";
  * unrecognised `_tag` decodes as `{ unknown: true, raw }`. Use
  * `decodeRpcErrorRecord` to decode without ever failing.
  */
+const AgentToolsListError = taggedError("AgentToolsListError", messageAndCause);
+
 export const RpcErrorRecord = taggedUnionWithUnknown("_tag", [
   EnvironmentAuthorizationError,
   AuthAccessStreamError,
@@ -164,6 +168,7 @@ export const RpcErrorRecord = taggedUnionWithUnknown("_tag", [
   PeerLinkError,
   PeerLinkRequestError,
   PeerLinkThreadReadError,
+  ThreadHandoffError,
   GuestShareCreateError,
   ...workspaceRpcErrors,
   ProjectListEntriesError,
@@ -187,6 +192,7 @@ export const RpcErrorRecord = taggedUnionWithUnknown("_tag", [
   OrchestrationV2CommandOutputError,
   OrchestrationV2SearchThreadError,
   McpAppRequestError,
+  AgentToolsListError,
   ...fileRpcErrors,
   ScheduledTaskError,
   UsageReadError,
