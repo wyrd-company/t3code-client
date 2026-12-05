@@ -24,7 +24,7 @@ const destination = {
   continuationPrompt: z.string().optional(),
 };
 
-/** A move to a linked environment, from queued until the turn ends to departed or failed. */
+// A move to a linked environment, from queued until the turn ends to departed or failed.
 export const OrchestrationV2ThreadHandoff = taggedUnionWithUnknown("state", [
   z.looseObject({
     state: z.literal("pending"),
@@ -91,7 +91,7 @@ export const ThreadHandoffStartInput = z.looseObject({
   ...ThreadHandoffInput.shape,
   environmentId: EnvironmentId,
   projectId: ProjectId.optional(),
-  /** The agent request this move accepts, when present. */
+  // The agent request this move accepts, when present.
   turnItemId: TurnItemId.optional(),
 });
 export type ThreadHandoffStartInput = z.input<typeof ThreadHandoffStartInput>;

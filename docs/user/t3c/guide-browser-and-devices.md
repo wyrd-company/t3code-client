@@ -58,6 +58,17 @@ listeners that the environment finds, which include other processes on that host
 server stops only a listener that it attributes to a thread's terminal or agent, and
 `preview.stopLocalServer` signals its whole process group, so it needs `terminal:operate`.
 
+### Match the viewer's HTML preview theme
+
+When the server advertises `htmlPreviewTheme`, keep a `subscribeHtmlPreviewTheme` stream open with `orchestration:read` while the user views a thread. The server yields `true` when it registers the viewer's palette. Closing the stream restores the previous viewer's palette. Use up to 48 CSS custom properties, with names such as `--sample-background` and CSS color values.
+
+```ts
+const theme = { appearance: "dark", colors: { "--sample-background": "#121212" } } as const;
+for await (const item of client.rpc.stream("subscribeHtmlPreviewTheme", { threadId, theme }, { signal })) {
+  if (item.kind === "item") console.log("Viewer palette registered");
+}
+```
+
 ## Devices
 
 `device.*` keeps the simulators and emulators of a server's device hosts. Device support

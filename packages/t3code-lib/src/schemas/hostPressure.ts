@@ -14,7 +14,7 @@ export const HostPressureLevel = forwardCompatibleLiteral(["none", "elevated", "
 export type HostPressureLevel = z.infer<typeof HostPressureLevel>;
 
 export const HostPressureAgent = z.looseObject({
-  /** Null for a process shared by multiple threads. */
+  // Null for a process shared by multiple threads.
   threadId: ThreadId.nullable(),
   agent: TrimmedNonEmptyString,
   memoryBytes: NonNegativeInt,
@@ -31,7 +31,7 @@ export const HostPressureSevereSince = z.looseObject({
 });
 export type HostPressureSevereSince = z.infer<typeof HostPressureSevereSince>;
 
-/** Whether the server's host is stalling, and what resource is under pressure. */
+// Whether the server's host is stalling, and what resource is under pressure.
 export const HostPressure = z.looseObject({
   memory: HostPressureLevel,
   cpu: HostPressureLevel,

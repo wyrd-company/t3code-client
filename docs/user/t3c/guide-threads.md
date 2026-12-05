@@ -106,6 +106,22 @@ A `thread.settle` command can carry `expectedLatestRunId`. The server then
 refuses the settle with `OrchestrationV2DispatchCommandError` when the thread's
 latest run is a different one.
 
+## Move a thread's workspace
+
+Use `threads.moveWorkspace` on an idle thread to change its project or working directory on the same server. The server detaches the old provider session and moves the thread's scheduled tasks to the destination project. The call requires `orchestration:operate`. Check `environment.capabilities.threadWorkspaceMoves` before offering the action.
+
+```ts
+import { projectId } from "@wyrd-company/t3code-lib";
+
+const target = { type: "project", projectId: projectId("sample-project") } as const;
+const moved = await client.rpc.call("threads.moveWorkspace", { threadId, target });
+console.log(moved.projectId, moved.cwd);
+```
+
+Use `{ type: "scratch" }` to move into Scratch, which can create a project and folder on the server. Use `{ type: "directory", path }` with an absolute path on the server to change the working directory within the current project. Use `{ type: "project-directory", path }` to repair a missing project root for its threads. Stock 0.1.14 includes archived checkout owners in `client.shell.worktreeThreadIds(path)`. Older servers may omit them.
+
+To continue on a linked server, use [thread handoff](guide-remote-access.md#move-a-thread-to-a-linked-environment).
+
 ## Stop and queue controls
 
 Native thread controls are available through `client.threads`:

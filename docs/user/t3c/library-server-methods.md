@@ -116,12 +116,12 @@ prepareTriage(
 
 ### serverApi.watchConfig()
 
-Subscribe to configuration changes; decode failures remain stream items.
+Watch configuration changes with inline model options. Decode failures remain stream items.
 
 ```ts
-watchConfig(
+async *watchConfig(
     options: WatchServerConfigOptions = {},
-  ): AsyncIterable<DecodedStreamItem<RpcSuccess<RpcMethods, "subscribeServerConfig">>>;
+  ): AsyncIterable<DecodedStreamItem<ServerConfigWatchEvent>>;
 ```
 
 **Kind**: instance method of [<code>ServerApi</code>](https://wyrd.foo/docs/t3c/library-server#ServerApi)  

@@ -97,7 +97,8 @@ threadFamily(threadId: ThreadId, signal?: AbortSignal): Promise<OrchestrationV2T
 
 ### shellApi.worktreeThreadIds()
 
-Active threads on a worktree path, including subagent children a snapshot can leave out.
+Threads on a worktree path, including subagent children a snapshot can leave out.
+Stock T3 Code 0.1.14 includes archived threads. Older servers may omit them.
 
 ```ts
 async worktreeThreadIds(worktreePath: string, signal?: AbortSignal): Promise<ThreadId[]>;
