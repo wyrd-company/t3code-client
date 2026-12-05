@@ -199,7 +199,7 @@ A waiting pool step has `kind: "queue"`. Its optional `ahead` counts the
 requests for that pool that came before it. Runs that declare a subject
 expose it as `run.subject` in detail, list and subscription responses.
 
-On 0.1.14, workflow lists can shorten large results and report a run’s `progress`. Use `workflows.getRun` for the full result and the run’s open questions. A snapshot or delta may report `unlisted` counts when the recent runs and questions shown omit older entries. `applyWorkflowRunsUpdate` carries the current counts into the merged snapshot.
+On 0.1.14, workflow lists can shorten large results and report a run’s `progress`. Use `workflows.get` for the full result and the run’s open questions. A snapshot or delta may report `unlisted` counts when the recent runs and questions shown omit older entries. `applyWorkflowRunsUpdate` carries the current counts into the merged snapshot.
 
 With `orchestration:operate`, answer an open question through
 `workflows.answer` with `{ runId, name, choice }`. Use
