@@ -89,8 +89,16 @@ export const PreviewViewerInput = z.discriminatedUnion("type", [
 ]);
 export type PreviewViewerInput = z.infer<typeof PreviewViewerInput>;
 
+/** What the host needs before the browser can start. Legacy servers send it only in close code 4503. */
+export const PreviewStreamHostSetup = z.looseObject({
+  need: forwardCompatibleLiteral(["sandbox", "libraries"]),
+  command: z.string(),
+});
+export type PreviewStreamHostSetup = z.infer<typeof PreviewStreamHostSetup>;
+
 /** What the server sends as JSON text. A frame is a binary message and has no entry here. */
 export const PreviewViewerMessage = taggedUnionWithUnknown("type", [
+  PreviewStreamHostSetup.extend({ type: z.literal("hostSetup") }),
   z.looseObject({ type: z.literal("viewport"), width: z.number(), height: z.number() }),
   z.looseObject({
     type: z.literal("control"),
@@ -141,13 +149,6 @@ export const PreviewViewerMessage = taggedUnionWithUnknown("type", [
   }),
 ]);
 export type PreviewViewerMessage = z.infer<typeof PreviewViewerMessage>;
-
-/** The reason of close code 4503: what the host needs before its browser can start. */
-export const PreviewStreamHostSetup = z.looseObject({
-  need: forwardCompatibleLiteral(["sandbox", "libraries"]),
-  command: z.string(),
-});
-export type PreviewStreamHostSetup = z.infer<typeof PreviewStreamHostSetup>;
 
 export const PreviewDownloadQuery = z.strictObject({
   ...tabRef,

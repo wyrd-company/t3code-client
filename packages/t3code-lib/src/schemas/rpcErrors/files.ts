@@ -1,7 +1,7 @@
 /** Tagged failures of the file RPC methods, mirroring the contracts' `assets.ts`, `chatAttachment.ts`, `editor.ts` and `filesystem.ts`. */
 import { z } from "zod";
 import { AssetResource } from "../assets.ts";
-import { TrimmedNonEmptyString, forwardCompatibleLiteral } from "../common.ts";
+import { NonBlankString, TrimmedNonEmptyString, forwardCompatibleLiteral } from "../common.ts";
 import { EditorId } from "../editor.ts";
 import { Defect, messageAndCause, taggedError } from "./shared.ts";
 
@@ -12,9 +12,9 @@ export const FilesystemBrowseFailure = forwardCompatibleLiteral([
 ]);
 export const FilesystemBrowseError = taggedError("FilesystemBrowseError", {
   partialPath: TrimmedNonEmptyString.optional(),
-  cwd: TrimmedNonEmptyString.optional(),
+  cwd: NonBlankString.optional(),
   failure: FilesystemBrowseFailure.optional(),
-  parentPath: TrimmedNonEmptyString.optional(),
+  parentPath: NonBlankString.optional(),
   platform: TrimmedNonEmptyString.optional(),
   /** Set when the directory does not exist. */
   pathMissing: z.boolean().optional(),

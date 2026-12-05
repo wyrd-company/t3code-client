@@ -50,6 +50,7 @@ export type OrchestrationV2AppThreadLineage = z.infer<typeof OrchestrationV2AppT
 /** How often and how recently the user opened a thread. `openedAt` is epoch milliseconds. */
 export const OrchestrationV2ThreadOpens = z.looseObject({
   openedAt: z.number(),
+  scoredAt: z.number().optional(),
   score: z.number().min(0),
   picks: z.array(z.looseObject({ query: z.string().max(32), at: z.number() })).max(3),
 });

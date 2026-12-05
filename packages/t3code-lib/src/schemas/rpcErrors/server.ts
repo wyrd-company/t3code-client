@@ -2,7 +2,7 @@
 import { z } from "zod";
 import { AcpRegistryProbeAuthMethod, AcpRegistryUrlAuthAction } from "../acpRegistry.ts";
 import { AuthGrantedScope } from "../auth.ts";
-import { forwardCompatibleLiteral } from "../common.ts";
+import { ThreadId, forwardCompatibleLiteral } from "../common.ts";
 import { Defect, taggedError } from "./shared.ts";
 
 export const EnvironmentAuthorizationError = taggedError("EnvironmentAuthorizationError", {
@@ -84,6 +84,7 @@ export const AcpRegistryOperationError = taggedError("AcpRegistryOperationError"
   message: z.string(),
   authMethods: z.array(AcpRegistryProbeAuthMethod).optional(),
   authAction: AcpRegistryUrlAuthAction.optional(),
+  threadId: ThreadId.optional(),
   cause: Defect.optional(),
 });
 export const UsageLimitSourceError = taggedError("UsageLimitSourceError", {

@@ -130,6 +130,7 @@ export const ServerProcessDiagnosticsEntry = z.looseObject({
   cpuPercent: z.number(),
   rssBytes: NonNegativeInt,
   elapsed: TrimmedNonEmptyString,
+  /** On 0.1.14, a process name or provider label. Older servers can include arguments. */
   command: TrimmedNonEmptyString,
   depth: NonNegativeInt,
   childPids: z.array(PositiveInt),

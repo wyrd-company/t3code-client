@@ -90,7 +90,7 @@ export const PullRequestDiffInput = z.looseObject({
   cursor: TrimmedNonEmptyString.optional(),
   commit: TrimmedNonEmptyString.optional(),
   /** Reads one file the paged diff withheld as too large; `cursor` is then ignored. */
-  path: TrimmedNonEmptyString.optional(),
+  path: z.string().min(1).optional(),
 });
 export type PullRequestDiffInput = z.infer<typeof PullRequestDiffInput>;
 

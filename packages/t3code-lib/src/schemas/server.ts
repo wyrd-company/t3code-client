@@ -118,6 +118,8 @@ export type AgentFeedbackMode = z.infer<typeof AgentFeedbackMode>;
 export const DEFAULT_WORKFLOW_SKIPPED_RUNS_KEPT = 500;
 export const MAX_WORKFLOW_SKIPPED_RUNS_KEPT = 10_000;
 export const ServerSettings = z.looseObject({
+  providerDisplayNamesMigrated: z.boolean().optional(),
+  githubStarPromptDismissed: z.boolean().optional(),
   idleCompaction: forwardCompatibleLiteral(["onReturn", "beforeCacheExpires", "off"]).optional(),
   /** Clients hide threads with these tags while `hideTaggedThreads` is on. Non-string entries drop alone. */
   hiddenThreadTags: z

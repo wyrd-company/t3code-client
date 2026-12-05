@@ -17,6 +17,8 @@ import { unwrapStreamItems, type DecodedStreamItem } from "./streamItems.ts";
 export interface WatchServerConfigOptions {
   readonly environmentThemes?: boolean;
   readonly usageLimitSources?: boolean;
+  /** Skip keybinding rules and updates when the consumer does not use them. */
+  readonly omitKeybindings?: boolean;
   /** Advertise that this client handles /usage-limits, so that the server offers it. */
   readonly usageLimitsCommand?: boolean;
   /**
@@ -482,6 +484,7 @@ export class ServerApi {
       signal,
       environmentThemes,
       usageLimitSources,
+      omitKeybindings,
       usageLimitsCommand,
       workspaceSnapshotsOnDemand,
       providerCatalogsOnDemand,
@@ -492,6 +495,7 @@ export class ServerApi {
         {
           ...(environmentThemes === undefined ? {} : { environmentThemes }),
           ...(usageLimitSources === undefined ? {} : { usageLimitSources }),
+          ...(omitKeybindings === undefined ? {} : { omitKeybindings }),
           ...(usageLimitsCommand === undefined ? {} : { usageLimitsCommand }),
           ...(workspaceSnapshotsOnDemand === undefined ? {} : { workspaceSnapshotsOnDemand }),
           ...(providerCatalogsOnDemand === undefined ? {} : { providerCatalogsOnDemand }),

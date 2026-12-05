@@ -15,6 +15,7 @@ export const EDITOR_IDS = [
   "vscodium",
   "zed",
   "antigravity",
+  "devin",
   "idea",
   "aqua",
   "clion",
@@ -35,7 +36,7 @@ export const EditorId = forwardCompatibleLiteral(EDITOR_IDS);
 export type EditorId = z.infer<typeof EditorId>;
 
 export const LaunchEditorInput = z.looseObject({
-  cwd: TrimmedNonEmptyString,
+  cwd: z.string().min(1),
   editor: z.enum(EDITOR_IDS),
   /**
    * With a position, `cwd` is an exact path, and `{}` opens it without one. Without it, a

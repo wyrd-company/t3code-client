@@ -139,3 +139,5 @@ Starting with T3 Code 0.1.13, the diff route returns HTTP 503 for both errors.
 On 0.1.12, it returns HTTP 502 for `PullRequestOperationError`.
 `expectedAccountId`, with `host`, refuses a read unless the server's credential
 for the host is that account.
+
+On 0.1.14, `pullRequests.listStats` includes `host` when the server knows it. Include that host when joining stats to pull requests in a project with same-named repositories on several forges. `git.runStackedAction` accepts `expectedBranch` to refuse an action after the checkout moves. A failed action can report `createdBranch` if it created a branch before failing.

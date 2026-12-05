@@ -83,6 +83,8 @@ export const serverMethods = {
        * changed. The server ignores the other fields; the config stream carries the result.
        */
       modelCatalogOnly: z.boolean().optional(),
+      /** Refresh usage limits only; the config stream carries the result. */
+      limitsOnly: z.boolean().optional(),
       /** Read secret references again. Unlocking a vault can prompt on the host. */
       reloadSecrets: z.boolean().optional(),
       /** Reply without snapshots, or with only the snapshot of `instanceId` and `cwd`. */
@@ -273,6 +275,8 @@ export const serverMethods = {
       providerCatalogDigests: z.boolean().optional(),
       /** Send provider changes as `providerStatusDeltas` events instead of `providerStatuses`. */
       providerStatusDeltas: z.boolean().optional(),
+      /** Skip keybinding rules and updates. */
+      omitKeybindings: z.boolean().optional(),
     }),
     success: ServerConfigStreamEvent,
     stream: true,

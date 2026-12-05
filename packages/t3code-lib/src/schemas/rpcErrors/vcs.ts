@@ -3,7 +3,9 @@
  * `git.ts`, `sourceControl.ts` and `vcs.ts`.
  */
 import { z } from "zod";
+import { SourceControlFailureReason } from "../sourceControl.ts";
 import {
+  NonBlankString,
   GitRefName,
   NonNegativeInt,
   PositiveInt,
@@ -49,7 +51,7 @@ export const GitManagerError = taggedError("GitManagerError", {
 export const GitPullRequestMaterializationError = taggedError(
   "GitPullRequestMaterializationError",
   {
-    cwd: TrimmedNonEmptyString,
+    cwd: NonBlankString,
     pullRequestNumber: PositiveInt,
     headRepository: TrimmedNonEmptyString.nullable(),
     headBranch: GitRefName,
@@ -58,6 +60,7 @@ export const GitPullRequestMaterializationError = taggedError(
   },
 );
 export const SourceControlProviderError = taggedError("SourceControlProviderError", {
+  reason: SourceControlFailureReason.optional(),
   provider: SourceControlProviderKind,
   operation: z.string(),
   cwd: z.string(),

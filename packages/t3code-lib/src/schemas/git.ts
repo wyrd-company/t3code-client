@@ -5,6 +5,7 @@
 /** Stacked Git actions and pull request resolution, mirroring the contracts' `git.ts`. */
 import { z } from "zod";
 import {
+  NonBlankString,
   GitRefName,
   NonNegativeInt,
   PositiveInt,
@@ -27,10 +28,12 @@ export type GitActionProgressStream = z.infer<typeof GitActionProgressStream>;
 
 export const GitRunStackedActionInput = z.looseObject({
   actionId: TrimmedNonEmptyString,
-  cwd: TrimmedNonEmptyString,
+  cwd: NonBlankString,
   action: GitStackedActionInput,
   commitMessage: TrimmedNonEmptyString.max(10_000).optional(),
   featureBranch: z.boolean().optional(),
+  /** Refuse the action if the checkout is no longer on this branch. */
+  expectedBranch: GitRefName.optional(),
   filePaths: z.array(z.string().min(1)).min(1).optional(),
   threadId: ThreadId.optional(),
   projectId: ProjectId.optional(),
@@ -38,7 +41,7 @@ export const GitRunStackedActionInput = z.looseObject({
 export type GitRunStackedActionInput = z.infer<typeof GitRunStackedActionInput>;
 
 export const GitPullRequestRefInput = z.looseObject({
-  cwd: TrimmedNonEmptyString,
+  cwd: NonBlankString,
   reference: TrimmedNonEmptyString,
 });
 export type GitPullRequestRefInput = z.infer<typeof GitPullRequestRefInput>;
@@ -63,7 +66,7 @@ export type GitResolvePullRequestResult = z.infer<typeof GitResolvePullRequestRe
 export const GitPreparePullRequestThreadResult = z.looseObject({
   pullRequest: GitResolvedPullRequest,
   branch: GitRefName,
-  worktreePath: TrimmedNonEmptyString.nullable(),
+  worktreePath: NonBlankString.nullable(),
   /** False when local commits or edits kept a reused worktree from the pull request's head. */
   isOnPullRequestHead: z.boolean().default(true),
 });
@@ -114,7 +117,7 @@ export type GitRunStackedActionResult = z.infer<typeof GitRunStackedActionResult
 
 const progressBase = {
   actionId: TrimmedNonEmptyString,
-  cwd: TrimmedNonEmptyString,
+  cwd: NonBlankString,
   action: GitStackedAction,
 };
 export const GitActionProgressEvent = taggedUnionWithUnknown("kind", [
@@ -156,6 +159,7 @@ export const GitActionProgressEvent = taggedUnionWithUnknown("kind", [
   z.looseObject({
     ...progressBase,
     kind: z.literal("action_failed"),
+    createdBranch: GitRefName.optional(),
     phase: GitActionProgressPhase.nullable(),
     message: TrimmedNonEmptyString,
   }),

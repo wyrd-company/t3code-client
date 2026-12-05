@@ -2,6 +2,15 @@ import { describe, expect, it } from "vite-plus/test";
 import { REDACTED, redactSecrets } from "./redact.ts";
 
 describe("redactSecrets", () => {
+  it("redacts an MCP app document proof", () => {
+    expect(
+      redactSecrets({ mcpAppDocumentId: "sample-id", mcpAppDocumentProof: "sample-proof" }),
+    ).toEqual({
+      mcpAppDocumentId: "sample-id",
+      mcpAppDocumentProof: REDACTED,
+    });
+  });
+
   it("replaces the private part of a key and a proof, and keeps the public part", () => {
     expect(redactSecrets({ dpopKey: { x: "kept", d: "private" }, dpop: "proof" })).toEqual({
       dpopKey: { x: "kept", d: "[redacted]" },

@@ -5,6 +5,7 @@
 /** Pull-request link commands of `OrchestrationV2Command`. */
 import { z } from "zod";
 import {
+  IsoDateTime,
   CommandId,
   GitRefName,
   NonNegativeInt,
@@ -41,6 +42,7 @@ export const ThreadPullRequestLinkSyncCommand = z.looseObject({
   ...stamped,
   ...ThreadPullRequestKey.shape,
   snapshot: ThreadPullRequestSnapshot,
+  url: TrimmedNonEmptyString.optional(),
   stack: ThreadPullRequestStack.nullable(),
 });
 /** Start or stop the server watching a linked pull request for this thread's agent. */
@@ -49,6 +51,8 @@ export const ThreadPullRequestWatchCommand = z.looseObject({
   ...stamped,
   ...ThreadPullRequestKey.shape,
   watching: z.boolean(),
+  /** Keep a watch stopped if a newer watch ended since the caller last read it. */
+  expectedEndedWatch: IsoDateTime.nullable().optional(),
   until: PullRequestWatchUntil.optional(),
   checksPending: z.boolean().optional(),
   link: z

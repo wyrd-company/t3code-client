@@ -65,6 +65,8 @@ export const WorktreeSetupSnapshot = z.looseObject({
     })
     .nullable(),
   stages: z.array(WorktreeSetupStage),
+  /** Snapshot sequences can restart when a new attempt begins. */
+  attemptId: TrimmedNonEmptyString.optional(),
   error: z.string().max(WORKTREE_SETUP_ERROR_MAX_LENGTH).nullable(),
   sequence: NonNegativeInt,
 });

@@ -64,6 +64,7 @@ const PROVIDER_PATCH_KEYS: ReadonlySet<string> = new Set([
 
 export const ServerSettingsPatch = z
   .looseObject({
+    githubStarPromptDismissed: z.boolean(),
     setModelFavorites: z.array(ModelFavorite.extend({ favorite: z.boolean() })),
     setModelsHidden: z.array(ModelFavorite.extend({ hidden: z.boolean() })),
     setProviderModelOrder: z.looseObject({
