@@ -307,7 +307,7 @@ products:
             description: Read a thread's root, forks and subagent trees.
             effect: Read-only
           - name: worktree_threads
-            description: List the active threads on a worktree path.
+            description: List threads on a worktree path, including archived owners.
             effect: Read-only
           - name: tagged_threads
             description: List the threads that carry a tag.
@@ -325,7 +325,7 @@ products:
             description: List the server's backend descendant processes.
             effect: Read-only
           - name: server_host_resources
-            description: Read CPU and memory of the server host.
+            description: Read host CPU, memory and available disk measurements.
             effect: Read-only
           - name: server_resource_history
             description: Read resource use of the server's processes over a window.

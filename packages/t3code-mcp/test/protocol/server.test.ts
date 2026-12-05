@@ -18,6 +18,7 @@ it("negotiates and advertises only the complementary tool contract with accurate
   const usageDescription = tools.find((tool) => tool.name === "usage_summary")?.description;
   expect(usageDescription).toContain("provisional: true to use the last scan");
   expect(usageDescription).toContain("awaitRefresh: true to wait for slow sources to refresh");
+  expect(usageDescription).toContain("maxStaleMs");
   const destructive = [
     "configure_scheduled_task",
     "rotate_scheduled_task_webhook",
@@ -86,6 +87,7 @@ it("returns matching structured/text values and forwards provider and usage sele
     timeZone: "Etc/UTC",
     awaitRefresh: true,
     provisional: true,
+    maxStaleMs: 60_000,
   };
   const failed = await client.callTool({ name: "usage_summary", arguments: input });
   expect(summary).toHaveBeenCalledWith(input, expect.any(AbortSignal));
