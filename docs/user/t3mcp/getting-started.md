@@ -12,7 +12,7 @@ relationships:
 `@wyrd-company/t3code-mcp` supplies stdio tools for scheduler endpoints, webhook
 diagnostics, execution configuration, structured thread inspection, provider
 status, historical usage and Stop/queue recovery. Use it beside the built-in
-MCP tools in stock T3 Code 0.1.13 (orchestration protocol 2).
+MCP tools in stock T3 Code 0.1.14 (orchestration protocol 2).
 Stock tools handle ordinary schedule CRUD, run-now, launches, global thread
 search, questions, model discovery and queued-message editing.
 
@@ -69,11 +69,11 @@ t3mcp with a person's hostname, because a hostname is for the messages of one pe
 | `scheduled_task_configuration`, `configure_scheduled_task` | Full task configuration/run diagnostics; execution-only changes                           |
 | `thread_status`, `thread_approvals`                        | Run/queue/background-work state and pending approvals for human review                    |
 | `thread_usage`, `thread_diff`, `thread_search_content`     | Usage ownership, checkpoint diff or within-thread search                                  |
-| `thread_family`, `worktree_threads`                        | A thread's whole family, or the active threads on a worktree path                         |
+| `thread_family`, `worktree_threads`                        | A thread's family or the threads that own a worktree, including archived threads          |
 | `thread_tag`, `tagged_threads`                             | Add or remove a thread tag, or list the threads that carry a tag                          |
 | `thread_terminals`, `terminal_output`                      | A thread's terminals, or the recent plain-text output of one                              |
 | `server_traces`, `server_processes`                        | The server's trace summary, or its backend descendant processes                           |
-| `server_host_resources`, `server_resource_history`         | Host CPU and memory, or the server's resource use over a window                           |
+| `server_host_resources`, `server_resource_history`         | Host CPU, memory and disk, or server resource use over a window                           |
 | `server_storage_cleanup_report`                            | The latest storage cleanup report                                                         |
 | `local_servers`, `stop_local_server`                       | Local servers and their owning threads, or stop one that a thread's agent started         |
 | `thread_stop`, `thread_queue_resume`, `thread_queue_start` | Native Stop, queue release or selected queued-message start                               |

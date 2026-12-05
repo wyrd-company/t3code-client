@@ -63,7 +63,7 @@ export const threadTools = [
   ),
   defineTool(
     "thread_status",
-    "Read structured active/latest runs, queued runs, held state, pending request counts and server-derived background work. Queued runs can report explicitQueue: true on T3 Code 0.1.13.",
+    "Read structured active/latest runs, queued runs, held state, pending request counts and server-derived background work. Queued runs can report explicitQueue: true on T3 Code 0.1.14.",
     threadInput,
     ({ threadId }, client, signal) => client.threads.status(threadId, signal),
   ),
@@ -75,7 +75,7 @@ export const threadTools = [
   ),
   defineTool(
     "worktree_threads",
-    "List the ids of the active threads on a worktree path, including subagent children. Check it before you remove a worktree. The path must equal the thread's stored worktree path.",
+    "List the ids of the threads on a worktree path, including subagent children and, on T3 Code 0.1.14, archived threads. Check it before you remove a worktree. The path must equal the thread's stored worktree path.",
     z.strictObject({ worktreePath: schemas.common.TrimmedNonEmptyString }),
     async ({ worktreePath }, client, signal) => ({
       threadIds: await client.shell.worktreeThreadIds(worktreePath, signal),
