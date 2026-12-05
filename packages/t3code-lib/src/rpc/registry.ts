@@ -2,6 +2,8 @@
 // relationships:
 //   implements: library
 // ---
+import { agentToolsMethods } from "./methods/agentTools.ts";
+import { threadWorkspaceMethods } from "./methods/threadWorkspace.ts";
 import { orchestrationMethods } from "./methods/orchestration.ts";
 import { serverMethods } from "./methods/server.ts";
 import { vcsMethods } from "./methods/vcs.ts";
@@ -55,7 +57,9 @@ export type RpcMethods = typeof orchestrationMethods &
   typeof pullRequestsMethods &
   typeof issueMethods &
   typeof workspaceMethods &
-  typeof workflowsMethods;
+  typeof workflowsMethods &
+  typeof threadWorkspaceMethods &
+  typeof agentToolsMethods;
 export const rpcMethods: RpcMethods = {
   ...orchestrationMethods,
   ...serverMethods,
@@ -81,5 +85,7 @@ export const rpcMethods: RpcMethods = {
   ...issueMethods,
   ...workspaceMethods,
   ...workflowsMethods,
+  ...threadWorkspaceMethods,
+  ...agentToolsMethods,
 };
 export type RpcMethodName = keyof RpcMethods;

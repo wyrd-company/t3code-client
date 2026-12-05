@@ -28,6 +28,7 @@ import {
 import { OrchestrationV2FeedbackRequestFields } from "../agentFeedback.ts";
 import { ChatAttachment } from "./attachments.ts";
 import { OrchestrationMessageContext } from "./messageContext.ts";
+import { OrchestrationV2HandoffRequestFields } from "./threadHandoff.ts";
 import { OrchestrationV2LinkedSender } from "./threadLink.ts";
 import {
   ModelSelection,
@@ -76,6 +77,7 @@ const forkSource = taggedUnionWithUnknown("type", [
 ]);
 
 export const OrchestrationV2TurnItemMembers = [
+  z.looseObject({ ...base, ...OrchestrationV2HandoffRequestFields }),
   z.looseObject({
     ...base,
     type: z.literal("notification"),

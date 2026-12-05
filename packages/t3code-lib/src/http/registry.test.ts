@@ -7,6 +7,13 @@ import { expect, it } from "vite-plus/test";
 import { httpRoutes } from "./registry.ts";
 
 /** Method, path, authentication and scope, read from upstream's `environmentHttp.ts` and handlers. */
+it("types voice unload as an empty request and void response", () => {
+  const unload = httpRoutes["voice.unloadModel"];
+  expect(unload.input.parse(undefined)).toBeUndefined();
+  expect(unload.input.safeParse({ body: {} }).success).toBe(false);
+  expect(unload.success.parse(undefined)).toBeUndefined();
+});
+
 const expected: Record<string, [string, string, string, string | undefined]> = {
   "assets.read": ["GET", "/api/assets/:token/:path", "none", undefined],
   "attachments.upload": ["POST", "/api/attachments/upload/:token", "none", undefined],
@@ -143,6 +150,7 @@ const expected: Record<string, [string, string, string, string | undefined]> = {
   "voice.status": ["GET", "/api/voice/status", "required", "orchestration:operate"],
   "voice.prepareModel": ["POST", "/api/voice/models/prepare", "required", "orchestration:operate"],
   "voice.models": ["GET", "/api/voice/models", "required", "orchestration:operate"],
+  "voice.unloadModel": ["POST", "/api/voice/models/unload", "required", "settings:write"],
   "voice.downloadModel": ["POST", "/api/voice/models/download", "required", "settings:write"],
   "voice.selectModel": ["POST", "/api/voice/models/select", "required", "settings:write"],
   "voice.cancelModelDownload": ["POST", "/api/voice/models/cancel", "required", "settings:write"],

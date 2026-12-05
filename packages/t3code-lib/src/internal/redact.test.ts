@@ -136,3 +136,14 @@ it("redacts an OAuth verifier and a URL's state, and keeps an error's code and a
     link: REDACTED,
   });
 });
+
+it("redacts MCP variables and OAuth client secrets marked sensitive", () => {
+  const sensitive = { name: "SAMPLE", value: "sample-credential", sensitive: true };
+  const publicValue = { name: "PUBLIC", value: "sample-value", sensitive: false };
+  expect(
+    redactSecrets({ env: [sensitive, publicValue], oauth: { clientSecret: { ...sensitive } } }),
+  ).toEqual({
+    env: [{ ...sensitive, value: REDACTED }, publicValue],
+    oauth: { clientSecret: { ...sensitive, value: REDACTED } },
+  });
+});
