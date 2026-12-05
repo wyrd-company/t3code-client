@@ -56,6 +56,23 @@ sign-in. Pass the browser's final address as `callbackUrl` to
 server is already signed in, `start` can return a null URL and a
 `signedInAt` timestamp. Both calls need `providers:manage`.
 
+## Sign an environment MCP server in through the gateway
+
+Enable `mcpGatewayEnabled` with `server.updateSettings` and `settings:write`. Read `mcpGateway.servers` with `orchestration:read` to see each configured server's `signIn` status and any `unavailable` reason. `mcpGateway.serverIcons` reads the cached icon map with the same scope.
+
+```ts
+const server = "sample-server";
+const { authorizationUrl } = await client.rpc.call("mcpGateway.signIn.start", { server });
+// Show authorizationUrl to the user and collect the address reached after approval.
+const { signedInAt } = await client.rpc.call("mcpGateway.signIn.complete", {
+  server,
+  callbackUrl,
+});
+console.log(signedInAt);
+```
+
+Start contacts the MCP server and its OAuth provider and returns the page where the user approves. Completion exchanges the browser callback for a credential held by the environment and reconnects eligible active agent sessions. Keep the one-use callback URL private. Call `mcpGateway.signOut` with the same `server` to clear the gateway credential and end active gateway connections to that server. All three calls require `providers:manage`. For a sign-in requested by one agent through its own session, use the [thread sign-in flow](#mcp-server-sign-in-from-a-thread).
+
 ## Provider install and the ACP registry
 
 `provider.install.start` downloads a managed provider's executable into the server's
@@ -82,10 +99,13 @@ const cursor = longNextCursor ?? nextCursor;
 if (cursor !== null) {
   await client.rpc.call("server.listAcpRegistrySessions", { ...input, cursor });
 }
-const { threadId } = await client.rpc.call("server.importAcpRegistrySession", {
-  ...input,
-  sessionId: sessions[0].sessionId,
-});
+const session = sessions[0];
+if (session) {
+  const { threadId } = await client.rpc.call("server.importAcpRegistrySession", {
+    ...input,
+    sessionId: session.sessionId,
+  });
+}
 ```
 
 The server probes an agent in the background, so a method can refuse until the

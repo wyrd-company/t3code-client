@@ -117,13 +117,13 @@ export * from "./rpcErrors/sourceControl.ts";
 export * from "./rpcErrors/automation.ts";
 export * from "./rpcErrors/workspace.ts";
 
+const AgentToolsListError = taggedError("AgentToolsListError", messageAndCause);
+
 /**
  * Every tagged failure a registered RPC method declares. A failure with an
  * unrecognised `_tag` decodes as `{ unknown: true, raw }`. Use
  * `decodeRpcErrorRecord` to decode without ever failing.
  */
-const AgentToolsListError = taggedError("AgentToolsListError", messageAndCause);
-
 export const RpcErrorRecord = taggedUnionWithUnknown("_tag", [
   EnvironmentAuthorizationError,
   AuthAccessStreamError,

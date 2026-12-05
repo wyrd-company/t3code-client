@@ -96,11 +96,11 @@ export type McpServerProjectOverrides = z.infer<typeof McpServerProjectOverrides
 export const DisabledSkills = forwardCompatibleArray(TrimmedNonEmptyString);
 export type DisabledSkills = z.infer<typeof DisabledSkills>;
 
-/** True disables the skill for this project. False enables it again. */
+// True disables the skill for this project. False enables it again.
 export const DisabledSkillsProjectOverride = z.record(TrimmedNonEmptyString, z.boolean());
 export type DisabledSkillsProjectOverride = z.infer<typeof DisabledSkillsProjectOverride>;
 
-/** True enables the tool for this thread. False disables it. Missing names inherit settings. */
+// True enables the tool for this thread. False disables it. Missing names inherit settings.
 export const ThreadToolOverrides = z.looseObject({
   mcpServers: z.record(TrimmedNonEmptyString, z.boolean()).optional(),
   skills: z.record(TrimmedNonEmptyString, z.boolean()).optional(),
@@ -108,9 +108,9 @@ export const ThreadToolOverrides = z.looseObject({
 export type ThreadToolOverrides = z.infer<typeof ThreadToolOverrides>;
 
 export const AgentToolsListInput = z.looseObject({
-  /** Use this thread's project and overrides when present. */
+  // Use this thread's project and overrides when present.
   threadId: ThreadId.optional(),
-  /** Read the project defaults if no thread is named. */
+  // Read the project defaults if no thread is named.
   projectId: ProjectId.optional(),
 });
 export type AgentToolsListInput = z.input<typeof AgentToolsListInput>;

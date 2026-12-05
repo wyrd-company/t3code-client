@@ -54,8 +54,8 @@ export const agentToolsMethods = {
     scope: "providers:manage",
   }),
   /**
-   * Exchanges the browser callback and stores the gateway's credential in the environment.
-   * Requires `providers:manage`.
+   * Exchanges the browser callback, stores the gateway credential and reconnects eligible
+   * active agent sessions. Requires `providers:manage`.
    */
   "mcpGateway.signIn.complete": defineMethod({
     payload: McpGatewaySignInCompleteInput,
@@ -64,7 +64,7 @@ export const agentToolsMethods = {
     scope: "providers:manage",
   }),
   /**
-   * Clears the gateway's stored credential for this MCP server. Requires `providers:manage`.
+   * Clears the gateway's stored credential and ends active relays to this MCP server. Requires `providers:manage`.
    */
   "mcpGateway.signOut": defineMethod({
     payload: McpGatewayServerInput,

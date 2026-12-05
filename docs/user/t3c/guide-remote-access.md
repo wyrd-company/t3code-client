@@ -120,6 +120,27 @@ the one-time credential with its `expiresAt`. Use it with
 `peerLinks.link` on the environment making the link. An `unsupported` result
 gives the reason, such as `link_access` or `version`.
 
+## Move a thread to a linked environment
+
+Call `threadHandoff.options` with the source `threadId` and `orchestration:read` to list linked environments. Use `projectChoices` when the destination requires a project selection. The destination advertises `environment.capabilities.threadImport`.
+
+```ts
+const { options } = await client.rpc.call("threadHandoff.options", { threadId });
+const destination = options.find((option) => option.projectId !== null);
+if (destination?.projectId) {
+  const handoff = await client.rpc.call("threadHandoff.start", {
+    threadId,
+    environmentId: destination.environmentId,
+    projectId: destination.projectId,
+  });
+  console.log(handoff);
+}
+```
+
+`threadHandoff.start` transfers the conversation and any Git work to the destination. With a `handoff_request` turn item's ID as `turnItemId`, the call can accept a request while the agent finishes its turn. Read `thread.handoff` on the source to follow `pending`, `departing`, `departed` or `failed`. After departure, the source remains readable and the `departed.threadId` names the thread on the destination.
+
+Call `threadHandoff.cancel` with `turnItemId` to decline an agent request. Omit `turnItemId` to cancel an accepted move that is still waiting for the turn to finish. A thread imported over a limited link retains the link's restrictions until a user on the destination calls `threadHandoff.adopt` with the imported thread ID. The destination thread then reports `linkOrigin.adopted: true`. Start, cancel and adopt each require `orchestration:operate`. The server reports refusals as `ThreadHandoffError`.
+
 ## MCP OAuth
 
 `mcpOAuth.*` are the routes of an MCP client that gets a token for the server's `/mcp` endpoint.

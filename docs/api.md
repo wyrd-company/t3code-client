@@ -2609,7 +2609,8 @@ threadFamily(threadId: ThreadId, signal?: AbortSignal): Promise<OrchestrationV2T
 
 ### shellApi.worktreeThreadIds()
 
-Active threads on a worktree path, including subagent children a snapshot can leave out.
+Threads on a worktree path, including subagent children a snapshot can leave out.
+Stock T3 Code 0.1.14 includes archived threads. Older servers may omit them.
 
 ```ts
 async worktreeThreadIds(worktreePath: string, signal?: AbortSignal): Promise<ThreadId[]>;
@@ -3194,12 +3195,12 @@ prepareTriage(
 
 ### serverApi.watchConfig()
 
-Subscribe to configuration changes; decode failures remain stream items.
+Watch configuration changes with inline model options. Decode failures remain stream items.
 
 ```ts
-watchConfig(
+async *watchConfig(
     options: WatchServerConfigOptions = {},
-  ): AsyncIterable<DecodedStreamItem<RpcSuccess<RpcMethods, "subscribeServerConfig">>>;
+  ): AsyncIterable<DecodedStreamItem<ServerConfigWatchEvent>>;
 ```
 
 **Kind**: instance method of [<code>ServerApi</code>](#ServerApi)  

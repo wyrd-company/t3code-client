@@ -72,7 +72,7 @@ export const ThreadCreateCommand = z.looseObject({
 });
 export type ThreadCreateCommand = z.infer<typeof ThreadCreateCommand>;
 
-/** Replaces the thread's switches. The next turn starts a session using them. */
+// Replaces the thread's switches. The next turn starts a session using them.
 export const ThreadToolOverridesSetCommand = z.looseObject({
   type: z.literal("thread.tool-overrides.set"),
   ...stamped,
