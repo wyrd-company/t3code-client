@@ -97,6 +97,19 @@ export type {
   McpGatewayUnavailableReason,
   McpServerIcons,
 } from "./schemas/mcpGateway.ts";
+export type { ServerConfigWatchEvent } from "./api/configStream.ts";
+export type {
+  HostPressure,
+  HostPressureAgent,
+  HostPressureLevel,
+  HostPressureSevereSince,
+} from "./schemas/hostPressure.ts";
+export type { ModelCapabilityProfiles } from "./schemas/provider.ts";
+export type {
+  CompactServerConfig,
+  ServerConfigStreamCompactSnapshotEvent,
+  ServerConfigStreamHostPressureUpdatedEvent,
+} from "./schemas/server.ts";
 export type { OrchestrationV2AppThread } from "./schemas/orchestration/thread.ts";
 export type {
   OrchestrationV2Run,

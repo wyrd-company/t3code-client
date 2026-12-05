@@ -81,8 +81,15 @@ export const ProviderOptionDescriptor = taggedUnionWithUnknown("type", [
 export type ProviderOptionDescriptor = z.infer<typeof ProviderOptionDescriptor>;
 export const ModelCapabilities = z.looseObject({
   optionDescriptors: z.array(ProviderOptionDescriptor).optional(),
+  optionProfileId: TrimmedNonEmptyString.optional(),
 });
 export type ModelCapabilities = z.infer<typeof ModelCapabilities>;
+
+export const ModelCapabilityProfiles = z.record(
+  TrimmedNonEmptyString,
+  forwardCompatibleArray(ProviderOptionDescriptor),
+);
+export type ModelCapabilityProfiles = z.infer<typeof ModelCapabilityProfiles>;
 export const ProviderOptionSelectionValue = z.union([TrimmedNonEmptyString, z.boolean()]);
 export type ProviderOptionSelectionValue = z.infer<typeof ProviderOptionSelectionValue>;
 export const ProviderOptionSelection = z.looseObject({
