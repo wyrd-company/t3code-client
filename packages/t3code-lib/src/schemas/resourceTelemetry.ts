@@ -25,6 +25,9 @@ export const HostResourcesSnapshot = z.looseObject({
   cpuCount: NonNegativeInt,
   availableMemoryBytes: NonNegativeInt,
   totalMemoryBytes: NonNegativeInt,
+  /** Null when the server cannot measure the disk; older servers omit these fields. */
+  diskFreeBytes: NonNegativeInt.nullable().optional(),
+  diskTotalBytes: NonNegativeInt.nullable().optional(),
 });
 export type HostResourcesSnapshot = z.infer<typeof HostResourcesSnapshot>;
 

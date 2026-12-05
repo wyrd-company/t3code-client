@@ -129,6 +129,20 @@ describe("ServerApi", () => {
     expect(snapshots[1]?.lastEventLoopStall).toEqual(stall);
   });
 
+  it("forwards omitKeybindings only when a config watcher supplies it", async () => {
+    const payloads: unknown[] = [];
+    server.handle("subscribeServerConfig", (payload) => {
+      payloads.push(payload);
+      return { kind: "stream", chunks: [] };
+    });
+    for (const options of [{}, { omitKeybindings: true }, { omitKeybindings: false }]) {
+      for await (const item of api.watchConfig(options)) {
+        throw new Error(`Unexpected config stream item: ${JSON.stringify(item)}`);
+      }
+    }
+    expect(payloads).toEqual([{}, { omitKeybindings: true }, { omitKeybindings: false }]);
+  });
+
   it("reads direct endpoint metadata and preserves stream decode errors before a later snapshot", async () => {
     const config = fixture("server-config") as Record<string, unknown>;
     delete config["directEndpoints"];

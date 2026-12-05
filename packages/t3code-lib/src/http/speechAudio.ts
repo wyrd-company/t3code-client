@@ -10,8 +10,8 @@
 import { T3PreconditionError } from "../errors.ts";
 import { SpeechTranscriptionOptions } from "../schemas/speech.ts";
 
-/** The largest options JSON the server reads. */
-export const SPEECH_MAX_OPTIONS_BYTES = 128_000;
+/** The stock limit in bytes for HTTP options JSON or a speech stream start frame. */
+export const SPEECH_MAX_OPTIONS_BYTES = 300_000;
 
 /** The default recognition preferences, as upstream's clients send them. */
 export const DEFAULT_SPEECH_TRANSCRIPTION_OPTIONS = {

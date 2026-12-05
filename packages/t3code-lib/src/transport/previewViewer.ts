@@ -3,10 +3,9 @@
 //   implements: library-wire
 // ---
 /**
- * One viewer of a server browser tab, over `/api/preview-stream/ws`. The server keeps
- * one frame on the wire until the viewer acknowledges it. The iterator sends that
- * acknowledgement when the consumer asks for the next item, so that a slow consumer
- * gets only the newest frame.
+ * One viewer of a server browser tab, over `/api/preview-stream/ws`. The iterator
+ * acknowledges a JPEG when the consumer asks for the next item. Stock 0.1.14 can
+ * send up to six unacknowledged images on a fast link.
  */
 import { T3DecodeError, T3PreconditionError } from "../errors.ts";
 import type {

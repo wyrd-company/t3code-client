@@ -2,7 +2,7 @@
 // relationships:
 //   verifies: library-wire
 // ---
-import { describe, expect, it } from "vite-plus/test";
+import { describe, expect, expectTypeOf, it } from "vite-plus/test";
 import { rpcMethods } from "../rpc/registry.ts";
 import {
   OtlpEndpointCheckInput,
@@ -85,6 +85,28 @@ describe("diagnostics results", () => {
     );
     expect(HostResourcesSnapshot.safeParse({ ...host, cpuUtilization: 1.5 }).success).toBe(false);
   });
+
+  it.each(["diskFreeBytes", "diskTotalBytes"] as const)(
+    "decodes optional, nullable %s on the host-resources result",
+    (key) => {
+      const schema = rpcMethods["server.getHostResources"].success;
+      const host = {
+        sampledAt: 1,
+        cpuCount: 2,
+        cpuUtilization: null,
+        availableMemoryBytes: 3,
+        totalMemoryBytes: 4,
+      };
+      expectTypeOf<HostResourcesSnapshot[typeof key]>().toEqualTypeOf<number | null | undefined>();
+      expect(schema.parse(host)).not.toHaveProperty(key);
+      for (const value of [null, 0, 42]) {
+        expect(schema.parse({ ...host, [key]: value })[key]).toBe(value);
+      }
+      for (const value of [-1, 0.5, "42"]) {
+        expect(schema.safeParse({ ...host, [key]: value }).success).toBe(false);
+      }
+    },
+  );
 
   it("keeps a source status from a newer server", () => {
     const health = {

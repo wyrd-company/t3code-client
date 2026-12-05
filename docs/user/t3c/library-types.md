@@ -61,7 +61,7 @@ which can have no owner. Process names are text that other programs chose.</p>
 message, <code>finished</code> answers <code>finish</code>, and <code>error</code> comes before the server closes with 1008.</p>
 </dd>
 <dt><a href="#SPEECH_MAX_OPTIONS_BYTES">SPEECH_MAX_OPTIONS_BYTES</a></dt>
-<dd><p>The largest options JSON the server reads.</p>
+<dd><p>The stock limit in bytes for HTTP options JSON or a speech stream start frame.</p>
 </dd>
 <dt><a href="#DEFAULT_SPEECH_TRANSCRIPTION_OPTIONS">DEFAULT_SPEECH_TRANSCRIPTION_OPTIONS</a></dt>
 <dd><p>The default recognition preferences, as upstream&#39;s clients send them.</p>
@@ -410,7 +410,7 @@ message, `finished` answers `finish`, and `error` comes before the server closes
 
 ## SPEECH\_MAX\_OPTIONS\_BYTES
 
-The largest options JSON the server reads.
+The stock limit in bytes for HTTP options JSON or a speech stream start frame.
 
 **Kind**: global constant  
 <a name="DEFAULT_SPEECH_TRANSCRIPTION_OPTIONS"></a>
