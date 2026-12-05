@@ -28,6 +28,7 @@ export * as htmlPreviewTheme from "./htmlPreviewTheme.ts";
 export * as preview from "./preview.ts";
 export * as previewViewer from "./previewViewer.ts";
 export * as projects from "./projects.ts";
+export * as hostPressure from "./hostPressure.ts";
 export * as resourceTelemetry from "./resourceTelemetry.ts";
 export * as relayClient from "./relayClient.ts";
 export * as review from "./review.ts";

@@ -277,6 +277,10 @@ export const serverMethods = {
       providerStatusDeltas: z.boolean().optional(),
       /** Skip keybinding rules and updates. */
       omitKeybindings: z.boolean().optional(),
+      /** Subscribe to changes in host resource pressure. */
+      hostPressure: z.boolean().optional(),
+      /** Share repeated model option descriptors through a per-event profile table. */
+      modelCapabilityProfiles: z.boolean().optional(),
     }),
     success: ServerConfigStreamEvent,
     stream: true,
