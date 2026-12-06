@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.3.0
+
+### Breaking
+
+- On stock T3 Code 0.1.14, approve provider usage access in T3 Code to keep that provider’s local usage in reports. In JSON, check `accessRequests` from `t3c usage summary` and `usageLimits.needsUsageAccess` from `t3c provider status` before acting on totals or limits. If you parse the text output, handle the added `usage … access required` rows.
+
+### Features
+
+- Target stock T3 Code 0.1.14 over protocol 2. Use `t3c thread move` to move an idle thread on its selected server, `t3c tools list` with a project or thread ID to see effective MCP server and skill switches, and `t3c server pressure` to read host memory, CPU, I/O and disk pressure. Use `t3c usage summary --max-stale-ms` to bound reuse of a completed scan. For a fresh read that waits on slow sources, use `--await-refresh` and omit the age bound. Update Homebrew installs with `brew update` followed by `brew upgrade wyrd-company/tools/t3c`.
+
 ## 0.2.9
 
 ### Features

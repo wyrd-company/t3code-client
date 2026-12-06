@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.2.0
+
+### Breaking
+
+- On stock T3 Code 0.1.14, replace argument-based matching in `server_processes` or `server_resource_history` with process identity. The `command` field carries a process name or provider label. Use `pid` and `startTimeMs` for process rows or `identity` for history. If you use `worktree_threads` as an active-owner check, inspect the returned threads for archive state. Check `accessRequests` before acting on `usage_summary` totals and have the operator approve usage access in T3 Code to include the affected provider.
+
+### Features
+
+- Target stock T3 Code 0.1.14 over protocol 2. Use `thread_move_workspace` to move an idle thread on the selected server and `agent_tools` to inspect effective MCP server and skill switches for a project or thread. `usage_summary` accepts `maxStaleMs` to bound reuse of a completed scan. For a fresh read that waits on slow sources, set `awaitRefresh: true` and omit the age bound. `server_host_resources` can report nullable `diskFreeBytes` and `diskTotalBytes`.
+
 ## 0.1.9
 
 ### Fixes
