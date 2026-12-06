@@ -31,6 +31,8 @@ until a tool is called. `t3code-mcp tools` lists names without connecting.
 | `scheduled_task_deliveries`, `scheduled_task_delivery`     | Webhook outcomes, request details and errors                                     |
 | `rotate_scheduled_task_webhook`                            | Replace the URL token; the previous URL stops working                            |
 | `scheduled_task_configuration`, `configure_scheduled_task` | Full read and execution-only updates                                             |
+| `thread_move_workspace`                                    | Move an idle thread to another workspace on the selected server                  |
+| `agent_tools`                                              | Effective MCP server and skill switches for a project or thread                  |
 | `thread_stop`, `thread_queue_resume`, `thread_queue_start` | Native Stop, queue Resume and selected queued-message Start                      |
 | `thread_force_stop`                                        | Force stop of an agent that ignored Stop                                         |
 | `thread_status`, `thread_approvals`                        | Active/queued runs, background work and pending human approvals                  |

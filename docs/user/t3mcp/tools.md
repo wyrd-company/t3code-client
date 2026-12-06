@@ -80,6 +80,14 @@ latest.
 
 ## Thread families and worktrees
 
+### Workspace moves and effective tools
+
+`thread_move_workspace` moves an idle thread on the selected server while retaining its id and history. It takes `{threadId, target}` and returns `{threadId, projectId, cwd}`. Choose a target with `type: "project"` and `projectId`, `type: "directory"` and a server-side `path`, or `type: "scratch"`. To repair the current project's missing root, use `type: "project-directory"` and a server-side `path`. That repair changes the root for other threads using the project directory. The server detaches the old provider session and moves bound scheduled tasks. It checks for unavailable destinations and unfinished work before moving. The tool requires `orchestration:operate`.
+
+`agent_tools` takes exactly one of `{projectId}` or `{threadId}` and requires `orchestration:read`. It returns `mcpServers` with each name and effective enabled flag, and `skills` with each name, effective enabled flag and provider instance ids in `providers`. A thread's result reflects the project defaults and the thread's overrides.
+
+### Related threads
+
 `thread_family` returns `snapshotSequence` and `threads`: every active thread with the same root as the given thread, in any run state, including forks and idle subagent children. An unknown thread has an empty family. `worktree_threads` returns the `threadIds` on the stored worktree path. Stock 0.1.14 includes archived threads that still own the checkout, as well as subagent children. Check it before you remove a worktree. Both tools need `orchestration:read`.
 
 ## Thread tags

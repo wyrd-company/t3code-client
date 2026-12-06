@@ -7,7 +7,8 @@ description: >-
   connection, profile, request, signal, deadline and failure behavior. The public
   usage guides explain this contract. The CLI composes @wyrd-company/t3code-lib
   for profiles, auth, projects, dispatch, run and request watches, scheduling,
-  inspection, provider status, usage, interruption and native Stop/queue recovery.
+  inspection, same-server workspace moves, effective tool inventory, host pressure,
+  provider status, usage, interruption and native Stop/queue recovery.
   For requests watch, the selected server profile supplies requestWatch filters.
   Each supplied filter flag replaces the corresponding profile value with all
   its occurrences. With --ignore-defaults, only filter flags apply.
