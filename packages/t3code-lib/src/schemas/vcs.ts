@@ -4,6 +4,7 @@
 // ---
 import { z } from "zod";
 import {
+  NonBlankString,
   GitRefName,
   NonNegativeInt,
   PositiveInt,
@@ -21,15 +22,15 @@ export const VcsRef = z.looseObject({
   upstreamRef: GitRefName.optional(),
   current: z.boolean(),
   isDefault: z.boolean(),
-  worktreePath: TrimmedNonEmptyString.nullable(),
+  worktreePath: NonBlankString.nullable(),
 });
 export type VcsRef = z.infer<typeof VcsRef>;
 export const VcsWorktree = z.looseObject({
-  path: TrimmedNonEmptyString,
+  path: NonBlankString,
   refName: GitRefName,
 });
 export type VcsWorktree = z.infer<typeof VcsWorktree>;
-export const VcsStatusInput = z.looseObject({ cwd: TrimmedNonEmptyString });
+export const VcsStatusInput = z.looseObject({ cwd: NonBlankString });
 export type VcsStatusInput = z.infer<typeof VcsStatusInput>;
 /** The checked-out branch of a working tree; null when HEAD is detached or there is no repository. */
 export const VcsBranchStatus = z.looseObject({
@@ -39,12 +40,12 @@ export const VcsBranchStatus = z.looseObject({
 });
 export type VcsBranchStatus = z.infer<typeof VcsBranchStatus>;
 export const VcsStatusSubscriptionInput = z.looseObject({
-  cwd: TrimmedNonEmptyString,
+  cwd: NonBlankString,
   /** A passive observer gets cached remote status and keeps no refresh loop alive. */
   includeRemote: z.boolean().optional(),
 });
 export type VcsStatusSubscriptionInput = z.infer<typeof VcsStatusSubscriptionInput>;
-export const VcsPullInput = z.looseObject({ cwd: TrimmedNonEmptyString });
+export const VcsPullInput = z.looseObject({ cwd: NonBlankString });
 export type VcsPullInput = z.infer<typeof VcsPullInput>;
 export const VcsPullResult = z.looseObject({
   status: forwardCompatibleLiteral(["pulled", "skipped_up_to_date"]),
@@ -55,20 +56,20 @@ export type VcsPullResult = z.infer<typeof VcsPullResult>;
 export const VcsDriverKind = z.enum(["git", "jj", "unknown"]);
 export type VcsDriverKind = z.infer<typeof VcsDriverKind>;
 export const VcsInitInput = z.looseObject({
-  cwd: TrimmedNonEmptyString,
+  cwd: NonBlankString,
   kind: VcsDriverKind.optional(),
 });
 export type VcsInitInput = z.infer<typeof VcsInitInput>;
 export const VcsRefreshStatusInput = z.looseObject({
-  cwd: TrimmedNonEmptyString,
+  cwd: NonBlankString,
   /** Refresh only the local state and keep the remote state the server already has. */
   localOnly: z.boolean().optional(),
 });
 export type VcsRefreshStatusInput = z.infer<typeof VcsRefreshStatusInput>;
 export const GIT_LIST_BRANCHES_MAX_LIMIT = 200;
 export const VcsListRefsInput = z.looseObject({
-  cwd: TrimmedNonEmptyString,
-  query: TrimmedNonEmptyString.max(256).optional(),
+  cwd: NonBlankString,
+  query: GitRefName.max(4_096).optional(),
   cursor: NonNegativeInt.optional(),
   includeMatchingRemoteRefs: z.boolean().optional(),
   refKind: z.enum(["all", "local", "remote"]).optional(),
@@ -77,7 +78,7 @@ export const VcsListRefsInput = z.looseObject({
 });
 export type VcsListRefsInput = z.infer<typeof VcsListRefsInput>;
 export const VcsCreateWorktreeInput = z.looseObject({
-  cwd: TrimmedNonEmptyString,
+  cwd: NonBlankString,
   refName: GitRefName,
   newRefName: GitRefName.optional(),
   baseRefName: GitRefName.optional(),
@@ -86,13 +87,13 @@ export const VcsCreateWorktreeInput = z.looseObject({
 });
 export type VcsCreateWorktreeInput = z.infer<typeof VcsCreateWorktreeInput>;
 export const VcsRemoveWorktreeInput = z.looseObject({
-  cwd: TrimmedNonEmptyString,
-  path: TrimmedNonEmptyString,
+  cwd: NonBlankString,
+  path: NonBlankString,
   force: z.boolean().optional(),
 });
 export type VcsRemoveWorktreeInput = z.infer<typeof VcsRemoveWorktreeInput>;
 export const VcsCreateRefInput = z.looseObject({
-  cwd: TrimmedNonEmptyString,
+  cwd: NonBlankString,
   refName: GitRefName,
   switchRef: z.boolean().optional(),
 });
@@ -100,7 +101,7 @@ export type VcsCreateRefInput = z.infer<typeof VcsCreateRefInput>;
 export const VcsCreateRefResult = z.looseObject({ refName: GitRefName });
 export type VcsCreateRefResult = z.infer<typeof VcsCreateRefResult>;
 export const VcsSwitchRefInput = z.looseObject({
-  cwd: TrimmedNonEmptyString,
+  cwd: NonBlankString,
   refName: GitRefName,
 });
 export type VcsSwitchRefInput = z.infer<typeof VcsSwitchRefInput>;
@@ -155,6 +156,7 @@ export const VcsStatusLocalShape = {
     .optional(),
 };
 export const VcsStatusRemoteShape = {
+  refsRevision: NonNegativeInt.optional(),
   hasUpstream: z.boolean(),
   aheadCount: NonNegativeInt,
   behindCount: NonNegativeInt,

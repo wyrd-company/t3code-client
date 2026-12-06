@@ -1211,6 +1211,57 @@
           ]
         },
         {
+          "name": "move",
+          "summary": "Move an idle thread to a workspace on the selected server.",
+          "positional-arguments": [
+            {
+              "name": "threadId",
+              "position": 0,
+              "required": true,
+              "value": { "type": "string" }
+            }
+          ],
+          "options": [
+            {
+              "name": "project",
+              "flags": ["--project"],
+              "kind": "option",
+              "value": { "type": "string" },
+              "description": "Move to this existing project id."
+            },
+            {
+              "name": "directory",
+              "flags": ["--directory"],
+              "kind": "option",
+              "value": { "type": "directory" },
+              "description": "Use this existing directory on the selected server."
+            },
+            {
+              "name": "scratch",
+              "flags": ["--scratch"],
+              "kind": "flag",
+              "description": "Move to the server's No project workspace."
+            },
+            {
+              "name": "project-directory",
+              "flags": ["--project-directory"],
+              "kind": "option",
+              "value": { "type": "directory" },
+              "description": "Repair the current project's missing root with this server-side directory."
+            }
+          ],
+          "groups": [
+            {
+              "name": "destination",
+              "members": ["project", "directory", "scratch", "project-directory"],
+              "rule": "exactly-one"
+            }
+          ],
+          "notes": [
+            "Requires orchestration:operate. The server validates destination, thread state and mode, detaches the old provider session, and moves bound scheduled tasks. The thread id and history are retained. A project-directory repair changes the project root for other threads using it. JSON data is {threadId, projectId, cwd}, in the same order as the text columns. A refused move reports the server failure with exit 1."
+          ]
+        },
+        {
           "name": "stop",
           "summary": "Request native Stop for the thread.",
           "positional-arguments": [
@@ -1471,6 +1522,49 @@
         {
           "name": "info",
           "summary": "Show environment descriptor, providers and models."
+        },
+        {
+          "name": "pressure",
+          "summary": "Read one host pressure measurement from the selected server.",
+          "notes": [
+            "Requires orchestration:read. The command opts into the server config stream, reads one pressure result and closes the subscription. Text prints memory, cpu, io and disk with their levels, and JSON data is {memory, cpu, io, disk}. A calm resource is none. When pressure is unavailable, text reports that and JSON data is null. SIGINT and SIGTERM cancel the read with exit 4."
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tools",
+      "summary": "Inspect effective agent tools.",
+      "subcommands": [
+        {
+          "name": "list",
+          "summary": "List effective MCP server and skill switches for a project or thread.",
+          "options": [
+            {
+              "name": "project",
+              "flags": ["--project"],
+              "kind": "option",
+              "value": { "type": "string" },
+              "description": "Read the defaults for this project id."
+            },
+            {
+              "name": "thread",
+              "flags": ["--thread"],
+              "kind": "option",
+              "value": { "type": "string" },
+              "description": "Read the effective switches for this thread id."
+            }
+          ],
+          "groups": [
+            {
+              "name": "subject",
+              "members": ["project", "thread"],
+              "rule": "exactly-one"
+            }
+          ],
+          "notes": [
+            "Requires orchestration:read. JSON data has mcpServers with name and enabled, and skills with name, enabled and providers (provider instance ids). Text prints each MCP server and skill with its effective state and each skill's provider ids."
+          ]
         }
       ]
     },
@@ -2318,7 +2412,7 @@
             }
           ],
           "notes": [
-            "Read the live server configuration through server.providerStatus. instanceId selects one provider instance exactly; an unknown instance is not found (exit 10). JSON data is the library provider list. Text lines are instance id, driver, enabled or disabled, installed or missing, status, availability, auth status and version, then one usage line per usage-limit window with its used percent and reset time. Reading does not log in, install providers, consume reset credits or alter limits."
+            "Read the live server configuration through server.providerStatus. instanceId selects one provider instance exactly; an unknown instance is not found (exit 10). JSON data is the library provider list. Text lines are instance id, driver, enabled or disabled, installed or missing, status, availability, auth status and version, then one usage line per usage-limit window with its used percent and reset time. A provider with needsUsageAccess has an access required line. Reading does not log in, install providers, consume reset credits or alter limits."
           ]
         }
       ]
@@ -2399,10 +2493,17 @@
               "kind": "flag",
               "description": "Use the last available scan while sources refresh. Results may be stale.",
               "conflicts-with": ["await-refresh"]
+            },
+            {
+              "name": "max-stale-ms",
+              "flags": ["--max-stale-ms"],
+              "kind": "option",
+              "value": { "type": "string" },
+              "description": "Reuse a covering scan within this nonnegative age in milliseconds. For a fresh read, omit this option. Provisional mode ignores it."
             }
           ],
           "notes": [
-            "Read server.getUsageSummary through server.usageSummary with diagnostics:read. Days are real calendar dates with since-day not after until-day, and the time zone is a valid IANA zone; these are checked before connecting. The default omits provisional. With --provisional, send provisional: true to allow stale results from the last available scan. This flag conflicts with --await-refresh. JSON data is the library UsageSummary with buckets, cost-source provenance, source diagnostics, pricing and scan metadata. Text lines are one line per bucket with day or hour, provider, model, token counts, cost in USD and cost source, then one line per source with its status and pricing status. No grand total is printed: costs from different sources and tokens of different kinds are not added. Current provider limits are a separate command. Hourly resolution requires valid since-time and until-time instants spanning more than zero and at most 24 hours, checked before connecting."
+            "Read server.getUsageSummary through server.usageSummary with diagnostics:read. Days are real calendar dates with since-day not after until-day, and the time zone is a valid IANA zone; these are checked before connecting. The default omits provisional. With --provisional, send provisional: true to allow stale results from the last available scan. This flag conflicts with --await-refresh. --max-stale-ms is a nonnegative integer, validated before connecting. A positive value permits reuse of a covering scan within that age. The server ignores the age in provisional mode. For a fresh read, use --await-refresh and omit --max-stale-ms. JSON data is the library UsageSummary with buckets, cost-source provenance, source diagnostics, pricing, scan metadata and accessRequests. Text identifies every provider instance awaiting usage access. Text lines are one line per bucket with day or hour, provider, model, token counts, cost in USD and cost source, then one line per source with its status and pricing status. No grand total is printed: costs from different sources and tokens of different kinds are not added. Current provider limits are a separate command. Hourly resolution requires valid since-time and until-time instants spanning more than zero and at most 24 hours, checked before connecting."
           ]
         }
       ]
@@ -2419,7 +2520,7 @@
     "No command emits exit code 124.",
     "Worktree base refs and branch names follow the server's Git ref rules. Unicode whitespace at the edges is kept.",
     "The companion t3c specification defines execution, output, auth, error and lifecycle semantics.",
-    "The native command surface defines commands, positional arguments, options and input relationships. These native fields and notes define their behavior. t3c runs on Node >=22.16. Startup checks the Node minimum and prints a clear error when it is unmet. Argument parsing uses commander. The target server is stock T3 Code 0.1.13 with orchestration protocol 2.",
+    "The native command surface defines commands, positional arguments, options and input relationships. These native fields and notes define their behavior. t3c runs on Node >=22.16. Startup checks the Node minimum and prints a clear error when it is unmet. Argument parsing uses commander. The target server is stock T3 Code 0.1.14 with orchestration protocol 2.",
     "The library's ProfileManager resolves connection inputs. Server selection is --server, then T3_SERVER_URL, then the current profile. Credentials are --credentials <file>, then T3_TOKEN, then the selected profile's credential store. T3_TOKEN alone uses the current profile's URL. Overrides apply to the invocation. The profile module is shared with other library consumers.",
     "Environment inputs follow the library configuration contract, including its blank-value handling.",
     "The configuration root is T3C_CONFIG_HOME, then $XDG_CONFIG_HOME/t3c, then ~/.config/t3c. config.json holds named servers and current. Each profile has its own 0600 credential file in credentials/. The secret-free config is written atomically with mode 0644. URL matching uses the normalized server origin. Resolution reports which flag, environment or profile source won. An explicit URL without a matching profile uses empty in-memory credentials unless overridden. CredentialSource is the library seam for a caller-supplied store. The default source uses fileCredentialStore. See the library profile contract.",

@@ -12,11 +12,14 @@ import type { ServerProvider, ServerProviderModel } from "../schemas/provider.ts
 import type { ServerSettings } from "../schemas/server.ts";
 import type { UsageSummary, UsageSummaryInput } from "../schemas/usage.ts";
 import type { HttpTransport } from "../transport/http.ts";
+import { expandServerConfigEvent, type ServerConfigWatchEvent } from "./configStream.ts";
 import { unwrapStreamItems, type DecodedStreamItem } from "./streamItems.ts";
 
 export interface WatchServerConfigOptions {
   readonly environmentThemes?: boolean;
   readonly usageLimitSources?: boolean;
+  /** Skip keybinding rules and updates when the consumer does not use them. */
+  readonly omitKeybindings?: boolean;
   /** Advertise that this client handles /usage-limits, so that the server offers it. */
   readonly usageLimitsCommand?: boolean;
   /**
@@ -27,6 +30,12 @@ export interface WatchServerConfigOptions {
   readonly workspaceSnapshotsOnDemand?: boolean;
   /** With `workspaceSnapshotsOnDemand`: also omit the machine slash commands and skills. */
   readonly providerCatalogsOnDemand?: boolean;
+  /** Ask the server for incremental provider status updates. */
+  readonly providerStatusDeltas?: boolean;
+  /** Include the machine's host pressure snapshot and updates. */
+  readonly hostPressure?: boolean;
+  /** Ask the server to share repeated model option descriptors. The watcher restores them inline. */
+  readonly modelCapabilityProfiles?: boolean;
   readonly signal?: AbortSignal;
 }
 
@@ -474,31 +483,40 @@ export class ServerApi {
     return this.rpc.call("server.prepareTriage", input, signal);
   }
 
-  /** Subscribe to configuration changes; decode failures remain stream items. */
-  watchConfig(
+  /** Watch configuration changes with inline model options. Decode failures remain stream items. */
+  async *watchConfig(
     options: WatchServerConfigOptions = {},
-  ): AsyncIterable<DecodedStreamItem<RpcSuccess<RpcMethods, "subscribeServerConfig">>> {
+  ): AsyncIterable<DecodedStreamItem<ServerConfigWatchEvent>> {
     const {
       signal,
       environmentThemes,
       usageLimitSources,
+      omitKeybindings,
       usageLimitsCommand,
       workspaceSnapshotsOnDemand,
       providerCatalogsOnDemand,
+      providerStatusDeltas,
+      hostPressure,
+      modelCapabilityProfiles,
     } = options;
-    return unwrapStreamItems(
-      this.rpc.stream(
-        "subscribeServerConfig",
-        {
-          ...(environmentThemes === undefined ? {} : { environmentThemes }),
-          ...(usageLimitSources === undefined ? {} : { usageLimitSources }),
-          ...(usageLimitsCommand === undefined ? {} : { usageLimitsCommand }),
-          ...(workspaceSnapshotsOnDemand === undefined ? {} : { workspaceSnapshotsOnDemand }),
-          ...(providerCatalogsOnDemand === undefined ? {} : { providerCatalogsOnDemand }),
-        },
-        signal === undefined ? undefined : { signal },
-      ),
+    const stream = this.rpc.stream(
+      "subscribeServerConfig",
+      {
+        ...(environmentThemes === undefined ? {} : { environmentThemes }),
+        ...(usageLimitSources === undefined ? {} : { usageLimitSources }),
+        ...(omitKeybindings === undefined ? {} : { omitKeybindings }),
+        ...(usageLimitsCommand === undefined ? {} : { usageLimitsCommand }),
+        ...(workspaceSnapshotsOnDemand === undefined ? {} : { workspaceSnapshotsOnDemand }),
+        ...(providerCatalogsOnDemand === undefined ? {} : { providerCatalogsOnDemand }),
+        ...(providerStatusDeltas === undefined ? {} : { providerStatusDeltas }),
+        ...(hostPressure === undefined ? {} : { hostPressure }),
+        ...(modelCapabilityProfiles === undefined ? {} : { modelCapabilityProfiles }),
+      },
+      signal === undefined ? undefined : { signal },
     );
+    for await (const item of stream) {
+      yield item.kind === "item" ? expandServerConfigEvent(item.value) : item;
+    }
   }
 
   /** Subscribe to server lifecycle events. */

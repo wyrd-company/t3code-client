@@ -50,7 +50,7 @@ describe.skipIf(!hasLiveServer)("pull request reads with a local forge stub", ()
     ]);
     const { stats } = await client.rpc.call("pullRequests.listStats", { refs: [ref] });
     expect(stats).toEqual([
-      { projectId: project, repository, number: 7, additions: 1, deletions: 1 },
+      { projectId: project, host, repository, number: 7, additions: 1, deletions: 1 },
     ]);
     const labels = await client.rpc.call("pullRequests.filterOptions", {
       kind: "labels",

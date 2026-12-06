@@ -3,10 +3,9 @@
 //   implements: library-wire
 // ---
 /**
- * One viewer of a server browser tab, over `/api/preview-stream/ws`. The server keeps
- * one frame on the wire until the viewer acknowledges it. The iterator sends that
- * acknowledgement when the consumer asks for the next item, so that a slow consumer
- * gets only the newest frame.
+ * One viewer of a server browser tab, over `/api/preview-stream/ws`. The iterator
+ * acknowledges a JPEG when the consumer asks for the next item. Stock 0.1.14 can
+ * send up to six unacknowledged images on a fast link.
  */
 import { T3DecodeError, T3PreconditionError } from "../errors.ts";
 import type {
@@ -65,6 +64,7 @@ class ViewerSession
   implements PreviewViewer
 {
   #frameToAck = false;
+  #hostSetup: PreviewStreamHostSetup | undefined;
 
   constructor(socket: () => WebSocketLike) {
     super(socket, "preview viewer", "viewer closed");
@@ -73,11 +73,20 @@ class ViewerSession
   receive(data: unknown): void {
     const bytes = binaryBytes(data);
     if (bytes !== undefined) {
+      // Stock 0.1.14 measures link latency with an empty binary message before a JPEG.
+      if (bytes.byteLength === 0) {
+        this.ack();
+        return;
+      }
       this.push({ kind: "item", value: { type: "frame", bytes } });
       return;
     }
     const raw = parseText(data);
     const decoded = PreviewViewerMessage.safeParse(raw);
+    if (decoded.success && "type" in decoded.data && decoded.data.type === "hostSetup") {
+      const { need, command } = decoded.data;
+      this.#hostSetup = { need, command };
+    }
     this.push(
       decoded.success
         ? { kind: "item", value: decoded.data }
@@ -97,7 +106,8 @@ class ViewerSession
   }
 
   protected closeDetails(info: WebSocketCloseInfo): PreviewViewerClose {
-    const hostSetup = info.code === CLOSE_HOST_SETUP ? parseHostSetup(info.reason) : undefined;
+    const hostSetup =
+      info.code === CLOSE_HOST_SETUP ? (this.#hostSetup ?? parseHostSetup(info.reason)) : undefined;
     return {
       code: info.code,
       reason: info.reason,
@@ -111,6 +121,10 @@ class ViewerSession
   protected override beforeTake(): void {
     if (!this.#frameToAck) return;
     this.#frameToAck = false;
+    this.ack();
+  }
+
+  private ack(): void {
     if (this.isOpen()) this.sendOpen(JSON.stringify({ type: "ack" }));
   }
 

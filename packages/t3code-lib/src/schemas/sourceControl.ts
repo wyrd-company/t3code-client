@@ -77,6 +77,16 @@ export const SourceControlProviderDiscoveryItem = z.looseObject({
 });
 export type SourceControlProviderDiscoveryItem = z.infer<typeof SourceControlProviderDiscoveryItem>;
 
+export const SourceControlFailureReason = forwardCompatibleLiteral([
+  "missing-tool",
+  "unauthenticated",
+  "forbidden",
+  "rate-limited",
+  "not-found",
+  "unreachable",
+  "invalid",
+]);
+
 export const SourceControlDiscoveryResult = z.looseObject({
   versionControlSystems: forwardCompatibleArray(VcsDiscoveryItem),
   sourceControlProviders: forwardCompatibleArray(SourceControlProviderDiscoveryItem),
@@ -139,7 +149,7 @@ export type SourceControlPublishRepositoryInput = z.infer<
 /** `status` is `remote_added` when the repository has no commit to push. */
 export const SourceControlPublishRepositoryResult = z.looseObject({
   repository: SourceControlRepositoryInfo,
-  remoteName: TrimmedNonEmptyString,
+  remoteName: GitRefName,
   remoteUrl: TrimmedNonEmptyString,
   branch: GitRefName,
   status: forwardCompatibleLiteral(["pushed", "remote_added"]),

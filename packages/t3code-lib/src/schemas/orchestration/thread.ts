@@ -5,6 +5,8 @@
 /** The app-level thread record of `orchestrationV2.ts`: `OrchestrationV2AppThread` and its parts. */
 import { ThreadIssueLink } from "../threadIssues.ts";
 import { z } from "zod";
+import { ThreadToolOverrides } from "../agentTools.ts";
+import { OrchestrationV2ThreadHandoff } from "./threadHandoff.ts";
 import {
   CommandId,
   GitRefName,
@@ -50,6 +52,7 @@ export type OrchestrationV2AppThreadLineage = z.infer<typeof OrchestrationV2AppT
 /** How often and how recently the user opened a thread. `openedAt` is epoch milliseconds. */
 export const OrchestrationV2ThreadOpens = z.looseObject({
   openedAt: z.number(),
+  scoredAt: z.number().optional(),
   score: z.number().min(0),
   picks: z.array(z.looseObject({ query: z.string().max(32), at: z.number() })).max(3),
 });
@@ -130,6 +133,8 @@ export const OrchestrationV2AppThread = z.looseObject({
   activeProviderThreadId: ProviderThreadId.nullable(),
   historyOrigin: OrchestrationV2ThreadHistoryOrigin.optional(),
   linkOrigin: OrchestrationV2LinkOrigin.optional(),
+  handoff: OrchestrationV2ThreadHandoff.optional(),
+  toolOverrides: ThreadToolOverrides.optional(),
   delegatedFrom: OrchestrationV2DelegatedFrom.optional(),
   workflowRun: OrchestrationV2WorkflowOrigin.optional(),
   lineage: OrchestrationV2AppThreadLineage,

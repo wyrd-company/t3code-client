@@ -5,7 +5,7 @@
  */
 // `d` is the private part of a JSON Web Key.
 const SECRET_KEY =
-  /token|credential|secret|authorization|password|ticket|usercode|verifier|^dpop$|^d$/iu;
+  /token|credential|secret|authorization|password|ticket|usercode|verifier|^mcpAppDocumentProof$|^dpop$|^d$/iu;
 // A URL can carry a one-use code, a token, or an OAuth client's state or verifier in its query. A
 // query name can be percent-encoded. The bare keys `code` and `state` are not secret names: the
 // first is an error's code, and the second is a status.
@@ -42,7 +42,10 @@ function redact(value: unknown, seen: WeakSet<object>): unknown {
   seen.add(value);
   const out: Record<string, unknown> = {};
   for (const [key, item] of Object.entries(value)) {
-    if (SECRET_MAP.test(key) && isPlainObject(item)) {
+    if (
+      (SECRET_MAP.test(key) && isPlainObject(item)) ||
+      (key === "value" && value["sensitive"] === true && typeof item === "string")
+    ) {
       out[key] = REDACTED;
       continue;
     }

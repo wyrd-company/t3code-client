@@ -8,7 +8,13 @@
  * `worktreeLayout` commands with their approvals.
  */
 import { z } from "zod";
-import { ProjectId, ThreadId, TrimmedNonEmptyString, forwardCompatibleLiteral } from "./common.ts";
+import {
+  NonBlankString,
+  ProjectId,
+  ThreadId,
+  TrimmedNonEmptyString,
+  forwardCompatibleLiteral,
+} from "./common.ts";
 
 /** `git` folders are repositories with their own history; `plain` folders are only files. */
 export const WorkspaceFolderState = forwardCompatibleLiteral(["git", "plain", "missing"]);
@@ -16,10 +22,11 @@ export type WorkspaceFolderState = z.infer<typeof WorkspaceFolderState>;
 
 export const WorkspaceFolder = z.looseObject({
   name: TrimmedNonEmptyString,
-  path: TrimmedNonEmptyString,
+  path: NonBlankString,
   state: WorkspaceFolderState,
   /** Found inside the project folder by the server, not added by someone. */
   discovered: z.boolean().optional(),
+  hasCommits: z.boolean().optional(),
 });
 export type WorkspaceFolder = z.infer<typeof WorkspaceFolder>;
 
@@ -61,8 +68,8 @@ export const TASK_FOLDER_DEFAULT_REPOSITORIES_MAX = 8;
 /** A tracked repository's own worktree inside a thread's task folder. */
 export const TaskFolderRepository = z.looseObject({
   /** The tracked folder's path, as the project stores it. */
-  repositoryPath: TrimmedNonEmptyString,
-  worktreePath: TrimmedNonEmptyString,
+  repositoryPath: NonBlankString,
+  worktreePath: NonBlankString,
   name: TrimmedNonEmptyString,
 });
 export type TaskFolderRepository = z.infer<typeof TaskFolderRepository>;
@@ -101,7 +108,7 @@ export type WorkspaceTaskFolderResult = z.infer<typeof WorkspaceTaskFolderResult
 export const WorkspaceAddTaskFolderRepositoryInput = z.looseObject({
   threadId: ThreadId,
   /** One of the project's tracked Git folders. */
-  repositoryPath: TrimmedNonEmptyString,
+  repositoryPath: NonBlankString,
 });
 export type WorkspaceAddTaskFolderRepositoryInput = z.infer<
   typeof WorkspaceAddTaskFolderRepositoryInput

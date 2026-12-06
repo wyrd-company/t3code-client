@@ -24,6 +24,7 @@ function providerText(provider: ServerProvider): string {
   ].join("\t");
   const limits = provider.usageLimits;
   const lines = [head];
+  if (limits?.needsUsageAccess) lines.push("  usage\taccess required");
   if (limits?.unavailable) lines.push(`  usage\tunavailable\t${limits.unavailable.reason}`);
   for (const window of limits?.windows ?? [])
     lines.push(`  usage\t${window.label}\t${window.usedPercent}%\t${window.resetsAt ?? "-"}`);
@@ -97,6 +98,10 @@ export function usageInput(options: Record<string, unknown>): UsageSummaryInput 
         "Hourly usage needs valid --since-time and --until-time instants spanning at most 24 hours.",
       );
   }
+  const stale = options["maxStaleMs"];
+  const maxStaleMs = typeof stale === "string" && /^\d+$/u.test(stale) ? Number(stale) : NaN;
+  if (stale !== undefined && !Number.isSafeInteger(maxStaleMs))
+    throw new T3PreconditionError("--max-stale-ms must be a nonnegative integer in milliseconds.");
   return {
     sinceDay: sinceDay as UsageSummaryInput["sinceDay"],
     untilDay: untilDay as UsageSummaryInput["untilDay"],
@@ -106,6 +111,7 @@ export function usageInput(options: Record<string, unknown>): UsageSummaryInput 
     ...(untilTime === undefined ? {} : { untilTime }),
     ...(options["awaitRefresh"] === true ? { awaitRefresh: true } : {}),
     ...(options["provisional"] === true ? { provisional: true } : {}),
+    ...(stale === undefined ? {} : { maxStaleMs }),
   };
 }
 
@@ -136,7 +142,10 @@ function usageText(summary: UsageSummary): string {
       ...(source.refreshing ? ["refreshing"] : []),
     ].join("\t"),
   );
-  return [...buckets, ...sources, `pricing\t${summary.pricing.status}`].join("\n");
+  const access = (summary.accessRequests ?? []).map(
+    ({ instanceId }) => `usage\t${instanceId}\taccess required`,
+  );
+  return [...buckets, ...sources, ...access, `pricing\t${summary.pricing.status}`].join("\n");
 }
 
 const usageSummary: InvocationHandler = async (_, command, invocation) => {

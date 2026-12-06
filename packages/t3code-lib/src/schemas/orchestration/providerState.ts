@@ -144,6 +144,7 @@ export const OrchestrationV2ProviderGoal = z.looseObject({
   objective: TrimmedNonEmptyString,
   status: OrchestrationV2ProviderGoalStatus,
   tokensUsed: NonNegativeInt.optional(),
+  resumeOnWake: z.literal(true).optional(),
   tokenBudget: NonNegativeInt.nullable().optional(),
   timeUsedSeconds: NonNegativeInt.optional(),
   checks: NonNegativeInt.optional(),

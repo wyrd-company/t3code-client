@@ -18,7 +18,7 @@ The [native command surface](https://github.com/wyrd-company/t3code-client/blob/
 commands, positional arguments, options and input relationships. This guide
 explains their use. `t3c` runs on Node >=22.16. Startup checks the Node minimum
 and prints a clear error when it is unmet. Argument parsing uses commander.
-The target server is stock T3 Code 0.1.13 with orchestration protocol 2.
+The target server is stock T3 Code 0.1.14 with orchestration protocol 2.
 
 ## Connection and profiles
 
@@ -146,7 +146,7 @@ account details. `--json` returns `{environment, providers}` as the server
 returns them.
 
 ```text
-server	sample-environment	0.1.13	protocol 2
+server	sample-environment	0.1.14	protocol 2
 environment	00000000-0000-4000-8000-000000000000
 platform	linux	x64
 capabilities	64 of 65 enabled	disabled agentActivityPublishing
@@ -207,6 +207,21 @@ stops reporting and drains hooks for lines already printed. A second
 interrupt stops active hooks immediately. See [Output, exits and requests](policy.md)
 for the final result event and exit codes. Follow the [worked approval hook](watch-approvals.md)
 to send approvals to a reviewer thread.
+
+## Workspace moves and effective tools
+
+```sh
+t3c thread move sample-thread --project sample-project --json
+t3c tools list --project sample-project
+t3c tools list --thread sample-thread --json
+t3c server pressure --json
+```
+
+`thread move <threadId>` takes exactly one of `--project <project-id>`, `--directory <server-path>`, `--scratch` or `--project-directory <server-path>`. Use `--project-directory` to repair the current project's missing root. This changes the root for other threads using that project directory. A move retains the thread id and history, detaches the old provider session and moves bound scheduled tasks. The server rejects unavailable destinations and threads with unfinished work. A successful move returns `threadId`, `projectId` and `cwd`. The operation requires `orchestration:operate`.
+
+`tools list` requires exactly one project or thread id and `orchestration:read`. It returns `mcpServers` (names and effective enabled flags) and `skills` (names, effective enabled flags and provider instance ids as `providers`). Text prints one row for each MCP server and skill. Thread results include thread overrides.
+
+`server pressure` reads one pressure measurement from the selected server and closes the subscription. It needs `orchestration:read`. The result contains the `memory`, `cpu`, `io` and `disk` levels. A calm resource has level `none`. On a server where pressure is unavailable, JSON has `data: null` and text reports the unavailable measurement. Cancel the read with Ctrl-C.
 
 ## Stop and queue recovery
 
@@ -274,7 +289,7 @@ pending approvals and questions with their prompt details. It does not answer
 requests. `thread usage <id>` reads context and provider-turn token/cost records
 with their owning ids. Missing usage remains absent or null; it is not zero.
 
-On T3 Code 0.1.13, `thread status --json` can report `explicitQueue: true` on
+On T3 Code 0.1.14, `thread status --json` can report `explicitQueue: true` on
 explicitly queued runs. Later automatic input can steer the active run while an
 explicitly queued run stays queued. For a pending push-hook approval,
 `thread requests --json` can include `item.pushHooks` with the branch, hook

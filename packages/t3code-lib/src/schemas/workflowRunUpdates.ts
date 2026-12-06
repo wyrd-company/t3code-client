@@ -15,7 +15,11 @@ export function applyWorkflowRunsUpdate(
   update: WorkflowRunsUpdate,
 ): WorkflowRunsSnapshot {
   if (!isWorkflowRunsChange(update)) return update;
-  const base = snapshot ?? { workflows: [], runs: [], questions: [] };
+  const { unlisted: _previousUnlisted, ...base } = snapshot ?? {
+    workflows: [],
+    runs: [],
+    questions: [],
+  };
   // Stable sorts, so entries of the same moment keep the order they were sent in.
   const runs = merged(base.runs, update.runs, update.removed, (run) => run.runId).sort(
     (left, right) =>
@@ -26,11 +30,21 @@ export function applyWorkflowRunsUpdate(
     update.questions,
     update.closed.map(workflowQuestionKey),
     workflowQuestionKey,
-  ).sort((left, right) =>
-    left.askedAt === right.askedAt ? 0 : left.askedAt < right.askedAt ? -1 : 1,
+  ).sort(
+    (left, right) =>
+      byText(left.askedAt, right.askedAt) ||
+      byText(left.runId, right.runId) ||
+      byText(left.name, right.name),
   );
-  return { ...base, runs, questions };
+  return {
+    ...base,
+    runs,
+    questions,
+    ...(update.unlisted === undefined ? {} : { unlisted: update.unlisted }),
+  };
 }
+
+const byText = (left: string, right: string) => (left === right ? 0 : left < right ? -1 : 1);
 
 /** `held` with `changed` put in place of their earlier versions and `gone` left out. */
 function merged<A>(

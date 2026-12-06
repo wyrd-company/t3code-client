@@ -7,6 +7,7 @@
  * `ServerSettingsPatch` in `packages/contracts/src/settings.ts`. Lists are closed.
  */
 import { z } from "zod";
+import { DisabledSkillsProjectOverride, McpServerProjectOverrides } from "./agentTools.ts";
 import { ProviderInstanceId, ProviderSlug, TrimmedNonEmptyString } from "./common.ts";
 import { ModelSelection } from "./orchestration/model.ts";
 import { ProjectScript } from "./projects.ts";
@@ -158,6 +159,8 @@ export const WritingStylePatch = z
 /** Absent keys inherit; null is a value for nullable settings. */
 export const ProjectSettingsOverride = z
   .looseObject({
+    mcpServers: McpServerProjectOverrides,
+    disabledSkills: DisabledSkillsProjectOverride,
     worktreeCleanup: WorktreeCleanupOverride,
     defaultModelSelection: ModelSelection.nullable(),
     defaultRuntimeMode: RuntimeMode,

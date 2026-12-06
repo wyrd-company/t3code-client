@@ -9,6 +9,7 @@
  */
 import { z } from "zod";
 import {
+  NonBlankString,
   ProjectId,
   ProviderInstanceId,
   ThreadId,
@@ -23,7 +24,7 @@ const ElicitationId = TrimmedNonEmptyString.max(256);
 const SessionId = TrimmedNonEmptyString.max(1_024);
 const LlmProviderId = TrimmedNonEmptyString.max(256);
 const LlmProtocol = TrimmedNonEmptyString.max(64);
-const Cursor = z.string().max(2_048);
+const Cursor = z.string().max(65_536);
 
 export const AcpRegistryDistribution = forwardCompatibleLiteral(["binary", "npx", "uvx"]);
 export type AcpRegistryDistribution = z.infer<typeof AcpRegistryDistribution>;
@@ -104,8 +105,8 @@ export type AcpRegistryAcceptUrlAuthResult = z.infer<typeof AcpRegistryAcceptUrl
 
 export const AcpRegistrySession = z.looseObject({
   sessionId: TrimmedNonEmptyString,
-  cwd: TrimmedNonEmptyString,
-  additionalDirectories: z.array(TrimmedNonEmptyString),
+  cwd: NonBlankString.max(4_096),
+  additionalDirectories: z.array(NonBlankString.max(4_096)),
   title: z.string().nullable(),
   updatedAt: z.string().nullable(),
   importedThreadId: ThreadId.nullable(),
@@ -124,6 +125,8 @@ export type AcpRegistryListSessionsInput = z.infer<typeof AcpRegistryListSession
 export const AcpRegistryListSessionsResult = z.looseObject({
   sessions: z.array(AcpRegistrySession),
   nextCursor: z.string().nullable(),
+  /** Prefer this over nextCursor when present. */
+  longNextCursor: Cursor.optional(),
   canLoad: z.boolean(),
   canResume: z.boolean(),
   canDelete: z.boolean(),

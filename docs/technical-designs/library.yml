@@ -21,7 +21,7 @@ relationships:
     - threadWatch
 proposed-design:
   high-level-overview: >-
-    The library implements stock T3 Code 0.1.13 and orchestration protocol 2.
+    The library implements stock T3 Code 0.1.14 and orchestration protocol 2.
     Related library designs carry the wire, transport, auth, usage and facade
     contracts. The library architecture links the canonical design family.
   overview: |
@@ -289,6 +289,9 @@ proposed-design:
     request (`providers:manage`), `guestShare.create` (`orchestration:read`), a
     settings patch that carries project scripts (`orchestration:operate`), and a
     cloud speech key that is a secret reference (`providers:manage`).
+    Stock 0.1.14 requires both `settings:write` and `providers:manage` for
+    `server.checkSecretSource`; 0.1.13 requires `settings:write`. The registry
+    checks `settings:write` locally and the server checks the additional scope.
 
     `client.rpc` is the entry for an RPC method and `client.routes` for an HTTP
     route. A facade composes them where the design calls for one. `rpc.callRaw` and

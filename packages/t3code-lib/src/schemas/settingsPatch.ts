@@ -10,6 +10,7 @@
  * server goes through `rpc.callRaw`.
  */
 import { z } from "zod";
+import { DisabledSkills, McpServerConfig, McpServerName } from "./agentTools.ts";
 import type { AuthEnvironmentScope } from "./auth.ts";
 import { ProviderInstanceId, ProviderSlug, TrimmedNonEmptyString } from "./common.ts";
 import { EasDeviceHosts, SimlockDeviceHosts, SshDeviceHosts } from "./deviceHosts.ts";
@@ -60,10 +61,16 @@ const PROVIDER_PATCH_KEYS: ReadonlySet<string> = new Set([
   "usageLimitSources",
   "secretProviders",
   "textGenerators",
+  "mcpServers",
 ]);
 
 export const ServerSettingsPatch = z
   .looseObject({
+    githubStarPromptDismissed: z.boolean(),
+    mcpGatewayEnabled: z.boolean(),
+    /** Each entry replaces one server. Null removes it. */
+    mcpServers: z.record(McpServerName, McpServerConfig.nullable()),
+    disabledSkills: DisabledSkills,
     setModelFavorites: z.array(ModelFavorite.extend({ favorite: z.boolean() })),
     setModelsHidden: z.array(ModelFavorite.extend({ hidden: z.boolean() })),
     setProviderModelOrder: z.looseObject({
@@ -237,7 +244,10 @@ export function requiredScopesForSettingsUpdate(
   const changesProviders =
     input.providerInstanceMutation !== undefined ||
     keys.some((key) => PROVIDER_PATCH_KEYS.has(key)) ||
-    containsSecretReference(input.patch);
+    containsSecretReference(input.patch) ||
+    Object.values(input.patch.projectSettingsOverrides ?? {}).some((entry) =>
+      Object.values(entry?.mcpServers ?? {}).some((server) => server.transport !== undefined),
+    );
   const removesSecretProvider = Object.values(input.patch.secretProviders ?? {}).some(
     (entry) => entry === null,
   );

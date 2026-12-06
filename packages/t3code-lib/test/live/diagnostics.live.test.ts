@@ -149,13 +149,17 @@ describe.skipIf(!hasLiveServer)("diagnostics methods", () => {
 
     const session = { threadId: NodeCrypto.randomUUID(), terminalId: "term-1" };
     const { cwd } = await client.server.getConfig();
-    await client.rpc.call("terminal.open", { ...session, cwd });
+    const terminal = await client.rpc.call("terminal.open", { ...session, cwd });
+    expect(terminal.pid).toEqual(expect.any(Number));
     try {
+      // Diagnostics reports the process name on 0.1.14. Match the owned shell's child by PID.
       await client.rpc.call("terminal.write", { ...session, data: "sleep 31415\n" });
       const sleeping = await waitFor(
         async () => {
           const { processes } = await client.rpc.call("server.getProcessDiagnostics", {});
-          return processes.find((entry) => entry.command.includes("sleep 31415"));
+          return processes.find(
+            (entry) => entry.ppid === terminal.pid && entry.command === "sleep",
+          );
         },
         "the sleep in the terminal",
         { timeoutMs: 60_000 },

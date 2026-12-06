@@ -19,6 +19,15 @@ export const StandaloneIssueTrackerDescriptor = z.looseObject({
     label: TrimmedNonEmptyString,
     /** Where to mint one, or null when the tracker has no stable page for it. */
     helpUrl: TrimmedNonEmptyString.nullable(),
+    fields: z
+      .array(
+        z.looseObject({
+          key: TrimmedNonEmptyString,
+          label: TrimmedNonEmptyString,
+          placeholder: TrimmedNonEmptyString.nullable(),
+        }),
+      )
+      .optional(),
   }),
 });
 export type StandaloneIssueTrackerDescriptor = z.infer<typeof StandaloneIssueTrackerDescriptor>;
@@ -80,6 +89,7 @@ export const IssueTrackerConnection = z.looseObject({
   /** The workspace the credential reaches, as its issue URLs name it; links elsewhere are foreign. */
   workspace: TrimmedNonEmptyString.optional(),
   scopes: z.array(IssueTrackerScope),
+  fields: z.record(z.string(), z.string()).optional(),
 });
 export type IssueTrackerConnection = z.infer<typeof IssueTrackerConnection>;
 
@@ -105,6 +115,7 @@ export const IssueTrackerConnectInput = z.looseObject({
   accountId: IssueTrackerAccountId.optional(),
   addAccount: z.boolean().optional(),
   token: TrimmedNonEmptyString.max(4_096).nullable(),
+  fields: z.record(z.string(), TrimmedNonEmptyString.max(512)).optional(),
 });
 export type IssueTrackerConnectInput = z.infer<typeof IssueTrackerConnectInput>;
 

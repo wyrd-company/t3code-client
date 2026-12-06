@@ -2,6 +2,15 @@ import { describe, expect, it } from "vite-plus/test";
 import { REDACTED, redactSecrets } from "./redact.ts";
 
 describe("redactSecrets", () => {
+  it("redacts an MCP app document proof", () => {
+    expect(
+      redactSecrets({ mcpAppDocumentId: "sample-id", mcpAppDocumentProof: "sample-proof" }),
+    ).toEqual({
+      mcpAppDocumentId: "sample-id",
+      mcpAppDocumentProof: REDACTED,
+    });
+  });
+
   it("replaces the private part of a key and a proof, and keeps the public part", () => {
     expect(redactSecrets({ dpopKey: { x: "kept", d: "private" }, dpop: "proof" })).toEqual({
       dpopKey: { x: "kept", d: "[redacted]" },
@@ -125,5 +134,16 @@ it("redacts an OAuth verifier and a URL's state, and keeps an error's code and a
     code_verifier: REDACTED,
     url: REDACTED,
     link: REDACTED,
+  });
+});
+
+it("redacts MCP variables and OAuth client secrets marked sensitive", () => {
+  const sensitive = { name: "SAMPLE", value: "sample-credential", sensitive: true };
+  const publicValue = { name: "PUBLIC", value: "sample-value", sensitive: false };
+  expect(
+    redactSecrets({ env: [sensitive, publicValue], oauth: { clientSecret: { ...sensitive } } }),
+  ).toEqual({
+    env: [{ ...sensitive, value: REDACTED }, publicValue],
+    oauth: { clientSecret: { ...sensitive, value: REDACTED } },
   });
 });

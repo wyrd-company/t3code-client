@@ -3,6 +3,7 @@
 //   implements: library
 // ---
 import { z } from "zod";
+import { SubscribeHtmlPreviewThemeInput } from "../../schemas/htmlPreviewTheme.ts";
 import { VoidSuccess, defineMethod } from "../spec.ts";
 import {
   DiscoveredLocalServerList,
@@ -23,6 +24,13 @@ import {
 
 // A reader sees tabs and listeners. Stopping a listener is a terminal operation.
 export const previewMethods = {
+  /** Supplies a thread viewer's HTML preview theme while the stream stays open. */
+  subscribeHtmlPreviewTheme: defineMethod({
+    payload: SubscribeHtmlPreviewThemeInput,
+    success: z.literal(true),
+    stream: true,
+    scope: "orchestration:read",
+  }),
   "preview.open": defineMethod({
     payload: PreviewOpenInput,
     success: PreviewSessionSnapshot,

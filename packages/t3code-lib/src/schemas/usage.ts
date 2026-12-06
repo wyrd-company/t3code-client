@@ -10,6 +10,9 @@
  */
 import { z } from "zod";
 import {
+  ProviderInstanceId,
+  ProviderDriverKind,
+  NonBlankString,
   NonNegativeInt,
   TrimmedNonEmptyString,
   forwardCompatibleArray,
@@ -72,7 +75,7 @@ export const UsageBucket = z.looseObject({
   hourStart: TrimmedNonEmptyString.optional(),
   provider: UsageProviderKind,
   model: TrimmedNonEmptyString,
-  sourcePath: TrimmedNonEmptyString.optional(),
+  sourcePath: NonBlankString.optional(),
   totals: UsageTokenTotals,
   costUsd: z.number(),
   cacheSavingsUsd: z.number(),
@@ -93,7 +96,7 @@ export type UsageBucket = z.infer<typeof UsageBucket>;
 export const UsageSourceFingerprint = z.looseObject({
   hostId: TrimmedNonEmptyString,
   provider: UsageProviderKind,
-  resolvedHomePath: TrimmedNonEmptyString,
+  resolvedHomePath: NonBlankString,
   /** Filesystem identity of the transcript directory, as `device:inode`. */
   volumeId: z.string(),
   /**
@@ -161,11 +164,20 @@ export const UsageSummaryInput = z.looseObject({
   awaitRefresh: z.boolean().optional(),
   /** Accept an immediate answer from the last scan; its sources are marked refreshing. */
   provisional: z.boolean().optional(),
+  maxStaleMs: NonNegativeInt.optional(),
   modelFilter: UsageModelFilter.optional(),
 });
 export type UsageSummaryInput = z.infer<typeof UsageSummaryInput>;
 
 export const UsageSummary = z.looseObject({
+  accessRequests: forwardCompatibleArray(
+    z.looseObject({
+      instanceId: ProviderInstanceId,
+      driver: ProviderDriverKind,
+      provider: UsageProviderKind,
+      paths: z.array(TrimmedNonEmptyString),
+    }),
+  ).optional(),
   contractVersion: z.number(),
   readAt: z.string(),
   timeZone: TrimmedNonEmptyString,

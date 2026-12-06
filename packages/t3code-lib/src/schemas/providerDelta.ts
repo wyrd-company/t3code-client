@@ -9,6 +9,7 @@
 import { z } from "zod";
 import { forwardCompatibleArray } from "./common.ts";
 import {
+  ModelCapabilityProfiles,
   ServerProvider,
   ServerProviderModel,
   ServerProviderSkill,
@@ -26,6 +27,7 @@ export type ServerProviderDelta = z.infer<typeof ServerProviderDelta>;
 export const ServerConfigProviderStatusDeltasPayload = z.looseObject({
   /** Every provider in order, as deltas from the list this client last received. */
   providers: forwardCompatibleArray(ServerProviderDelta),
+  modelCapabilityProfiles: ModelCapabilityProfiles.optional(),
 });
 export type ServerConfigProviderStatusDeltasPayload = z.infer<
   typeof ServerConfigProviderStatusDeltasPayload

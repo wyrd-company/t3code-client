@@ -36,6 +36,20 @@ export const WorkflowRunSubject = z.looseObject({
 export type WorkflowRunSubject = z.infer<typeof WorkflowRunSubject>;
 
 export const WorkflowRun = z.looseObject({
+  progress: z
+    .looseObject({
+      done: z.number(),
+      failed: z.number(),
+      step: z
+        .looseObject({
+          name: z.string(),
+          kind: z.string(),
+          status: z.string(),
+          startedAt: z.string(),
+        })
+        .nullable(),
+    })
+    .optional(),
   runId: z.string(),
   workflow: z.string(),
   version: z.number(),
@@ -148,8 +162,11 @@ export const WorkflowSummary = z.looseObject({
 });
 export type WorkflowSummary = z.infer<typeof WorkflowSummary>;
 
+const WorkflowRunsUnlisted = z.looseObject({ runs: z.number(), questions: z.number() });
+
 /** The whole list a `workflows.subscribe` frame carries: recent runs, newest first, and open questions. */
 export const WorkflowRunsSnapshot = z.looseObject({
+  unlisted: WorkflowRunsUnlisted.optional(),
   workflows: z.array(WorkflowSummary),
   runs: z.array(WorkflowRun),
   questions: z.array(WorkflowQuestion),
@@ -170,6 +187,7 @@ export type WorkflowCounts = z.infer<typeof WorkflowCounts>;
 
 /** What changed in the runs list since the last frame a watcher was sent. */
 export const WorkflowRunsChange = z.looseObject({
+  unlisted: WorkflowRunsUnlisted.optional(),
   _tag: z.literal("changed"),
   /** Runs new to the list or different from what was last sent. */
   runs: z.array(WorkflowRun),
@@ -241,6 +259,7 @@ export const WorkflowUrlAddress = z.looseObject({ url: z.string() });
 
 /** One run with its steps, in the order they started, and what it touched. */
 export const WorkflowRunDetail = z.looseObject({
+  questions: z.array(WorkflowQuestion).optional(),
   run: WorkflowRun,
   steps: z.array(WorkflowStep),
   references: z.array(WorkflowRunReference),

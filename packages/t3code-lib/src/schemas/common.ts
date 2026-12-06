@@ -12,6 +12,11 @@ import { z } from "zod";
 
 export const TrimmedNonEmptyString = z.string().trim().min(1);
 
+/** A nonblank value that keeps whitespace in filesystem paths. */
+export const NonBlankString = z
+  .string()
+  .refine((value) => value.trim().length > 0, "Expected a nonblank string");
+
 /**
  * Strips ASCII space and control characters from both ends. Git forbids them in
  * ref names but allows Unicode whitespace such as U+00A0 and U+3000, which

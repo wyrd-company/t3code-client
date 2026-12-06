@@ -4,7 +4,12 @@
 // ---
 import { z } from "zod";
 
-import { EnvironmentId, TrimmedNonEmptyString, forwardCompatibleLiteral } from "./common.ts";
+import {
+  GitRefName,
+  EnvironmentId,
+  TrimmedNonEmptyString,
+  forwardCompatibleLiteral,
+} from "./common.ts";
 
 /** The orchestration wire protocol this client speaks; the server refuses others. */
 export const ORCHESTRATION_PROTOCOL_VERSION = 2;
@@ -201,6 +206,10 @@ export const ExecutionEnvironmentCapabilities = z.looseObject({
    */
   shellThreadFamilies: z.boolean().optional(),
   shellOlderSettled: z.boolean().optional(),
+  threadWorkspaceMoves: z.boolean().optional(),
+  threadImport: z.boolean().optional(),
+  htmlPreviewTheme: z.boolean().optional(),
+  hostPressure: z.boolean().optional(),
   /** Server answers `pullRequests.subscribeLinkedThreadRefreshes`; older servers need polling. */
   linkedThreadRefreshes: z.boolean().optional(),
   /** Honors the `agentFeedback` setting; older servers drop it. */
@@ -237,7 +246,7 @@ export type RepositoryOrigin = z.infer<typeof RepositoryOrigin>;
 
 export const RepositoryIdentityLocator = z.looseObject({
   source: z.literal("git-remote"),
-  remoteName: TrimmedNonEmptyString,
+  remoteName: GitRefName,
   remoteUrl: TrimmedNonEmptyString,
 });
 export type RepositoryIdentityLocator = z.infer<typeof RepositoryIdentityLocator>;

@@ -41,9 +41,7 @@ for await (const item of viewer) {
 const { tabGone, reconnect, hostSetup } = await viewer.closed;
 ```
 
-The server sends one frame and waits. The iterator tells the server to go on when you
-ask for the next item, so a slow consumer gets only the newest frame. Keep reading
-while you wait for a message.
+The iterator acknowledges a JPEG when you ask for the next item. Keep reading while you wait for a message. T3 Code 0.1.14 measures the link with empty binary probes, which the library acknowledges before delivering the next image. The server may send multiple images before receiving an acknowledgement on a fast link.
 
 Each viewer is its own socket. It does not reconnect by itself, and `client.close()`
 does not end it. A `break` or `viewer.close()` does. `viewer.closed` names the reason:
@@ -53,10 +51,23 @@ needs a command before its browser can start (`hostSetup`). A session without
 what it sends, and its `control` messages have `canOperate: false`. Only the viewer in
 control can answer a file picker.
 
+On 0.1.14, a `hostSetup` message carries the full command. The same details are available on `viewer.closed`, including when the socket’s close reason carries a shorter command.
+
 `subscribePreviewEvents` follows every tab, and `subscribeDiscoveredLocalServers` the
 listeners that the environment finds, which include other processes on that host. The
 server stops only a listener that it attributes to a thread's terminal or agent, and
 `preview.stopLocalServer` signals its whole process group, so it needs `terminal:operate`.
+
+### Match the viewer's HTML preview theme
+
+When the server advertises `htmlPreviewTheme`, keep a `subscribeHtmlPreviewTheme` stream open with `orchestration:read` while the user views a thread. The server yields `true` when it registers the viewer's palette. Closing the stream restores the previous viewer's palette. Use up to 48 CSS custom properties, with names such as `--sample-background` and CSS color values.
+
+```ts
+const theme = { appearance: "dark", colors: { "--sample-background": "#121212" } } as const;
+for await (const item of client.rpc.stream("subscribeHtmlPreviewTheme", { threadId, theme }, { signal })) {
+  if (item.kind === "item") console.log("Viewer palette registered");
+}
+```
 
 ## Devices
 

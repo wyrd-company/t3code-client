@@ -32,6 +32,7 @@ export const OrchestrationV2GetShellSnapshotError = taggedError(
   messageAndCause,
 );
 export const OrchestrationV2ThreadLaunchError = taggedError("OrchestrationV2ThreadLaunchError", {
+  threadIdTaken: z.literal(true).optional(),
   commandId: CommandId,
   projectId: ProjectId,
   ...messageAndCause,

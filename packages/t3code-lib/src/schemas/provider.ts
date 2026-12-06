@@ -81,8 +81,15 @@ export const ProviderOptionDescriptor = taggedUnionWithUnknown("type", [
 export type ProviderOptionDescriptor = z.infer<typeof ProviderOptionDescriptor>;
 export const ModelCapabilities = z.looseObject({
   optionDescriptors: z.array(ProviderOptionDescriptor).optional(),
+  optionProfileId: TrimmedNonEmptyString.optional(),
 });
 export type ModelCapabilities = z.infer<typeof ModelCapabilities>;
+
+export const ModelCapabilityProfiles = z.record(
+  TrimmedNonEmptyString,
+  forwardCompatibleArray(ProviderOptionDescriptor),
+);
+export type ModelCapabilityProfiles = z.infer<typeof ModelCapabilityProfiles>;
 export const ProviderOptionSelectionValue = z.union([TrimmedNonEmptyString, z.boolean()]);
 export type ProviderOptionSelectionValue = z.infer<typeof ProviderOptionSelectionValue>;
 export const ProviderOptionSelection = z.looseObject({
@@ -235,6 +242,7 @@ export type ServerProviderResetCredits = z.infer<typeof ServerProviderResetCredi
 export const ServerProviderUsageLimits = z.looseObject({
   checkedAt: IsoDateTime,
   windows: forwardCompatibleArray(ServerProviderUsageWindow),
+  needsUsageAccess: z.literal(true).optional(),
   /** A $0 monthly spend cap, which has no percentage and so is not a window. */
   zeroSpendCap: z.boolean().optional(),
   /** Opaque credential identity when the provider does not report an account. */

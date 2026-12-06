@@ -14,26 +14,33 @@ it("negotiates and advertises only the complementary tool contract with accurate
   expect(client.getServerVersion()?.name).toBe("t3code-mcp");
   const { tools } = await client.listTools();
   expect(tools.map((tool) => tool.name)).toEqual(toolNames);
-  expect(tools).toHaveLength(30);
-  const usageDescription = tools.find((tool) => tool.name === "usage_summary")?.description;
+  expect(tools).toHaveLength(32);
+  const usage = tools.find((tool) => tool.name === "usage_summary");
+  expect(usage?.inputSchema.properties?.["maxStaleMs"]).toMatchObject({
+    type: "integer",
+    minimum: 0,
+  });
+  const usageDescription = usage?.description;
   expect(usageDescription).toContain("provisional: true to use the last scan");
   expect(usageDescription).toContain("awaitRefresh: true to wait for slow sources to refresh");
-  const destructive = [
+  expect(usageDescription).toContain("maxStaleMs");
+  const destructive = new Set([
     "configure_scheduled_task",
     "rotate_scheduled_task_webhook",
     "thread_stop",
+    "thread_move_workspace",
     "thread_force_stop",
     "thread_queue_resume",
     "thread_queue_start",
     "stop_local_server",
-  ];
-  const idempotentWrite = ["thread_tag"];
+  ]);
+  const idempotentWrite = new Set(["thread_tag"]);
   for (const tool of tools) {
-    const read = !destructive.includes(tool.name) && !idempotentWrite.includes(tool.name);
+    const read = !destructive.has(tool.name) && !idempotentWrite.has(tool.name);
     expect(tool.annotations, tool.name).toEqual({
       readOnlyHint: read,
-      destructiveHint: destructive.includes(tool.name),
-      idempotentHint: !destructive.includes(tool.name),
+      destructiveHint: destructive.has(tool.name),
+      idempotentHint: !destructive.has(tool.name),
       openWorldHint: true,
     });
   }
@@ -86,6 +93,7 @@ it("returns matching structured/text values and forwards provider and usage sele
     timeZone: "Etc/UTC",
     awaitRefresh: true,
     provisional: true,
+    maxStaleMs: 60_000,
   };
   const failed = await client.callTool({ name: "usage_summary", arguments: input });
   expect(summary).toHaveBeenCalledWith(input, expect.any(AbortSignal));

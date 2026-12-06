@@ -59,6 +59,7 @@ export const AssetResource = z.discriminatedUnion("_tag", [
     /** Defaults to download; a viewer may ask for inline after it checks that the type is safe. */
     disposition: z.enum(["inline", "attachment"]).optional(),
     renderIntent: z.literal("mcp-app").optional(),
+    mcpAppDocumentId: z.uuid().optional(),
   }),
   z.looseObject({
     _tag: z.literal("tool-output-image"),
@@ -105,6 +106,7 @@ export const AssetCreateUrlResult = z.looseObject({
   imageDimensions: AssetImageDimensions.optional(),
   /** Changes only when the file's contents or identity change; `relativeUrl` changes on every mint. */
   fileRevision: TrimmedNonEmptyString.max(256).optional(),
+  mcpAppDocumentProof: TrimmedNonEmptyString.optional(),
 });
 export type AssetCreateUrlResult = z.infer<typeof AssetCreateUrlResult>;
 

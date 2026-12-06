@@ -113,6 +113,15 @@ export const voiceRoutes = {
     input: z.strictObject({ query: z.strictObject({ benchmarks: z.literal("1") }) }).optional(),
     success: EnvironmentSpeechModels,
   }),
+  /** Unloads the current local model from memory. Requires `settings:write`. */
+  "voice.unloadModel": defineRoute({
+    method: "POST",
+    path: "/api/voice/models/unload",
+    auth: "required",
+    scope: "settings:write",
+    input: z.undefined(),
+    success: z.undefined(),
+  }),
   "voice.downloadModel": defineRoute({
     ...modelRoute("/api/voice/models/download"),
     success: EnvironmentSpeechModelDownload,

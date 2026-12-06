@@ -61,6 +61,8 @@ repositories one level below it and folders named by its `.code-workspace` file.
 and tracked folders, each with a state of `git`, `plain` or `missing`. Both calls
 need `filesystem:read`.
 
+On 0.1.14, `workspace.listFolders` can report `hasCommits: false` for a Git folder with no commit to base a worktree on. Paths returned by filesystem browsing and project file listings can have leading or trailing spaces. Use the paths as returned. Project file reads and writes and filesystem metadata accept paths up to 4,096 characters. When `projects.readFile` returns `readOnly: true`, a symlink crosses the workspace boundary and the server refuses a write through it.
+
 Use `trackedFolders` on project creation or to replace the entire list of added
 folders. Use `trackFolders` and `untrackFolders` to edit the server's current list
 without replacing other entries. Folder paths are absolute on the server, and
@@ -97,6 +99,9 @@ When `voice.status` reports `supportsModelLinking`, `voice.linkModels` uses a mo
 file, or the model files of a folder, from elsewhere on the server's disk. It needs
 `settings:write` and `filesystem:read`, and a model's `linkedFrom` names its file only
 to a session with `filesystem:read`.
+Call `await client.routes.call("voice.unloadModel")` with `settings:write` to release the local speech model from memory. The route returns void. Read `voice.status` to check `modelLoadState` after unloading.
+
+On 0.1.14, `modelLoadState` can report `unloaded`, `loaded` or `busy`. The HTTP options JSON and the WebSocket start frame each have a 300,000-byte UTF-8 limit. A 0.1.13 server still applies its 128,000-byte limit.
 A transcription body is up to five minutes of 16 kHz mono Float32 PCM, framed
 with its recognition options:
 
@@ -230,6 +235,8 @@ returned over HTTP use status 503. T3 Code 0.1.12 uses status 502 for those
 failures. Inspect the tag to distinguish the operation failure from server
 startup and other temporarily unavailable responses.
 
+On 0.1.14, if issue detail reports `commentAudiences: true`, `issues.comment` defaults to an internal note. Pass `audience: "public"` for a customer reply. When `commentsUnavailable` is true, the issue was read and the comments could not be loaded. If `issues.candidates` reports `assigneeSearch: true`, pass a name or email in `query` to look for people outside the initial list. Send the advertised `credential.fields` with the token when connecting a tracker that requires a site or an account email.
+
 ## Provider runtime modes
 
 For the workspace's runtime-mode restrictions, use
@@ -261,6 +268,8 @@ Starting with T3 Code 0.1.12, a patch that writes project scripts also needs
 `orchestration:operate`. This includes `defaultProjectScripts`, a script
 override or a project's `defaultProjectScripts`. Include the scopes for all
 the changes in the patch.
+
+Before calling `server.checkSecretSource` on stock T3 Code 0.1.14, grant the pairing both `settings:write` and `providers:manage`. On stock 0.1.13, `settings:write` is sufficient.
 
 ```ts
 await client.rpc.call("server.updateSettings", { patch: { idleCompaction: "off" } });
@@ -327,6 +336,30 @@ HTTP quota endpoint. Read `usageLimitSources` on the result of
 An HTTP source can report `quotaAccounts` with their usage windows, and entries
 in `accounts` can list the routed `models`.
 
+### Agent tools
+
+`tools.list` uses `orchestration:read` and reports the MCP servers and skills agents receive. Pass an empty object for environment defaults, `projectId` for project defaults, or `threadId` for the thread's effective tools. `settingsEnabled` describes the merged environment and project settings, and `enabled` includes the thread's switches.
+
+```ts
+import { commandId } from "@wyrd-company/t3code-lib";
+
+const { mcpServers, skills } = await client.rpc.call("tools.list", { threadId });
+await client.threads.dispatch({
+  type: "thread.tool-overrides.set",
+  commandId: commandId(crypto.randomUUID()),
+  threadId,
+  toolOverrides: { mcpServers: { "sample-server": false } },
+});
+```
+
+The command requires `orchestration:operate` and replaces the thread's switches for its next session. Omit a name to inherit settings, or send an empty object to clear all switches. Use `toolOverrides` on `threads.create` to set initial switches. Detail and shell reads include the saved overrides, and a thread watcher receives `thread.tool-overrides-updated`. For thread switches, `true` enables a tool.
+
+An environment `mcpServers` patch requires `providers:manage`. It replaces each supplied server and removes entries set to null. A project override under `projectSettingsOverrides` needs `settings:write`. An entry with just `enabled` switches an inherited server. An entry with a `transport` defines or replaces the server for that project and also requires `providers:manage`. Servers can use a local `stdio` command or an `http` URL. T3 runs enabled commands in its provider sessions. Sensitive environment variables, headers and OAuth client secrets are stored by the server. To keep a saved value when editing, send its `valueRedacted: true` marker back with an empty or omitted value. Set `storedAs` to the previous saved name when renaming.
+
+`disabledSkills` is a list of skill names on the environment. The project's `disabledSkills` override is a map from name to boolean, where `true` disables and `false` enables again. Both settings use `settings:write`.
+
+Use `tools.agentMcpServers` with `providers:manage` to find MCP servers configured separately by installed agents. The result can expose local commands and private addresses. `valuesToEnter` lists values the user must supply again, and `unsupported: "sse"` identifies a legacy server transport the gateway cannot use.
+
 ### Managed policy
 
 An administrator can put a policy file on the server's machine. The server then sends
@@ -347,11 +380,34 @@ does not allow fails with `use-disallowed-provider`. A scheduled task that the p
 `blockedByPolicy` reason. When the policy does not allow remote clients,
 `auth.createPairingCredential` fails with a 403 `EnvironmentHttpForbiddenError`.
 
+## Watch host pressure and model options
+
+Use `client.server.watchConfig` with `orchestration:read`. When `environment.capabilities.hostPressure` is true, ask for `hostPressure` to receive `hostPressureUpdated` events and a snapshot measurement when available. The payload reports memory, CPU, disk and I/O levels, free disk space when measurable, the heaviest agents, and when severe episodes began.
+
+```ts
+for await (const event of client.server.watchConfig({
+  hostPressure: true,
+  modelCapabilityProfiles: true,
+  omitKeybindings: true,
+  signal,
+})) {
+  if (!("type" in event)) continue;
+  if (event.type === "hostPressureUpdated") console.log(event.payload.memory);
+  if (event.type === "snapshot") console.log(event.config.providers);
+}
+```
+
+`modelCapabilityProfiles: true` lets the server share repeated model option descriptors. The watcher restores them inline in both the provider catalog and its per-workspace models. If you call `client.rpc.stream("subscribeServerConfig", ...)` directly, use each event's `modelCapabilityProfiles` table to look up the model's `optionProfileId`. Compact initial events use the `compactSnapshot` tag. Passing `providerStatusDeltas: true` yields incremental provider changes. Apply them to your previous provider list with `applyServerProviderDeltas` after resolving profiles, or use the watcher to receive expanded deltas.
+
 ## Diagnostics
 
 The server reads its traces, its process tree and its host. Most of these reads need
 `diagnostics:read`. A failed read is part of the result: `error` is an `Option`
 record and the result keeps what the server could read.
+
+T3 Code 0.1.14 reports process names or provider labels in `command`. Use `pid` and `startTimeMs` to identify a process when signaling it.
+
+`client.diagnostics.hostResources()` can return `diskFreeBytes` and `diskTotalBytes` on 0.1.14. A null value means the measurement was unavailable. Older servers can omit the fields.
 
 `client.diagnostics` wraps the reads: `traces`, `processes`, `hostResources`,
 `resourceHistory` and `storageCleanupReport`. The last one returns the first item of

@@ -5,6 +5,7 @@
 /** Diff review reads, mirroring the contracts' `review.ts`. */
 import { z } from "zod";
 import {
+  NonBlankString,
   GitRefName,
   IsoDateTime,
   TrimmedNonEmptyString,
@@ -22,7 +23,7 @@ const ReviewMergeBase = z.string().regex(/^(?:[0-9a-f]{40}|[0-9a-f]{64}|HEAD)$/)
 const ReviewDiffChangeType = z.enum(["change", "rename-pure", "rename-changed", "new", "deleted"]);
 
 export const ReviewDiffPreviewInput = z.looseObject({
-  cwd: TrimmedNonEmptyString,
+  cwd: NonBlankString,
   baseRef: GitRefName.optional(),
   /** A branch-range file read reuses its preview's `mergeBase` instead of resolving it again. */
   mergeBase: ReviewMergeBase.optional(),
@@ -48,7 +49,7 @@ export const ReviewDiffPreviewInput = z.looseObject({
 });
 export type ReviewDiffPreviewInput = z.infer<typeof ReviewDiffPreviewInput>;
 export const ReviewBranchCommitsInput = z.looseObject({
-  cwd: TrimmedNonEmptyString,
+  cwd: NonBlankString,
   baseRef: GitRefName.optional(),
 });
 export type ReviewBranchCommitsInput = z.infer<typeof ReviewBranchCommitsInput>;
@@ -86,7 +87,7 @@ export const ReviewDiffPreviewSource = z.looseObject({
 });
 export type ReviewDiffPreviewSource = z.infer<typeof ReviewDiffPreviewSource>;
 export const ReviewDiffPreviewResult = z.looseObject({
-  cwd: TrimmedNonEmptyString,
+  cwd: NonBlankString,
   generatedAt: IsoDateTime,
   sources: z.array(ReviewDiffPreviewSource),
   /** Set when untracked files were left out (`trackedOnly`). */
@@ -96,7 +97,7 @@ export const ReviewDiffPreviewResult = z.looseObject({
 });
 export type ReviewDiffPreviewResult = z.infer<typeof ReviewDiffPreviewResult>;
 export const ReviewDiffFileContentsInput = z.looseObject({
-  cwd: TrimmedNonEmptyString,
+  cwd: NonBlankString,
   sourceKind: ReviewDiffPreviewSourceKindInput,
   changeType: ReviewDiffChangeType,
   baseRef: GitRefName.nullable(),

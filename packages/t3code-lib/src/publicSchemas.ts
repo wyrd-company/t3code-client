@@ -47,6 +47,69 @@ export type {
   OrchestrationV2ThreadHistoryPage,
   OrchestrationV2ThreadTranscript,
 } from "./schemas/orchestration/projection.ts";
+export type {
+  OrchestrationV2ThreadHandoff,
+  OrchestrationV2HandoffRequestStatus,
+  ThreadHandoffCancelInput,
+  ThreadHandoffInput,
+  ThreadHandoffOption,
+  ThreadHandoffOptionsResult,
+  ThreadHandoffProjectChoice,
+  ThreadHandoffStartInput,
+} from "./schemas/orchestration/threadHandoff.ts";
+export type {
+  ThreadWorkspaceDestination,
+  ThreadWorkspaceMoveInput,
+  ThreadWorkspaceMoveResult,
+} from "./schemas/orchestration/threadWorkspace.ts";
+export type {
+  HtmlPreviewTheme,
+  SubscribeHtmlPreviewThemeInput,
+} from "./schemas/htmlPreviewTheme.ts";
+export type {
+  AgentMcpServer,
+  AgentMcpServerSource,
+  AgentMcpServers,
+  AgentToolsList,
+  AgentToolsListInput,
+  AgentToolsMcpServer,
+  AgentToolsSkill,
+  DisabledSkills,
+  DisabledSkillsProjectOverride,
+  McpHttpTransport,
+  McpServerConfig,
+  McpServerName,
+  McpServerOAuth,
+  McpServerProjectOverride,
+  McpServerProjectOverrides,
+  McpServers,
+  McpServerTransport,
+  McpServerVariable,
+  McpStdioTransport,
+  ThreadToolOverrides,
+} from "./schemas/agentTools.ts";
+export type {
+  McpGatewayServer,
+  McpGatewayServerInput,
+  McpGatewayServers,
+  McpGatewaySignInCompleteInput,
+  McpGatewaySignInStartResult,
+  McpGatewayUnavailableReason,
+  McpServerIcons,
+} from "./schemas/mcpGateway.ts";
+export type { ServerConfigWatchEvent } from "./api/configStream.ts";
+export type {
+  HostPressure,
+  HostPressureAgent,
+  HostPressureLevel,
+  HostPressureSevereSince,
+} from "./schemas/hostPressure.ts";
+export type { ModelCapabilityProfiles } from "./schemas/provider.ts";
+export type {
+  CompactServerConfig,
+  ServerConfigStreamCompactSnapshotEvent,
+  ServerConfigStreamHostPressureUpdatedEvent,
+} from "./schemas/server.ts";
 export type { OrchestrationV2AppThread } from "./schemas/orchestration/thread.ts";
 export type {
   OrchestrationV2Run,
@@ -102,6 +165,7 @@ export type {
   OrchestrationV2Command,
   OrchestrationV2CommandType,
   OrchestrationV2CommandOfType,
+  ThreadToolOverridesSetCommand,
 } from "./schemas/orchestration/commands.ts";
 export type { DispatchResult } from "./schemas/orchestration/stream.ts";
 export type { Project, ProjectMutation, ProjectUpdatePayload } from "./schemas/projects.ts";

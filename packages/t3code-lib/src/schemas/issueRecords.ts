@@ -101,6 +101,7 @@ export const IssueListEntry = z.looseObject({
 export type IssueListEntry = z.infer<typeof IssueListEntry>;
 
 export const IssueComment = z.looseObject({
+  internal: z.boolean().optional(),
   id: TrimmedNonEmptyString,
   author: IssueActor.nullable(),
   body: z.string(),
@@ -183,6 +184,7 @@ export const IssueCapabilities = z.looseObject({
   events: z.boolean(),
   /** The tracker narrows a listing by free text itself. */
   search: z.boolean(),
+  internalComments: z.boolean().optional(),
 });
 export type IssueCapabilities = z.infer<typeof IssueCapabilities>;
 
@@ -218,6 +220,8 @@ export const IssueDetail = z.looseObject({
   body: z.string(),
   reactions: z.array(IssueReaction).optional(),
   comments: z.array(IssueComment),
+  commentAudiences: z.boolean().optional(),
+  commentsUnavailable: z.boolean().optional(),
   /** Where older comments carry on; null once the conversation is whole. */
   commentsCursor: TrimmedNonEmptyString.nullable(),
   events: z.array(IssueEvent),

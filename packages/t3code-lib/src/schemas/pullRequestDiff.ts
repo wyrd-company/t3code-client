@@ -26,7 +26,7 @@ export const PullRequestDiffResult = z.looseObject({
   omittedFileStats: z
     .array(
       z.looseObject({
-        path: TrimmedNonEmptyString,
+        path: z.string().min(1),
         additions: z.number(),
         deletions: z.number(),
       }),
@@ -84,17 +84,17 @@ export const PullRequestReviewGuideStop = z.looseObject({
     .nullable(),
   excerpts: z.array(
     z.looseObject({
-      path: TrimmedNonEmptyString,
+      path: z.string().min(1),
       side: forwardCompatibleLiteral(["new", "old"]),
       start: PositiveInt,
       end: PositiveInt,
       caption: z.string(),
     }),
   ),
-  files: z.array(z.looseObject({ path: TrimmedNonEmptyString, note: z.string().optional() })),
+  files: z.array(z.looseObject({ path: z.string().min(1), note: z.string().optional() })),
   notes: z.array(
     z.looseObject({
-      path: TrimmedNonEmptyString,
+      path: z.string().min(1),
       line: PositiveInt,
       title: TrimmedNonEmptyString,
       body: z.string(),

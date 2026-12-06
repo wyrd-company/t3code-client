@@ -5,12 +5,12 @@
 /** Conversation messages, notifications, plans, and questions of `orchestrationV2.ts`. */
 import { z } from "zod";
 import {
+  PositiveInt,
   IsoDateTime,
   MessageId,
   NodeId,
   NonNegativeInt,
   PlanId,
-  PositiveInt,
   RunId,
   ScheduledTaskId,
   ThreadId,
@@ -172,6 +172,7 @@ export const OrchestrationV2PlanStep = z.looseObject({
 export type OrchestrationV2PlanStep = z.infer<typeof OrchestrationV2PlanStep>;
 
 export const OrchestrationV2UserInputQuestion = z.looseObject({
+  minSelections: PositiveInt.optional(),
   id: TrimmedNonEmptyString,
   header: TrimmedNonEmptyString,
   question: TrimmedNonEmptyString,

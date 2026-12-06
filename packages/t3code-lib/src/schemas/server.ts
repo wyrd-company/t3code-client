@@ -3,6 +3,12 @@
 //   implements: library
 // ---
 import { z } from "zod";
+import {
+  DisabledSkills,
+  DisabledSkillsProjectOverride,
+  McpServerProjectOverrides,
+  McpServers,
+} from "./agentTools.ts";
 import { ServerAuthDescriptor } from "./auth.ts";
 import {
   IsoDateTime,
@@ -17,7 +23,8 @@ import { EditorId } from "./editor.ts";
 import { ExecutionEnvironmentDescriptor } from "./environment.ts";
 import { ResolvedKeybindingsConfig } from "./keybindings.ts";
 import { ManagedPolicySummary } from "./managedPolicy.ts";
-import { ServerProviders } from "./provider.ts";
+import { HostPressure } from "./hostPressure.ts";
+import { ModelCapabilityProfiles, ServerProviders } from "./provider.ts";
 import { ServerConfigProviderStatusDeltasPayload } from "./providerDelta.ts";
 import { UsageModelFilter } from "./usage.ts";
 import { UsageLimitSourceSnapshots } from "./usageLimitSources.ts";
@@ -118,6 +125,20 @@ export type AgentFeedbackMode = z.infer<typeof AgentFeedbackMode>;
 export const DEFAULT_WORKFLOW_SKIPPED_RUNS_KEPT = 500;
 export const MAX_WORKFLOW_SKIPPED_RUNS_KEPT = 10_000;
 export const ServerSettings = z.looseObject({
+  mcpGatewayEnabled: z.boolean().optional(),
+  mcpServers: McpServers.optional(),
+  disabledSkills: DisabledSkills.optional(),
+  projectSettingsOverrides: z
+    .record(
+      TrimmedNonEmptyString,
+      z.looseObject({
+        mcpServers: McpServerProjectOverrides.optional(),
+        disabledSkills: DisabledSkillsProjectOverride.optional(),
+      }),
+    )
+    .optional(),
+  providerDisplayNamesMigrated: z.boolean().optional(),
+  githubStarPromptDismissed: z.boolean().optional(),
   idleCompaction: forwardCompatibleLiteral(["onReturn", "beforeCacheExpires", "off"]).optional(),
   /** Clients hide threads with these tags while `hideTaggedThreads` is on. Non-string entries drop alone. */
   hiddenThreadTags: z
@@ -168,6 +189,8 @@ export const ServerEventLoopStall = z.looseObject({
 });
 export type ServerEventLoopStall = z.infer<typeof ServerEventLoopStall>;
 export const ServerConfig = z.looseObject({
+  /** Present on the config stream when the subscriber asks for host pressure. */
+  hostPressure: HostPressure.optional(),
   environment: ExecutionEnvironmentDescriptor,
   auth: ServerAuthDescriptor,
   cwd: TrimmedNonEmptyString,
@@ -258,7 +281,10 @@ export const ServerConfigStreamKeybindingsUpdatedEvent = z.looseObject({
 export type ServerConfigStreamKeybindingsUpdatedEvent = z.infer<
   typeof ServerConfigStreamKeybindingsUpdatedEvent
 >;
-export const ServerConfigProviderStatusesPayload = z.looseObject({ providers: ServerProviders });
+export const ServerConfigProviderStatusesPayload = z.looseObject({
+  providers: ServerProviders,
+  modelCapabilityProfiles: ModelCapabilityProfiles.optional(),
+});
 export type ServerConfigProviderStatusesPayload = z.infer<
   typeof ServerConfigProviderStatusesPayload
 >;
@@ -309,8 +335,33 @@ export const ServerConfigStreamUsageLimitSourcesUpdatedEvent = z.looseObject({
 export type ServerConfigStreamUsageLimitSourcesUpdatedEvent = z.infer<
   typeof ServerConfigStreamUsageLimitSourcesUpdatedEvent
 >;
+export const CompactServerConfig = ServerConfig.extend({
+  modelCapabilityProfiles: ModelCapabilityProfiles.optional(),
+});
+export type CompactServerConfig = z.infer<typeof CompactServerConfig>;
+
+export const ServerConfigStreamCompactSnapshotEvent = z.looseObject({
+  version: z.literal(1),
+  type: z.literal("compactSnapshot"),
+  config: CompactServerConfig,
+});
+export type ServerConfigStreamCompactSnapshotEvent = z.infer<
+  typeof ServerConfigStreamCompactSnapshotEvent
+>;
+
+export const ServerConfigStreamHostPressureUpdatedEvent = z.looseObject({
+  version: z.literal(1),
+  type: z.literal("hostPressureUpdated"),
+  payload: HostPressure,
+});
+export type ServerConfigStreamHostPressureUpdatedEvent = z.infer<
+  typeof ServerConfigStreamHostPressureUpdatedEvent
+>;
+
 export const ServerConfigStreamEvent = taggedUnionWithUnknown("type", [
   ServerConfigStreamSnapshotEvent,
+  ServerConfigStreamCompactSnapshotEvent,
+  ServerConfigStreamHostPressureUpdatedEvent,
   ServerConfigStreamKeybindingsUpdatedEvent,
   ServerConfigStreamProviderStatusesEvent,
   ServerConfigStreamProviderStatusDeltasEvent,

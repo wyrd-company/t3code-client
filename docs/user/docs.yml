@@ -288,6 +288,12 @@ products:
           - name: configure_scheduled_task
             description: Update execution selections for an existing task.
             effect: Writes
+          - name: thread_move_workspace
+            description: Move an idle thread to a workspace on the selected server.
+            effect: Writes
+          - name: agent_tools
+            description: Read effective MCP server and skill switches for a project or thread.
+            effect: Read-only
           - name: thread_status
             description: Read run, queue, request and background-work state.
             effect: Read-only
@@ -307,7 +313,7 @@ products:
             description: Read a thread's root, forks and subagent trees.
             effect: Read-only
           - name: worktree_threads
-            description: List the active threads on a worktree path.
+            description: List threads on a worktree path, including archived owners.
             effect: Read-only
           - name: tagged_threads
             description: List the threads that carry a tag.
@@ -325,7 +331,7 @@ products:
             description: List the server's backend descendant processes.
             effect: Read-only
           - name: server_host_resources
-            description: Read CPU and memory of the server host.
+            description: Read host CPU, memory and available disk measurements.
             effect: Read-only
           - name: server_resource_history
             description: Read resource use of the server's processes over a window.

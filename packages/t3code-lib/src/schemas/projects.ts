@@ -5,6 +5,7 @@
 import { z } from "zod";
 import { TrimmedString } from "./common.ts";
 import {
+  NonBlankString,
   CommandId,
   IsoDateTime,
   NonNegativeInt,
@@ -35,7 +36,7 @@ export const ProjectSearchEntriesInput = z.looseObject({
 });
 export type ProjectSearchEntriesInput = z.infer<typeof ProjectSearchEntriesInput>;
 export const ProjectEntry = z.looseObject({
-  path: TrimmedNonEmptyString,
+  path: z.string().min(1),
   kind: ProjectEntryKind,
   ignored: z.boolean().optional(),
 });
@@ -61,7 +62,7 @@ export const ProjectContentMatchRange = z.looseObject({
 });
 export type ProjectContentMatchRange = z.infer<typeof ProjectContentMatchRange>;
 export const ProjectContentMatch = z.looseObject({
-  path: TrimmedNonEmptyString,
+  path: z.string().min(1),
   lineNumber: PositiveInt,
   lineContent: z.string(),
   matchRanges: z.array(ProjectContentMatchRange),
@@ -75,7 +76,7 @@ export const ProjectSearchContentsResult = z.looseObject({
 export type ProjectSearchContentsResult = z.infer<typeof ProjectSearchContentsResult>;
 export const ProjectListEntriesInput = z.looseObject({
   cwd: TrimmedNonEmptyString,
-  directoryPath: TrimmedString.optional(),
+  directoryPath: z.string().optional(),
 });
 export type ProjectListEntriesInput = z.infer<typeof ProjectListEntriesInput>;
 export const ProjectListEntriesResult = z.looseObject({
@@ -83,7 +84,7 @@ export const ProjectListEntriesResult = z.looseObject({
   truncated: z.boolean(),
 });
 export type ProjectListEntriesResult = z.infer<typeof ProjectListEntriesResult>;
-export const PROJECT_READ_FILE_PATH_MAX_LENGTH = 512;
+export const PROJECT_READ_FILE_PATH_MAX_LENGTH = 4_096;
 /** A file path kept exactly as given: a name may start or end with whitespace. */
 const ExactPath = z.string().min(1);
 export const ProjectReadFileInput = z.looseObject({
@@ -101,9 +102,11 @@ export const ProjectReadFileResult = z.looseObject({
   truncated: z.boolean(),
   /** False for an absent optional file; servers can omit this field. */
   exists: z.boolean().optional(),
+  /** A symlink escapes the workspace; the server will refuse writes through it. */
+  readOnly: z.boolean().optional(),
 });
 export type ProjectReadFileResult = z.infer<typeof ProjectReadFileResult>;
-export const PROJECT_WRITE_FILE_PATH_MAX_LENGTH = 512;
+export const PROJECT_WRITE_FILE_PATH_MAX_LENGTH = 4_096;
 export const ProjectWriteFileInput = z.looseObject({
   cwd: TrimmedNonEmptyString,
   relativePath: ExactPath.max(PROJECT_WRITE_FILE_PATH_MAX_LENGTH),
@@ -289,7 +292,7 @@ export const ProjectMutation = z.discriminatedUnion("type", [
     /** Added to the list as the server has it, so two clients' edits do not undo each other. */
     trackFolders: ProjectAddedFolders.optional(),
     /** Paths removed from the list as the server has it. */
-    untrackFolders: z.array(TrimmedNonEmptyString).optional(),
+    untrackFolders: z.array(NonBlankString).optional(),
   }),
   z.looseObject({
     type: z.literal("project.delete"),

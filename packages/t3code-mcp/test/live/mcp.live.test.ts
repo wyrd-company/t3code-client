@@ -7,7 +7,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Client } from "@modelcontextprotocol/client";
 import { StdioClientTransport } from "@modelcontextprotocol/client/stdio";
-import { T3Client, providerInstanceId } from "@wyrd-company/t3code-lib";
+import { T3Client, providerInstanceId, schemas } from "@wyrd-company/t3code-lib";
 import { expect, it } from "vite-plus/test";
 
 it("serves additive tools through stdio against an isolated stock server without agent runs", async () => {
@@ -144,6 +144,11 @@ it("serves additive tools through stdio against an isolated stock server without
     expect(await call("worktree_threads", { worktreePath })).toEqual({
       threadIds: [treeThread.id],
     });
+    await upstream.threads.archive(treeThread.id);
+    expect(await call("worktree_threads", { worktreePath })).toEqual({
+      threadIds: [treeThread.id],
+    });
+    await upstream.threads.unarchive(treeThread.id);
     const tag = `sample-tag-${Date.now()}`;
     expect(await call("thread_tag", { ...threadInput, tag: ` ${tag} `, tagged: true })).toEqual({
       threadId: thread.id,
@@ -196,7 +201,8 @@ it("serves additive tools through stdio against an isolated stock server without
       sinceDay: day,
       untilDay: day,
       timeZone: "Etc/UTC",
-      provisional: true,
+      awaitRefresh: true,
+      maxStaleMs: 60_000,
     });
     // Do not print host transcript paths or usage rows, including on failure.
     expect(Array.isArray(usage["buckets"])).toBe(true);
@@ -205,16 +211,38 @@ it("serves additive tools through stdio against an isolated stock server without
     // Do not print process command lines, trace paths or causes, including on failure.
     const tree = await call("server_processes", { maxProcesses: 1 });
     expect(typeof tree["serverPid"]).toBe("number");
-    expect((tree["processes"] as unknown[]).length).toBeLessThanOrEqual(1);
+    const processRows = tree["processes"] as {
+      pid: number;
+      startTimeMs: number;
+      command: string;
+    }[];
+    expect(processRows).toHaveLength(1);
+    expect(
+      processRows.every(
+        ({ pid, startTimeMs, command }) =>
+          Number.isInteger(pid) && Number.isInteger(startTimeMs) && typeof command === "string",
+      ),
+    ).toBe(true);
     expect(typeof tree["omittedProcesses"]).toBe("number");
     const traces = await call("server_traces", {});
     expect(typeof traces["recordCount"]).toBe("number");
     expect(Array.isArray(traces["latestFailures"])).toBe(true);
     const host = await call("server_host_resources", {});
     expect(host["cpuCount"]).toBeGreaterThan(0);
+    for (const field of ["diskFreeBytes", "diskTotalBytes"]) {
+      expect(field in host).toBe(true);
+      expect(host[field] === null || Number.isSafeInteger(host[field])).toBe(true);
+    }
     const history = await call("server_resource_history", { windowMs: 60_000, bucketMs: 10_000 });
     expect(history["windowMs"]).toBe(60_000);
     expect(Array.isArray(history["buckets"])).toBe(true);
+    const top = history["topProcesses"] as unknown[];
+    expect(top.length).toBeGreaterThan(0);
+    expect(
+      top.every(
+        (row) => schemas.resourceTelemetry.ResourceTelemetryProcessSummary.safeParse(row).success,
+      ),
+    ).toBe(true);
     const cleanup = await call("server_storage_cleanup_report", {});
     expect("report" in cleanup).toBe(true);
     const missing = await mcp.callTool({

@@ -7,6 +7,7 @@
  * A result stays open, so a newer server's values decode.
  */
 import { z } from "zod";
+import { SourceControlFailureReason } from "./sourceControl.ts";
 import {
   GitRefName,
   IsoDateTime,
@@ -90,6 +91,7 @@ export const PullRequestListResult = z.looseObject({
       projectId: ProjectId,
       projectTitle: TrimmedNonEmptyString,
       message: TrimmedNonEmptyString,
+      reason: SourceControlFailureReason.optional(),
     }),
   ),
   truncated: z.boolean(),
@@ -100,6 +102,7 @@ export type PullRequestListResult = z.infer<typeof PullRequestListResult>;
 export const PullRequestListStatsResult = z.looseObject({
   stats: z.array(
     z.looseObject({
+      host: TrimmedNonEmptyString.optional(),
       projectId: ProjectId,
       repository: TrimmedNonEmptyString,
       number: PositiveInt,

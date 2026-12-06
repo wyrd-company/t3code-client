@@ -52,6 +52,29 @@ describe("PreviewViewer", () => {
     expect(socket.sent).toHaveLength(1);
   });
 
+  it("acknowledges an empty latency probe immediately and yields the image only", async () => {
+    const { viewer, socket } = await opened();
+    socket.message(new ArrayBuffer(0));
+    expect(socket.sent).toEqual([JSON.stringify({ type: "ack" })]);
+    socket.message(new Uint8Array([0xff, 0xd8]).buffer);
+    const iterator = viewer[Symbol.asyncIterator]();
+    expect(await iterator.next()).toMatchObject({
+      value: { kind: "item", value: { type: "frame", bytes: new Uint8Array([0xff, 0xd8]) } },
+    });
+    expect(socket.sent).toHaveLength(1);
+    socket.message(JSON.stringify({ type: "clipboard", text: "sample" }));
+    await iterator.next();
+    expect(socket.sent).toEqual([JSON.stringify({ type: "ack" }), JSON.stringify({ type: "ack" })]);
+  });
+
+  it("uses the full host setup command sent before the compact close reason", async () => {
+    const { viewer, socket } = await opened();
+    const hostSetup = { need: "libraries", command: "sample command with details" };
+    socket.message(JSON.stringify({ type: "hostSetup", ...hostSetup }));
+    socket.drop(4503, JSON.stringify({ need: "libraries", command: "sample command" }));
+    expect(await viewer.closed).toMatchObject({ hostSetup });
+  });
+
   it("yields a decode error for text that is not a message", async () => {
     const { viewer, socket } = await opened();
     socket.message("not json");

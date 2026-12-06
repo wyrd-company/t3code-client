@@ -4,6 +4,7 @@
 // ---
 /** Thread lifecycle and setting commands of `OrchestrationV2Command`. */
 import { z } from "zod";
+import { ThreadToolOverrides } from "../../agentTools.ts";
 import {
   CommandId,
   GitRefName,
@@ -57,6 +58,7 @@ export const ThreadCreateCommand = z.looseObject({
   interactionMode: ProviderInteractionMode,
   branch: GitRefName.nullable(),
   worktreePath: TrimmedNonEmptyString.nullable(),
+  toolOverrides: ThreadToolOverrides.optional(),
   importedNativeThread: z
     .looseObject({
       ref: z.looseObject({
@@ -69,6 +71,14 @@ export const ThreadCreateCommand = z.looseObject({
     .optional(),
 });
 export type ThreadCreateCommand = z.infer<typeof ThreadCreateCommand>;
+
+// Replaces the thread's switches. The next turn starts a session using them.
+export const ThreadToolOverridesSetCommand = z.looseObject({
+  type: z.literal("thread.tool-overrides.set"),
+  ...stamped,
+  toolOverrides: ThreadToolOverrides,
+});
+export type ThreadToolOverridesSetCommand = z.infer<typeof ThreadToolOverridesSetCommand>;
 
 const simple = <T extends string>(type: T) => z.looseObject({ type: z.literal(type), ...stamped });
 export const ThreadArchiveCommand = simple("thread.archive");
@@ -230,6 +240,7 @@ export const threadCommandMembers = [
   ThreadPinReorderCommand,
   ThreadActiveReorderCommand,
   ThreadTagSetCommand,
+  ThreadToolOverridesSetCommand,
   ThreadVisitCommand,
   ThreadMarkUnreadCommand,
   ThreadGuestShareCloseCommand,

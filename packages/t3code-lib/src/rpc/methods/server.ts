@@ -83,6 +83,8 @@ export const serverMethods = {
        * changed. The server ignores the other fields; the config stream carries the result.
        */
       modelCatalogOnly: z.boolean().optional(),
+      /** Refresh usage limits only; the config stream carries the result. */
+      limitsOnly: z.boolean().optional(),
       /** Read secret references again. Unlocking a vault can prompt on the host. */
       reloadSecrets: z.boolean().optional(),
       /** Reply without snapshots, or with only the snapshot of `instanceId` and `cwd`. */
@@ -155,7 +157,11 @@ export const serverMethods = {
     stream: false,
     scope: "orchestration:read",
   }),
-  /** Reads a secret reference on the server and reports whether it resolved. */
+  /**
+   * Reads a secret reference on the server and reports whether it resolved.
+   * Stock T3 Code 0.1.14 requires `settings:write` and `providers:manage`;
+   * 0.1.13 requires `settings:write`. The server enforces the additional scope.
+   */
   "server.checkSecretSource": defineMethod({
     payload: SecretSourceCheckInput,
     success: SecretSourceCheckResult,
@@ -273,6 +279,12 @@ export const serverMethods = {
       providerCatalogDigests: z.boolean().optional(),
       /** Send provider changes as `providerStatusDeltas` events instead of `providerStatuses`. */
       providerStatusDeltas: z.boolean().optional(),
+      /** Skip keybinding rules and updates. */
+      omitKeybindings: z.boolean().optional(),
+      /** Subscribe to changes in host resource pressure. */
+      hostPressure: z.boolean().optional(),
+      /** Share repeated model option descriptors through a per-event profile table. */
+      modelCapabilityProfiles: z.boolean().optional(),
     }),
     success: ServerConfigStreamEvent,
     stream: true,

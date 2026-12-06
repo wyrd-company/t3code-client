@@ -1,6 +1,7 @@
 import { z } from "zod";
 import {
   IssueCandidates,
+  IssueCandidatesInput,
   IssueCommentInput,
   IssueCommentsPage,
   IssueCommentsPageInput,
@@ -50,7 +51,7 @@ export const issueMethods = {
     scope: "orchestration:read",
   }),
   "issues.candidates": defineMethod({
-    payload: IssueScopeRef,
+    payload: IssueCandidatesInput,
     success: IssueCandidates,
     stream: false,
     scope: "orchestration:read",

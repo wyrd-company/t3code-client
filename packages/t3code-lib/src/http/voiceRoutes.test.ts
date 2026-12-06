@@ -13,7 +13,7 @@ import {
 import { HttpTransport } from "../transport/http.ts";
 import { HttpRouteClient } from "./client.ts";
 import { httpRoutes } from "./registry.ts";
-import { SPEECH_MAX_OPTIONS_BYTES, encodeSpeechPcmRequest } from "./speechAudio.ts";
+import { DEFAULT_SPEECH_TRANSCRIPTION_OPTIONS, encodeSpeechPcmRequest } from "./speechAudio.ts";
 
 function setup(answer: () => Response) {
   const requests: Request[] = [];
@@ -59,7 +59,7 @@ describe("encodeSpeechPcmRequest", () => {
     expect(body.subarray(4 + length)).toEqual(pcm);
   });
 
-  it("refuses audio that is not whole samples, duplicate words and options too large", () => {
+  it("refuses audio that is not whole samples and duplicate words", () => {
     expect(() => encodeSpeechPcmRequest(new Uint8Array())).toThrow(T3PreconditionError);
     expect(() => encodeSpeechPcmRequest(new Uint8Array(3))).toThrow(T3PreconditionError);
     const options = {
@@ -73,13 +73,32 @@ describe("encodeSpeechPcmRequest", () => {
         speechCustomWords: [{ term: "Sample", aliases: ["sample"] }],
       }),
     ).toThrow(T3PreconditionError);
-    expect(() =>
-      encodeSpeechPcmRequest(new Uint8Array(4), {
-        ...options,
-        speechCustomWords: [],
-        sample: "x".repeat(SPEECH_MAX_OPTIONS_BYTES),
-      }),
-    ).toThrow("too large");
+  });
+
+  it("frames 300,000 UTF-8 option bytes and rejects the first byte over the limit", () => {
+    const base = { ...DEFAULT_SPEECH_TRANSCRIPTION_OPTIONS, sample: "語" };
+    const baseBytes = new TextEncoder().encode(JSON.stringify(base)).byteLength;
+    const options = { ...base, sample: base.sample + "x".repeat(300_000 - baseBytes) };
+    const pcm = new Uint8Array(4);
+    const body = encodeSpeechPcmRequest(pcm, options);
+    expect(new DataView(body.buffer).getUint32(0, true)).toBe(300_000);
+    expect(body.subarray(300_004)).toEqual(pcm);
+    expect(() => encodeSpeechPcmRequest(pcm, { ...options, sample: options.sample + "x" })).toThrow(
+      "too large",
+    );
+  });
+
+  it("accepts a valid vocabulary that exceeds the old 128,000-byte limit", () => {
+    const spelling = (index: number) => "語".repeat(46) + String(index).padStart(4, "0");
+    const speechCustomWords = Array.from({ length: 100 }, (_, index) => ({
+      term: spelling(index * 9),
+      aliases: Array.from({ length: 8 }, (_, alias) => spelling(index * 9 + alias + 1)),
+    }));
+    const body = encodeSpeechPcmRequest(new Uint8Array(4), {
+      ...DEFAULT_SPEECH_TRANSCRIPTION_OPTIONS,
+      speechCustomWords,
+    });
+    expect(new DataView(body.buffer).getUint32(0, true)).toBeGreaterThan(128_000);
   });
 });
 
@@ -204,6 +223,15 @@ describe("speech schemas", () => {
       benchmarkTier: "cpu",
       supportsModelLinking: true,
     });
+    expect(EnvironmentSpeechStatus.parse(status)).not.toHaveProperty("modelLoadState");
+    for (const modelLoadState of ["unloaded", "loaded", "busy"]) {
+      expect(EnvironmentSpeechStatus.parse({ ...status, modelLoadState })).toMatchObject({
+        modelLoadState,
+      });
+    }
+    expect(EnvironmentSpeechStatus.safeParse({ ...status, modelLoadState: 42 }).success).toBe(
+      false,
+    );
     expect(
       EnvironmentSpeechStatus.parse({ ...status, gpuDevices: [{ id: "0", name: "Sample GPU" }] }),
     ).toMatchObject({ benchmarkTier: "accelerated" });
