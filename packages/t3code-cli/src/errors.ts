@@ -78,6 +78,10 @@ export function failureFor(cause: unknown, context: ErrorContext = "connection")
     9: "Credential rejected or required scope missing. Check the credential and its grants, or re-pair with t3c auth pair.",
     10: "Selected resource not found.",
   };
+  const refusedWorkspaceMove =
+    error instanceof T3RpcError &&
+    error.method === "threads.moveWorkspace" &&
+    error.is("OrchestrationDispatchCommandError");
   return {
     code:
       error instanceof Error && "code" in error && typeof error.code === "string"
@@ -92,7 +96,9 @@ export function failureFor(cause: unknown, context: ErrorContext = "connection")
             ? "Profile credentials changed during renewal. Retry the command."
             : error instanceof T3VaultCredentialError || error instanceof ConfigurationError
               ? error.message
-              : (messages[exitCode] ?? "Command failed."),
+              : refusedWorkspaceMove
+                ? "The server refused the workspace move. Check that the thread is idle and the destination is available."
+                : (messages[exitCode] ?? "Command failed."),
     ...(error instanceof T3AuthError && error.requiredScope !== undefined
       ? { requiredScope: error.requiredScope }
       : {}),

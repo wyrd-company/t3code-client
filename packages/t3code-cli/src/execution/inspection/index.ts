@@ -6,6 +6,9 @@ import * as NodePath from "node:path";
 import { T3PreconditionError, threadId } from "@wyrd-company/t3code-lib";
 import type { InvocationHandler } from "../../main.ts";
 import { lastAssistantMessage, readConversation } from "../transcript.ts";
+import { agentTools } from "./agentTools.ts";
+import { serverPressure } from "./serverPressure.ts";
+import { threadMove } from "./threadMove.ts";
 import { respond } from "./respond.ts";
 import { serverInfo } from "./serverInfo.ts";
 import { threadFind } from "./threadFind.ts";
@@ -72,6 +75,9 @@ export const inspectionHandlers: Record<string, InvocationHandler> = {
   "project list": projectList,
   "project ensure": projectEnsure,
   "server info": serverInfo,
+  "server pressure": serverPressure,
+  "tools list": agentTools,
+  "thread move": threadMove,
   "thread list": threadList,
   "thread find": threadFind,
   "thread read": threadRead,

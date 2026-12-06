@@ -42,6 +42,8 @@ proposed-design:
     - rotate_scheduled_task_webhook: rotate the URL token and return the new endpoint.
     - scheduled_task_configuration: full execution configuration and run diagnostics.
     - configure_scheduled_task: update execution model/options, workspace, target and modes.
+    - thread_move_workspace: move an idle thread between workspaces on the same server.
+    - agent_tools: effective MCP server and skill switches for one project or thread.
     - thread_status: active/queued runs, queue-held state and background work.
     - thread_approvals: structured pending approval requests for human review.
     - thread_usage: context, token and cost records with ownership and provenance.

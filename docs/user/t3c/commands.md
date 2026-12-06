@@ -208,6 +208,21 @@ interrupt stops active hooks immediately. See [Output, exits and requests](polic
 for the final result event and exit codes. Follow the [worked approval hook](watch-approvals.md)
 to send approvals to a reviewer thread.
 
+## Workspace moves and effective tools
+
+```sh
+t3c thread move sample-thread --project sample-project --json
+t3c tools list --project sample-project
+t3c tools list --thread sample-thread --json
+t3c server pressure --json
+```
+
+`thread move <threadId>` takes exactly one of `--project <project-id>`, `--directory <server-path>`, `--scratch` or `--project-directory <server-path>`. Use `--project-directory` to repair the current project's missing root. This changes the root for other threads using that project directory. A move retains the thread id and history, detaches the old provider session and moves bound scheduled tasks. The server rejects unavailable destinations and threads with unfinished work. A successful move returns `threadId`, `projectId` and `cwd`. The operation requires `orchestration:operate`.
+
+`tools list` requires exactly one project or thread id and `orchestration:read`. It returns `mcpServers` (names and effective enabled flags) and `skills` (names, effective enabled flags and provider instance ids as `providers`). Text prints one row for each MCP server and skill. Thread results include thread overrides.
+
+`server pressure` reads one pressure measurement from the selected server and closes the subscription. It needs `orchestration:read`. The result contains the `memory`, `cpu`, `io` and `disk` levels. A calm resource has level `none`. On a server where pressure is unavailable, JSON has `data: null` and text reports the unavailable measurement. Cancel the read with Ctrl-C.
+
 ## Stop and queue recovery
 
 `thread stop <threadId> [--reason <text>]` sends the native Stop command. It
