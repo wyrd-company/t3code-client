@@ -194,3 +194,57 @@ it("maps authorization and connection failures through the normal envelope", asy
     result: { data: null, exitCode: 8 },
   });
 });
+
+it.each([
+  ["0", 0, []],
+  ["60000", 60_000, ["--await-refresh"]],
+  ["123", 123, ["--provisional"]],
+])("passes the scan age %s independently of refresh flags", async (age, maxStaleMs, flags) => {
+  const read = vi.spyOn(client.server, "usageSummary").mockResolvedValue(summary);
+  const result = await run(["usage", "summary", ...window, ...flags, "--max-stale-ms", age]);
+  expect(result.code).toBe(0);
+  expect(read).toHaveBeenCalledWith({
+    sinceDay: "2026-01-01",
+    untilDay: "2026-01-02",
+    timeZone: "Etc/UTC",
+    maxStaleMs,
+    ...(flags.includes("--await-refresh") ? { awaitRefresh: true } : {}),
+    ...(flags.includes("--provisional") ? { provisional: true } : {}),
+  });
+});
+
+it.each(["-1", "1.5", "1ms", "1e3", " ", "9007199254740992"])(
+  "rejects an invalid scan age %j before connecting",
+  async (age) => {
+    const result = await run(["usage", "summary", ...window, "--max-stale-ms", age]);
+    expect(result).toMatchObject({ code: 2, connected: false });
+  },
+);
+
+it("identifies the provider that needs consent and preserves the server fields in JSON", async () => {
+  const provider = schemas.provider.ServerProvider.parse({
+    ...sampleProvider,
+    usageLimits: { ...sampleProvider.usageLimits, needsUsageAccess: true },
+  });
+  const usage = schemas.usage.UsageSummary.parse({
+    ...summary,
+    accessRequests: [
+      {
+        instanceId: "sample-provider",
+        provider: "codex",
+        driver: "codex",
+        paths: ["/sample/private"],
+      },
+    ],
+  });
+  vi.spyOn(client.server, "providerStatus").mockResolvedValue([provider]);
+  vi.spyOn(client.server, "usageSummary").mockResolvedValue(usage);
+  const status = await run(["provider", "status"], false);
+  expect(status.stdout).toContain("sample-provider\t");
+  expect(status.stdout).toContain("usage\taccess required");
+  expect((await run(["provider", "status"])).result.data).toEqual([provider]);
+  const report = await run(["usage", "summary", ...window], false);
+  expect(report.stdout).toContain("usage\tsample-provider\taccess required");
+  expect(report.stdout).not.toContain("/sample/private");
+  expect((await run(["usage", "summary", ...window])).result.data).toEqual(usage);
+});

@@ -2412,7 +2412,7 @@
             }
           ],
           "notes": [
-            "Read the live server configuration through server.providerStatus. instanceId selects one provider instance exactly; an unknown instance is not found (exit 10). JSON data is the library provider list. Text lines are instance id, driver, enabled or disabled, installed or missing, status, availability, auth status and version, then one usage line per usage-limit window with its used percent and reset time. Reading does not log in, install providers, consume reset credits or alter limits."
+            "Read the live server configuration through server.providerStatus. instanceId selects one provider instance exactly; an unknown instance is not found (exit 10). JSON data is the library provider list. Text lines are instance id, driver, enabled or disabled, installed or missing, status, availability, auth status and version, then one usage line per usage-limit window with its used percent and reset time. A provider with needsUsageAccess has an access required line. Reading does not log in, install providers, consume reset credits or alter limits."
           ]
         }
       ]
@@ -2493,10 +2493,17 @@
               "kind": "flag",
               "description": "Use the last available scan while sources refresh. Results may be stale.",
               "conflicts-with": ["await-refresh"]
+            },
+            {
+              "name": "max-stale-ms",
+              "flags": ["--max-stale-ms"],
+              "kind": "option",
+              "value": { "type": "string" },
+              "description": "Reuse a covering scan within this nonnegative age in milliseconds. For a fresh read, omit this option. Provisional mode ignores it."
             }
           ],
           "notes": [
-            "Read server.getUsageSummary through server.usageSummary with diagnostics:read. Days are real calendar dates with since-day not after until-day, and the time zone is a valid IANA zone; these are checked before connecting. The default omits provisional. With --provisional, send provisional: true to allow stale results from the last available scan. This flag conflicts with --await-refresh. JSON data is the library UsageSummary with buckets, cost-source provenance, source diagnostics, pricing and scan metadata. Text lines are one line per bucket with day or hour, provider, model, token counts, cost in USD and cost source, then one line per source with its status and pricing status. No grand total is printed: costs from different sources and tokens of different kinds are not added. Current provider limits are a separate command. Hourly resolution requires valid since-time and until-time instants spanning more than zero and at most 24 hours, checked before connecting."
+            "Read server.getUsageSummary through server.usageSummary with diagnostics:read. Days are real calendar dates with since-day not after until-day, and the time zone is a valid IANA zone; these are checked before connecting. The default omits provisional. With --provisional, send provisional: true to allow stale results from the last available scan. This flag conflicts with --await-refresh. --max-stale-ms is a nonnegative integer, validated before connecting. A positive value permits reuse of a covering scan within that age. The server ignores the age in provisional mode. For a fresh read, use --await-refresh and omit --max-stale-ms. JSON data is the library UsageSummary with buckets, cost-source provenance, source diagnostics, pricing, scan metadata and accessRequests. Text identifies every provider instance awaiting usage access. Text lines are one line per bucket with day or hour, provider, model, token counts, cost in USD and cost source, then one line per source with its status and pricing status. No grand total is printed: costs from different sources and tokens of different kinds are not added. Current provider limits are a separate command. Hourly resolution requires valid since-time and until-time instants spanning more than zero and at most 24 hours, checked before connecting."
           ]
         }
       ]

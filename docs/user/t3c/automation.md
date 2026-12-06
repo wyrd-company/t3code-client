@@ -143,9 +143,7 @@ t3c provider status
 t3c provider status <exact-instance-id> --json
 ```
 
-Provider status reports installation, authentication, availability and usage
-limits from the live server configuration. An unknown exact instance exits
-`10`. Reading status does not log in, install a provider or reset its limits.
+Provider status reports installation, authentication, availability and usage limits from the live server configuration. Text marks a provider that needs consent with `usage access required`. JSON preserves `usageLimits.needsUsageAccess`. An unknown exact instance exits `10`.
 
 ## Historical usage
 
@@ -163,13 +161,8 @@ instants spanning more than zero and at most 24 hours. `--await-refresh` waits
 for slow source refreshes instead of cached answers. Usage needs
 `diagnostics:read`.
 
-For recurring budget polls, pass `--provisional` to allow results from the last
-available scan while sources refresh. These totals may be stale. Check each
-source's `refreshing` marker before acting on the result. The CLI rejects
-`--provisional` and `--await-refresh` together before it connects. With neither
-flag, the request uses the server's default usage read.
+Use `--max-stale-ms <milliseconds>` to reuse a completed scan that covers the requested window and is within the supplied age. Give a nonnegative whole number. Zero uses the normal read path. For a fresh read that also waits for slow sources, use `--await-refresh` and omit `--max-stale-ms`.
 
-JSON preserves usage buckets, cost-source provenance, source diagnostics,
-pricing and scan metadata. Text prints each bucket and source separately.
-Reasoning tokens are part of output tokens. Current provider limits and
-historical usage remain separate; the CLI does not invent a grand total.
+For recurring budget polls, pass `--provisional` to allow results from the last available scan while sources refresh. These totals may be stale. Check each source's `refreshing` marker before acting on the result. The CLI rejects `--provisional` and `--await-refresh` together before it connects. The server ignores the age bound in provisional mode. Omit both flags and the age bound to use the server's default usage read.
+
+JSON preserves usage buckets, cost-source provenance, source diagnostics, pricing, scan metadata and `accessRequests`. Text prints each bucket and source separately and names each provider instance with a pending usage-access request. Approve access in T3 Code if you want that provider's transcripts included. Reasoning tokens are part of output tokens. The provider status command reports current limits.
