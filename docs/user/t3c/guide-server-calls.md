@@ -269,6 +269,8 @@ Starting with T3 Code 0.1.12, a patch that writes project scripts also needs
 override or a project's `defaultProjectScripts`. Include the scopes for all
 the changes in the patch.
 
+Before calling `server.checkSecretSource` on stock T3 Code 0.1.14, grant the pairing both `settings:write` and `providers:manage`. On stock 0.1.13, `settings:write` is sufficient.
+
 ```ts
 await client.rpc.call("server.updateSettings", { patch: { idleCompaction: "off" } });
 
