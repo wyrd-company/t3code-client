@@ -51,6 +51,7 @@ it("bounds the process list and command lines and unwraps options", async () => 
   expect(content.processes[0]?.command).toHaveLength(maxTextChars);
   expect(content.processes[0]?.command.endsWith("…")).toBe(true);
   expect(content.processes[0]?.pgid).toBe(2);
+  expect(content.processes[1]).toMatchObject({ pid: 3, startTimeMs: 1, command: "sample" });
   expect(content.omittedProcesses).toBe(1);
   expect(content.error).toBeNull();
 });
@@ -150,4 +151,23 @@ it("marks every diagnostics tool read-only", async () => {
   expect(diagnostics).toHaveLength(names.size);
   for (const tool of diagnostics)
     expect(tool.annotations).toMatchObject({ readOnlyHint: true, destructiveHint: false });
+});
+
+it.each([
+  {},
+  { diskFreeBytes: null, diskTotalBytes: null },
+  { diskFreeBytes: 10, diskTotalBytes: 20 },
+])("preserves optional disk measurements %j", async (disk) => {
+  const { client, upstream } = await fixture();
+  const data = {
+    sampledAt: 10,
+    cpuCount: 2,
+    cpuUtilization: null,
+    availableMemoryBytes: 100,
+    totalMemoryBytes: 200,
+    ...disk,
+  };
+  vi.spyOn(upstream.diagnostics, "hostResources").mockResolvedValue(data);
+  const result = await client.callTool({ name: "server_host_resources", arguments: {} });
+  expect(result.structuredContent).toEqual(data);
 });
