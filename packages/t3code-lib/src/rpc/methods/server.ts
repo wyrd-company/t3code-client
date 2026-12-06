@@ -157,7 +157,11 @@ export const serverMethods = {
     stream: false,
     scope: "orchestration:read",
   }),
-  /** Reads a secret reference on the server and reports whether it resolved. */
+  /**
+   * Reads a secret reference on the server and reports whether it resolved.
+   * Stock T3 Code 0.1.14 requires `settings:write` and `providers:manage`;
+   * 0.1.13 requires `settings:write`. The server enforces the additional scope.
+   */
   "server.checkSecretSource": defineMethod({
     payload: SecretSourceCheckInput,
     success: SecretSourceCheckResult,
