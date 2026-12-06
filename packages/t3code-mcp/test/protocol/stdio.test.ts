@@ -26,6 +26,8 @@ it("has no tool-name collisions with the complete pinned stock toolkit inventory
       "scheduled_task_configuration",
       "configure_scheduled_task",
       "thread_status",
+      "thread_move_workspace",
+      "agent_tools",
       "thread_stop",
       "thread_force_stop",
       "thread_queue_resume",
