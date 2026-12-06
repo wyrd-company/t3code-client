@@ -144,6 +144,7 @@ it("documents every declared MCP tool without loading built packages", () => {
     "rotate_scheduled_task_webhook",
     "stop_local_server",
     "thread_force_stop",
+    "thread_move_workspace",
     "thread_queue_resume",
     "thread_queue_start",
     "thread_stop",
