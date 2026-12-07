@@ -54,6 +54,8 @@ export interface FakeServerOptions {
   readonly requireAck?: boolean;
   /** Accept only this bearer token (or a ticket from `issueTicket`). Default: accept everything. */
   readonly token?: string;
+  /** Reply automatically to WebSocket ping control frames. Default true. */
+  readonly autoPong?: boolean;
 }
 
 export class FakeT3Server {
@@ -66,12 +68,13 @@ export class FakeT3Server {
   requireAck: boolean;
   token: string | undefined;
   readonly #http: NodeHttp.Server;
-  readonly #wss = new WebSocketServer({ noServer: true });
+  readonly #wss: WebSocketServer;
   #port = 0;
 
   private constructor(options: FakeServerOptions) {
     this.requireAck = options.requireAck ?? true;
     this.token = options.token;
+    this.#wss = new WebSocketServer({ noServer: true, autoPong: options.autoPong ?? true });
     this.#http = NodeHttp.createServer((req, res) => void this.#onHttp(req, res));
     this.#http.on("upgrade", (req, socket, head) => {
       const url = new URL(req.url ?? "/", "http://fake");

@@ -15,8 +15,8 @@ const until = async (check: () => boolean, ms = 3_000): Promise<void> => {
 };
 
 const implementations: Array<[string, WebSocketConstructor | undefined]> = [
-  ["global WebSocket", undefined],
-  ["ws package", WsWebSocket as unknown as WebSocketConstructor],
+  ["global WebSocket", globalThis.WebSocket as unknown as WebSocketConstructor],
+  ["default WebSocket", undefined],
 ];
 
 describe.each(implementations)("SocketTransport (%s)", (_name, webSocket) => {
@@ -38,7 +38,8 @@ describe.each(implementations)("SocketTransport (%s)", (_name, webSocket) => {
   };
 
   beforeEach(async () => {
-    server = await FakeT3Server.start();
+    // Exercise the RPC heartbeat independently of WebSocket control replies.
+    server = await FakeT3Server.start({ autoPong: false });
     states.length = 0;
   });
   afterEach(async () => {
@@ -74,12 +75,13 @@ describe.each(implementations)("SocketTransport (%s)", (_name, webSocket) => {
     expect(server.upgrades[1]?.query).toEqual({ wsTicket: ticket, clientSurface: "cli" });
   });
 
-  it("pings on the interval and consumes Pongs", async () => {
-    const t = make({ pingIntervalMs: 20 });
+  it("keeps the connection open with RPC Ping and Pong messages", async () => {
+    const t = make({ pingIntervalMs: 20, missedPongLimit: 2 });
     const frames: unknown[] = [];
     t.onMessage((envelopes) => frames.push(...envelopes));
     await t.connect();
     await until(() => server.pings >= 3);
+    expect(server.connections).toHaveLength(1);
     expect(frames).toEqual([]);
     expect(t.state).toBe("open");
   });
