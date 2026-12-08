@@ -9,6 +9,24 @@ import { toolNames } from "../../src/tools/index.ts";
 
 afterEach(closeProtocolFixtures);
 
+it("keeps the advertised thread search input contract", async () => {
+  const { client } = await fixture();
+  const { tools } = await client.listTools();
+  const search = tools.find((tool) => tool.name === "thread_search_content");
+  expect(search?.inputSchema).toMatchSnapshot();
+});
+
+it("rejects thread search provider overrides before calling the library", async () => {
+  const { client, upstream } = await fixture();
+  const searchContent = vi.spyOn(upstream.threads, "searchContent");
+  const result = await client.callTool({
+    name: "thread_search_content",
+    arguments: { threadId: "sample-thread", query: "sample", providerInstanceId: "sample-provider" },
+  });
+  expect(result.isError).toBe(true);
+  expect(searchContent).not.toHaveBeenCalled();
+});
+
 it("negotiates and advertises only the complementary tool contract with accurate annotations", async () => {
   const { client, provider } = await fixture();
   expect(client.getServerVersion()?.name).toBe("t3code-mcp");

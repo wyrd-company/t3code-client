@@ -106,7 +106,15 @@ export const threadTools = [
   defineTool(
     "thread_search_content",
     "Search within one thread. Returns total count and one selected match with native navigation bounds, not a transcript. Use stock search for cross-thread discovery.",
-    schemas.orchestrationThreadFind.OrchestrationV2SearchThreadInput.strict(),
+    schemas.orchestrationThreadFind.OrchestrationV2SearchThreadInput.pick({
+      threadId: true,
+      skills: true,
+      query: true,
+      theme: true,
+      index: true,
+      offset: true,
+      start: true,
+    }).strict(),
     (input, client, signal) => client.threads.searchContent(input, signal),
   ),
 ] as const;
