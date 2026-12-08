@@ -1,5 +1,6 @@
 {
   "reference": "t3code v0.1.15, 4a68c84103da3859d8b363a009216590b1b795ed, apps/server/src/mcp/toolkits/**/tools.ts",
+  "deferredProxy": ["tool_call"],
   "tools": [
     "ci_logs",
     "ci_rerun",

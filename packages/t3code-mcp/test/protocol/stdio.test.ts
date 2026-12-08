@@ -11,11 +11,12 @@ import { expect, it } from "vite-plus/test";
 import { toolNames } from "../../src/tools/index.ts";
 import stock from "../fixtures/stockTools.json" with { type: "json" };
 
-it("has no tool-name collisions with the complete pinned stock toolkit inventory", () => {
+it("has no tool-name collisions with the complete pinned stock MCP inventory", () => {
   expect(stock.reference).toMatch(`t3code v${TARGET_T3_CODE_VERSION},`);
   expect(stock.tools).toHaveLength(99);
-  expect(new Set(stock.tools).size).toBe(stock.tools.length);
-  expect(toolNames.filter((name) => stock.tools.includes(name))).toEqual([]);
+  const stockNames = [...stock.tools, ...stock.deferredProxy];
+  expect(new Set(stockNames).size).toBe(stockNames.length);
+  expect(toolNames.filter((name) => stockNames.includes(name))).toEqual([]);
   expect(new Set(toolNames).size).toBe(toolNames.length);
   expect([...toolNames].sort()).toEqual(
     [
