@@ -190,6 +190,7 @@ export const ThreadUserInputDismissCommand = z.looseObject({
 });
 export const CheckpointRollbackCommand = z.looseObject({
   type: z.literal("checkpoint.rollback"),
+  /** Defaults to true. Pass false to rewind conversation without restoring files, including for checkpoints marked `conversationOnly`. */
   restoreFiles: z.boolean().optional(),
   ...stamped,
   scopeId: CheckpointScopeId,

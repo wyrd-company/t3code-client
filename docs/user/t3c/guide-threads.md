@@ -141,6 +141,10 @@ server dispatch errors. No capability or version gate or fallback is applied.
 The legacy `stop(threadId, signal?)` keeps its active-run interruption with
 `holdQueue`, including a no-op when idle.
 
+## Rewind to a checkpoint
+
+On stock T3 Code 0.1.15, inspect the checkpoint before sending `checkpoint.rollback`. If it has `conversationOnly: true`, pass `restoreFiles: false` to rewind the conversation while keeping the workspace files. The server also requires that the provider handoff at that boundary was delivered inline. It reports `rollback-target-invalid` in the thread’s rollback failure if either condition fails. Stock 0.1.14 omits `conversationOnly` and treats these runless checkpoints as a rewind to the start of the thread.
+
 ## Typed turn items and errors
 
 Turn items are typed by `type`. An item of a type this client does not

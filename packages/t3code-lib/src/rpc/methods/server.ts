@@ -75,7 +75,7 @@ export const serverMethods = {
     payload: z.looseObject({
       instanceId: ProviderInstanceId.optional(),
       cwd: TrimmedNonEmptyString.optional(),
-      /** With `instanceId` and `cwd`: rescan the workspace's skills and slash commands. */
+      /** With `instanceId` and `cwd`, rescan workspace skills and slash commands. With `limitsOnly: true` on 0.1.15, an explicit refresh can bypass provider usage-read throttling. */
       fresh: z.boolean().optional(),
       refreshModels: z.boolean().optional(),
       /**

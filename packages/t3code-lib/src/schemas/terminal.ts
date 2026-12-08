@@ -173,6 +173,7 @@ export type TerminalMetadataStreamEvent = z.infer<typeof TerminalMetadataStreamE
 export const TerminalEventBaseSchema = z.looseObject({
   threadId: z.string().min(1),
   terminalId: z.string().min(1),
+  /** Stock 0.1.15 can combine successive output events and report the last sequence, so output sequences may skip values. */
   sequence: z.number().int().min(0).optional(),
 });
 export type TerminalEventBaseSchema = z.infer<typeof TerminalEventBaseSchema>;
