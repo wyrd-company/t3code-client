@@ -114,6 +114,8 @@ export const PreviewSessionSnapshot = z.looseObject({
   threadId: TrimmedNonEmptyString,
   tabId: PreviewTabId,
   navStatus: PreviewNavStatus,
+  /** Tab that opened this one, when the server knows it. */
+  openerTabId: PreviewTabId.optional(),
   canGoBack: z.boolean(),
   canGoForward: z.boolean(),
   viewport: PreviewViewportSetting.optional(),

@@ -35,6 +35,8 @@ flow and `provider.auth.logout` signs the instance out and stops its sessions.
 incomplete ChatGPT connection. Only a method whose `canRemove` is true can go; the
 server refuses others with `ProviderSetupError`.
 
+On stock 0.1.15, existing Codex setups can also sign in through the Codex CLI. The state reports `credentialOwner: "provider"` for that setup. Use the returned interaction to distinguish a device code, a browser URL and a credentials prompt. Send a browser callback to `provider.auth.complete` only if the browser interaction advertises `acceptsCallback`.
+
 `provider.chatgpt.handoff.subscribe` runs a sign-in for another environment. The
 `profile` of its `finished` item holds live tokens, so handle it as a credential and
 pass it to `provider.chatgpt.import-profile` on that environment.
@@ -81,6 +83,8 @@ usable executable on its `PATH` reports `succeeded` and downloads nothing.
 `provider.install.cancel` takes the `operationId` of the install, and
 `provider.install.remove` removes the managed executable. A failure is a
 `ProviderSetupError`.
+
+On stock 0.1.15, `provider.install.start` can also run a vendor installer for supported existing setups, including Codex and Claude Code. A custom executable path can make installation unavailable. Check the instance's `setup.canInstall` and call the method only when the operator wants to install software on the server.
 
 `server.searchAcpRegistry` reads the public registry index.
 `server.prepareAcpRegistryAgent` installs an agent on the server's host, and can use

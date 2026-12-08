@@ -20,7 +20,7 @@ import {
   taggedUnionWithUnknown,
 } from "./common.ts";
 import { EditorId } from "./editor.ts";
-import { ExecutionEnvironmentDescriptor } from "./environment.ts";
+import { EnvironmentName, ExecutionEnvironmentDescriptor } from "./environment.ts";
 import { ResolvedKeybindingsConfig } from "./keybindings.ts";
 import { ManagedPolicySummary } from "./managedPolicy.ts";
 import { HostPressure } from "./hostPressure.ts";
@@ -117,6 +117,9 @@ export const ServerObservability = z.looseObject({
   otlpLogsVariable: TrimmedNonEmptyString.nullable().optional(),
   /** Relay tracing policy for browsers opened from this server. */
   relayTracingAllowed: z.boolean().optional(),
+  browserTraceUpload: z
+    .looseObject({ gzip: z.boolean(), sampleRoutineSpans: z.boolean() })
+    .optional(),
 });
 export type ServerObservability = z.infer<typeof ServerObservability>;
 /** `on-request`: agents report only when the user asks. `auto`: they also report on their own. */
@@ -153,6 +156,7 @@ export const ServerSettings = z.looseObject({
   /** New T3 Connect device keys wait for approval. Absent from older servers. */
   requireConnectDeviceApproval: z.boolean().optional(),
   enablePreviewTunnel: z.boolean().optional(),
+  environmentName: EnvironmentName.optional(),
   usageHistoryRetentionDays: z.union([PositiveInt, z.literal("unlimited")]).optional(),
   /** The appearance clients apply once per `defaultAppearanceSetAt`; empty sets none. */
   defaultAppearance: forwardCompatibleLiteral(["", "light", "dark", "system"]).optional(),
@@ -225,6 +229,8 @@ export const ServerConfig = z.looseObject({
   /** The server answers `orchestration.searchThread`; progressive adds its streaming form. */
   threadFind: z.boolean().optional(),
   threadFindProgressive: z.boolean().optional(),
+  /** The server supplies skill labels when the caller omits them from thread search. */
+  threadFindServerSkills: z.boolean().optional(),
   featureFlags: ServerFeatureFlags.optional(),
   /** Settings patches may carry `secretProviders`. Older servers drop the key without an error. */
   secretProviderSettings: z.boolean().optional(),

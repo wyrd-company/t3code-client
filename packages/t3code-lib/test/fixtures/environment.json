@@ -1,14 +1,14 @@
 {
-  "environmentId": "c24e6360-18c4-4718-bbc1-a73eb4b44276",
+  "environmentId": "5d16a7d5-1d99-4eaa-b892-20bd8f02940d",
   "label": "sample-environment",
   "platform": {
     "os": "linux",
     "arch": "x64",
     "machine": "desktop"
   },
-  "serverVersion": "0.1.14",
+  "serverVersion": "0.1.15",
   "orchestrationProtocolVersion": 2,
-  "databaseMigration": 130,
+  "databaseMigration": 133,
   "capabilities": {
     "repositoryIdentity": true,
     "connectionProbe": true,
@@ -71,6 +71,7 @@
     "ignoredFileListing": true,
     "ignoredFileSearch": true,
     "environmentIcon": true,
+    "environmentName": true,
     "commandOutputStreaming": true,
     "serverBrowser": true,
     "peerLinks": true,
@@ -95,6 +96,7 @@
     "linkedThreadRefreshes": true,
     "agentFeedback": true,
     "issueLinkedThreads": true,
-    "issueTrackerAccounts": true
+    "issueTrackerAccounts": true,
+    "wsAckWindow": 4
   }
 }

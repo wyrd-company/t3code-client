@@ -21,7 +21,7 @@ import { firstItem, hasLiveServer, refusal } from "./liveClient.ts";
 import { startScratchServer, type PeerServer } from "./peerServer.ts";
 
 const managed = ProviderInstanceId.parse("signin");
-const unsupported = ProviderInstanceId.parse("codex");
+const existing = ProviderInstanceId.parse("codex");
 const missing = ProviderInstanceId.parse("absent");
 /** With no route to the provider's public metadata, a flow ends here. */
 const metadataUnreachable = /Could not reach ChatGPT sign-in/;
@@ -73,7 +73,7 @@ describe.skipIf(!hasLiveServer)("provider sign-in methods", () => {
   }, 120_000);
   afterAll(() => peer?.stop());
 
-  it("reports the state of a managed instance, and of an instance with no sign-in", async () => {
+  it("reports sign-in for both managed and existing Codex setups", async () => {
     const state = await nextState(client, managed, () => true);
     expect(state).toMatchObject({
       instanceId: managed,
@@ -83,9 +83,14 @@ describe.skipIf(!hasLiveServer)("provider sign-in methods", () => {
     });
     expect(state.methods?.map((method) => method.id)).toContain("chatgpt");
 
-    expect(
-      await refusal(client.rpc.call("provider.auth.start", { instanceId: unsupported })),
-    ).toMatchObject({ _tag: "ProviderSetupError", operation: "start" });
+    const cliState = await nextState(client, existing, () => true);
+    expect(cliState).toMatchObject({
+      instanceId: existing,
+      phase: "idle",
+      flowId: null,
+      credentialOwner: "provider",
+    });
+    expect(cliState.methods?.map((method) => method.id)).toEqual(["chatgpt", "apiKey"]);
     expect(
       await refusal(client.rpc.call("provider.auth.logout", { instanceId: missing })),
     ).toMatchObject({ _tag: "ProviderSetupError", instanceId: missing, operation: "logout" });

@@ -4,6 +4,7 @@
 // ---
 import * as NodeCrypto from "node:crypto";
 import * as NodeFSP from "node:fs/promises";
+import * as NodePath from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
 import { T3HttpError, schemas, threadId, type T3Client } from "../../src/index.ts";
 import {
@@ -14,6 +15,7 @@ import {
   refusal,
   waitFor,
 } from "./liveClient.ts";
+import { gitWith, isolatedGit } from "./localForge.ts";
 import { startPeerServer } from "./peerServer.ts";
 
 const ownsServer = hasLiveServer && Boolean(process.env["T3_LIVE_HOME"]);
@@ -38,7 +40,7 @@ async function createThread(client: T3Client, name: string) {
   return { id, project };
 }
 
-describe.skipIf(!ownsServer)("stock 0.1.14 workspace, handoff, preview and voice", () => {
+describe.skipIf(!ownsServer)("stock workspace, handoff, preview and voice", () => {
   let client: T3Client;
   beforeAll(() => {
     client = connect();
@@ -117,7 +119,7 @@ describe.skipIf(!ownsServer)("stock 0.1.14 workspace, handoff, preview and voice
           pairingCode: credential,
           access: "approval-required",
         });
-        const { id } = await createThread(source.client, "Sample source");
+        const { id, project } = await createThread(source.client, "Sample source");
         const { projectId } = await destination.client.projects.createNew({
           name: "Sample target",
         });
@@ -132,11 +134,22 @@ describe.skipIf(!ownsServer)("stock 0.1.14 workspace, handoff, preview and voice
           _tag: "ThreadHandoffError",
           reason: "refused",
         });
-        const started = await source.client.rpc.call("threadHandoff.start", {
-          threadId: id,
-          environmentId,
-          projectId,
+        const handoff = { threadId: id, environmentId, projectId };
+        await expect(
+          refusal(source.client.rpc.call("threadHandoff.start", handoff)),
+        ).resolves.toMatchObject({
+          _tag: "ThreadHandoffError",
+          reason: "refused",
+          message: expect.stringContaining("not a git checkout with a commit"),
         });
+
+        const cwd = project.workspaceRoot;
+        const git = gitWith(isolatedGit);
+        git(cwd, "init", "--initial-branch=sample-handoff");
+        git(cwd, "commit", "--allow-empty", "-m", "Sample base");
+        const contents = "Sample untracked work\n";
+        await NodeFSP.writeFile(NodePath.join(cwd, "sample.txt"), contents);
+        const started = await source.client.rpc.call("threadHandoff.start", handoff);
         expect(started).toMatchObject({ environmentId });
         const departed = await waitFor(
           async () => {
@@ -153,10 +166,15 @@ describe.skipIf(!ownsServer)("stock 0.1.14 workspace, handoff, preview and voice
         ).toBe("departed");
         if (departed.state !== "departed") throw new Error("The thread did not depart.");
         const importedId = departed.threadId;
-        expect((await destination.client.threads.projection(importedId)).thread).toMatchObject({
+        const imported = (await destination.client.threads.projection(importedId)).thread;
+        expect(imported).toMatchObject({
           projectId,
           linkOrigin: { access: "approval-required" },
         });
+        if (imported.worktreePath === null) throw new Error("Expected an imported worktree.");
+        await expect(
+          NodeFSP.readFile(NodePath.join(imported.worktreePath, "sample.txt"), "utf8"),
+        ).resolves.toBe(contents);
         await expect(
           destination.client.rpc.call("threadHandoff.adopt", { threadId: importedId }),
         ).resolves.toEqual({});

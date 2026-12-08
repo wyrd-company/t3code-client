@@ -179,6 +179,8 @@ export const UsageSummary = z.looseObject({
     }),
   ).optional(),
   contractVersion: z.number(),
+  /** A digest of the bucket payload, when available. */
+  revision: TrimmedNonEmptyString.optional(),
   readAt: z.string(),
   timeZone: TrimmedNonEmptyString,
   sinceDay: UsageDay,

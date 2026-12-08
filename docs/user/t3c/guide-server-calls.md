@@ -102,6 +102,8 @@ to a session with `filesystem:read`.
 Call `await client.routes.call("voice.unloadModel")` with `settings:write` to release the local speech model from memory. The route returns void. Read `voice.status` to check `modelLoadState` after unloading.
 
 On 0.1.14, `modelLoadState` can report `unloaded`, `loaded` or `busy`. The HTTP options JSON and the WebSocket start frame each have a 300,000-byte UTF-8 limit. A 0.1.13 server still applies its 128,000-byte limit.
+Stock 0.1.15 also accepts `elevenlabs` on `voice.setCloudKey` and `voice.transcribeCloud`. `voice.cloudKeys` reports whether that provider has a key when the server supports it.
+
 A transcription body is up to five minutes of 16 kHz mono Float32 PCM, framed
 with its recognition options:
 
@@ -285,6 +287,8 @@ const { keybindings, issues } = await client.rpc.call("server.upsertKeybinding",
 });
 ```
 
+If the descriptor advertises `capabilities.environmentName`, patch `environmentName` with up to 64 characters to change the descriptor's label. Send an empty string to restore the machine name. The settings mutation returns the full redacted settings for this request.
+
 A patch's lists are closed, so a mistyped value fails before the call. The answer
 keeps loose fields. `server.updateProvider` runs the provider's installer on the
 server host. `secrets.answerRequest` takes `{ threadId, turnItemId, answer }`
@@ -407,7 +411,7 @@ record and the result keeps what the server could read.
 
 T3 Code 0.1.14 reports process names or provider labels in `command`. Use `pid` and `startTimeMs` to identify a process when signaling it.
 
-`client.diagnostics.hostResources()` can return `diskFreeBytes` and `diskTotalBytes` on 0.1.14. A null value means the measurement was unavailable. Older servers can omit the fields.
+`client.diagnostics.hostResources()` can return `diskFreeBytes` and `diskTotalBytes` on 0.1.14. A null value means the measurement was unavailable. Stock 0.1.15 can also return `disks` with mount paths and free and total bytes per volume. It can mark a volume with `isT3Storage: true`. Older servers can omit these fields.
 
 `client.diagnostics` wraps the reads: `traces`, `processes`, `hostResources`,
 `resourceHistory` and `storageCleanupReport`. The last one returns the first item of

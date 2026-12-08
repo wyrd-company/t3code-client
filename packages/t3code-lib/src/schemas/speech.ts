@@ -14,14 +14,16 @@ export const CloudSpeechApiKey = TrimmedNonEmptyString.max(4096).regex(
   /^(?![a-z][a-z\d+.-]*:\/\/)[!-~]+$/i,
 );
 
-export const CloudSpeechProvider = z.enum(["openai", "xai", "openrouter"]);
+const CLOUD_SPEECH_PROVIDERS = ["openai", "xai", "openrouter", "elevenlabs"] as const;
+export const CloudSpeechProvider = z.enum(CLOUD_SPEECH_PROVIDERS);
 export type CloudSpeechProvider = z.infer<typeof CloudSpeechProvider>;
 
-/** Which cloud providers have a key. A server that predates OpenRouter omits `openrouter`. */
+/** Which cloud providers have a key. Older servers can omit OpenRouter and ElevenLabs. */
 export const CloudSpeechKeys = z.looseObject({
   openai: z.boolean(),
   xai: z.boolean(),
   openrouter: z.boolean().optional(),
+  elevenlabs: z.boolean().optional(),
 });
 export type CloudSpeechKeys = z.infer<typeof CloudSpeechKeys>;
 
@@ -39,7 +41,7 @@ export type CloudSpeechModels = z.infer<typeof CloudSpeechModels>;
 /** The 422 failure of the cloud routes, carried as the error body of a `T3HttpError`. */
 export const CloudSpeechError = z.looseObject({
   _tag: z.literal("CloudSpeechError"),
-  provider: forwardCompatibleLiteral(["openai", "xai", "openrouter"]),
+  provider: forwardCompatibleLiteral(CLOUD_SPEECH_PROVIDERS),
   reason: forwardCompatibleLiteral([
     "missing-key",
     "key-changed",

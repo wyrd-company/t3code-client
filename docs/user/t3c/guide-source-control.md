@@ -95,7 +95,7 @@ issues and change requests that a comment can reference, in `references`. The si
 `capabilities.referenceSigils`, and `capabilities.mentions` says if the host completes
 `@login`. `reviewerCandidates` takes a `query` that the host matches past the first page
 when `capabilities.reviewers.searchCandidates` is on.
-`pullRequests.subscribeRefreshes` sends a new revision after which a client reads again.
+`pullRequests.subscribeRefreshes` with an empty input sends a numeric revision after which a client reads again.
 `pullRequests.invalidate` drops cached reads, so that the next read asks the host: those
 of one pull request with `reference`, listings and viewers without it, and only viewed
 marks with `filesViewedOnly`. Then it tells subscribers, except with `filesViewedOnly`.

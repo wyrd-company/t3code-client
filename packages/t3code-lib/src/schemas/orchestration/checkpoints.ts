@@ -73,6 +73,7 @@ export const OrchestrationV2Checkpoint = z.looseObject({
   ordinalWithinScope: NonNegativeInt,
   appRunOrdinal: PositiveInt.nullable(),
   ref: CheckpointRef,
+  conversationOnly: z.literal(true).optional(),
   status: forwardCompatibleLiteral(["ready", "missing", "error", "stale"]),
   files: z.array(OrchestrationV2CheckpointFileSummary),
   filesTotal: OrchestrationV2CheckpointFileTotals.optional(),

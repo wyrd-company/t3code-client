@@ -93,6 +93,11 @@ describe.skipIf(!hasLiveServer)("ACP registry methods", () => {
               commandArgs: [stubAgent, requestLog],
             },
           },
+          [codex]: {
+            driver: ProviderDriverKind.parse("codex"),
+            displayName: "Custom Codex",
+            config: { binaryPath: NodePath.join(home, "sample-codex") },
+          },
           [managed]: {
             driver: ProviderDriverKind.parse("codex"),
             displayName: "Sample managed",
@@ -271,9 +276,14 @@ describe.skipIf(!hasLiveServer)("ACP registry methods", () => {
 
     const removed = await client.rpc.call("provider.install.remove", { instanceId });
     expect(removed.canRemove).toBe(false);
+    // Stock can install the vendor CLI for an existing setup, but cannot fill a custom path.
     expect(
       await refusal(client.rpc.call("provider.install.start", { instanceId: codex })),
-    ).toMatchObject({ _tag: "ProviderSetupError", operation: "install" });
+    ).toMatchObject({
+      _tag: "ProviderSetupError",
+      operation: "install",
+      detail: expect.stringContaining("custom executable"),
+    });
   }, 60_000);
 
   it("holds a read scope to the read methods", async () => {

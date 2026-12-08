@@ -259,6 +259,8 @@ export const WorkflowUrlAddress = z.looseObject({ url: z.string() });
 
 /** One run with its steps, in the order they started, and what it touched. */
 export const WorkflowRunDetail = z.looseObject({
+  /** Summaries of runs invoked directly, including children omitted from the list. */
+  children: z.array(WorkflowRun).optional(),
   questions: z.array(WorkflowQuestion).optional(),
   run: WorkflowRun,
   steps: z.array(WorkflowStep),

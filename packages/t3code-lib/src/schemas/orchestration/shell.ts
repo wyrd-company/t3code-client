@@ -173,6 +173,8 @@ export const OrchestrationV2ThreadShell = z.looseObject({
   latestUserAuthoredMessageAt: IsoDateTime.nullable().optional(),
   hasActionableProposedPlan: z.boolean(),
   pendingBackgroundTasks: z.array(OrchestrationV2PendingBackgroundTask).default([]),
+  /** An omitted count can mean zero or a server that does not report it. */
+  runningSubagentCount: NonNegativeInt.optional(),
   providerInstanceHistory: z.array(ProviderInstanceId).default([]),
   goal: OrchestrationV2ProviderGoal.nullable().optional(),
   itemCount: NonNegativeInt,
@@ -192,6 +194,7 @@ export const OrchestrationV2ThreadShell = z.looseObject({
   autoSettleDisabledAt: IsoDateTime.nullable().optional(),
   pinOrderKey: TrimmedNonEmptyString.nullable().optional(),
   activeOrderKey: TrimmedNonEmptyString.nullable().optional(),
+  activeOrderAt: IsoDateTime.nullable().optional(),
   /** Absent on threads written before tags existed; read as empty. */
   tags: StoredThreadTags.optional(),
   lastVisitedAt: IsoDateTime.nullable().optional(),

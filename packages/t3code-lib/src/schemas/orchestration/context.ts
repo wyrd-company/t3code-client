@@ -133,6 +133,7 @@ export const OrchestrationV2ContextHandoff = z.looseObject({
     .looseObject({
       nativeThreadId: z.string(),
       status: forwardCompatibleLiteral(["pending", "injected", "inline"]),
+      runId: RunId.optional(),
       itemIds: z.array(TurnItemId),
       omittedItemIds: z.array(TurnItemId).optional(),
     })

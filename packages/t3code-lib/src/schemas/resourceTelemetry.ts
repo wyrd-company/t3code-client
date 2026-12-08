@@ -10,12 +10,22 @@
 import { z } from "zod";
 import {
   IsoDateTime,
+  NonBlankString,
   NonNegativeInt,
   PositiveInt,
   TrimmedNonEmptyString,
   effectOption,
   forwardCompatibleLiteral,
 } from "./common.ts";
+
+export const HostDiskSnapshot = z.looseObject({
+  mount: NonBlankString,
+  label: TrimmedNonEmptyString.optional(),
+  freeBytes: NonNegativeInt,
+  totalBytes: NonNegativeInt,
+  isT3Storage: z.boolean().optional(),
+});
+export type HostDiskSnapshot = z.infer<typeof HostDiskSnapshot>;
 
 export const HostResourcesSnapshot = z.looseObject({
   /** Milliseconds since the Unix epoch. */
@@ -28,6 +38,8 @@ export const HostResourcesSnapshot = z.looseObject({
   /** Null when the server cannot measure the disk; older servers omit these fields. */
   diskFreeBytes: NonNegativeInt.nullable().optional(),
   diskTotalBytes: NonNegativeInt.nullable().optional(),
+  /** Omitted when mounted volumes cannot be read or the server predates this field. */
+  disks: z.array(HostDiskSnapshot).optional(),
 });
 export type HostResourcesSnapshot = z.infer<typeof HostResourcesSnapshot>;
 

@@ -130,6 +130,25 @@ describe.skipIf(!hasLiveServer)("settings methods", () => {
     }
   });
 
+  it.skipIf(!process.env["T3_LIVE_HOME"])(
+    "uses the settings name as the environment label and can restore the machine label",
+    async () => {
+      const before = await client.server.environment();
+      expect(before.capabilities.environmentName).toBe(true);
+      const environmentName = "Sample environment";
+      try {
+        const updated = await client.rpc.call("server.updateSettings", {
+          patch: { environmentName },
+        });
+        expect(updated.environmentName).toBe(environmentName);
+        expect((await client.server.environment()).label).toBe(environmentName);
+      } finally {
+        await client.rpc.call("server.updateSettings", { patch: { environmentName: "" } });
+      }
+      expect((await client.server.environment()).label).toBe(before.label);
+    },
+  );
+
   it("takes a project's override with whole cleanup rules", async () => {
     const { projectId } = await client.projects.createNew({ name: "Sample override" });
     const worktreeCleanup = {

@@ -7,7 +7,9 @@ import { z } from "zod";
 import {
   GitRefName,
   EnvironmentId,
+  PositiveInt,
   TrimmedNonEmptyString,
+  TrimmedString,
   forwardCompatibleLiteral,
 } from "./common.ts";
 
@@ -40,6 +42,9 @@ export const ExecutionEnvironmentPlatform = z.looseObject({
   machine: z.string().optional(),
 });
 export type ExecutionEnvironmentPlatform = z.infer<typeof ExecutionEnvironmentPlatform>;
+
+/** Empty uses the machine name in the environment descriptor. */
+export const EnvironmentName = TrimmedString.max(64);
 
 export const ThreadEnvMode = forwardCompatibleLiteral(["local", "worktree"]);
 export type ThreadEnvMode = z.infer<typeof ThreadEnvMode>;
@@ -117,6 +122,7 @@ export const ExecutionEnvironmentCapabilities = z.looseObject({
   /** Server keeps `pinned` and `archived` from `project.update`. Older servers drop them. */
   projectOrganization: z.boolean().optional(),
   environmentIcon: z.boolean().optional(),
+  environmentName: z.boolean().optional(),
   requiredWorktreeBootstrap: z.boolean().optional(),
   commandOutputStreaming: z.boolean().optional(),
   ignoredFileListing: z.boolean().optional(),
@@ -220,6 +226,8 @@ export const ExecutionEnvironmentCapabilities = z.looseObject({
   issueTrackerAccounts: z.boolean().optional(),
   previewTunnelSetting: z.boolean().optional(),
   peerLinkPairingCodes: z.boolean().optional(),
+  /** Maximum WebSocket chunk acknowledgement window when the client opts in. */
+  wsAckWindow: PositiveInt.optional(),
 });
 export type ExecutionEnvironmentCapabilities = z.infer<typeof ExecutionEnvironmentCapabilities>;
 
@@ -232,6 +240,8 @@ export const ExecutionEnvironmentDescriptor = z.looseObject({
   orchestrationProtocolVersion: z.number().int().optional(),
   /** Highest migration this server's database holds; absent on older servers. */
   databaseMigration: z.number().int().optional(),
+  /** Absent until the server has measured two days of uptime. */
+  alwaysOn: z.boolean().optional(),
   capabilities: ExecutionEnvironmentCapabilities,
 });
 export type ExecutionEnvironmentDescriptor = z.infer<typeof ExecutionEnvironmentDescriptor>;

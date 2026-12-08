@@ -14,6 +14,7 @@ import { DisabledSkills, McpServerConfig, McpServerName } from "./agentTools.ts"
 import type { AuthEnvironmentScope } from "./auth.ts";
 import { ProviderInstanceId, ProviderSlug, TrimmedNonEmptyString } from "./common.ts";
 import { EasDeviceHosts, SimlockDeviceHosts, SshDeviceHosts } from "./deviceHosts.ts";
+import { EnvironmentName } from "./environment.ts";
 import { ModelSelection } from "./orchestration/model.ts";
 import {
   ProviderInstanceConfig,
@@ -106,6 +107,7 @@ export const ServerSettingsPatch = z
         openai: SettingsSecretValue,
         xai: SettingsSecretValue,
         openrouter: SettingsSecretValue,
+        elevenlabs: SettingsSecretValue,
       })
       .partial(),
     speechModelId: z.string(),
@@ -165,6 +167,7 @@ export const ServerSettingsPatch = z
     providerHealthRefreshInterval: Millis,
     backgroundActivityProfile: BackgroundActivityProfile,
     environmentIcon: EnvironmentMachineKind.nullable(),
+    environmentName: EnvironmentName,
     defaultThreadEnvMode: ThreadEnvMode.nullable(),
     newWorktreesStartFromOrigin: z.boolean(),
     worktreeSubmodules: WorktreeSubmodules.nullable(),

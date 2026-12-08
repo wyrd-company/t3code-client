@@ -133,6 +133,10 @@ export const TerminalSessionSnapshot = z.looseObject({
   label: z.string().max(128),
   updatedAt: z.string(),
   sequence: z.number().int().min(0).optional(),
+  /** The server changes this generation on restart or history clear. */
+  sessionGeneration: TrimmedNonEmptyStringSchema.max(128).optional(),
+  /** True when history contains only output after the requested sequence. */
+  incremental: z.boolean().optional(),
   /** The PTY grid every renderer of this terminal should draw; absent from older servers. */
   cols: TerminalColsSchema.optional(),
   rows: TerminalRowsSchema.optional(),

@@ -155,6 +155,7 @@ export const OrchestrationV2AppThread = z.looseObject({
   autoSettleDisabledAt: IsoDateTime.nullable().optional(),
   pinOrderKey: TrimmedNonEmptyString.nullable().optional(),
   activeOrderKey: TrimmedNonEmptyString.nullable().optional(),
+  activeOrderAt: IsoDateTime.nullable().optional(),
   /** Absent on threads written before tags existed; read as empty. */
   tags: StoredThreadTags.optional(),
   lastVisitedAt: IsoDateTime.nullable().default(null),
