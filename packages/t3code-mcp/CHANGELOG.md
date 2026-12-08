@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.2.1
+
+### Features
+
+- Pass a prior bucket revision to `usage_summary`, request fresh limits for a selected instance in `provider_status`, or resume `server_resource_history` from the latest bucket timestamp. The host-resource tool describes optional mounted disks, byte counts and the T3 storage marker.
+
+### Fixes
+
+- Target stock T3 Code 0.1.15 with orchestration protocol 2 in the companion MCP server and its setup and tool guides.
+
 ## 0.2.0
 
 ### Breaking

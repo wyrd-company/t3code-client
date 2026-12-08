@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.4.12
+
+### Fixes
+
+- Target stock T3 Code 0.1.15 with orchestration protocol 2 in t3c and its setup, pairing and command guides.
+- Type stock T3 Code 0.1.15 compact shell and thread reads, conditional diagnostics and repository queries, sparse settings and keybindings, preview and stream controls, signed HTTP reads, read-aloud, OpenRouter sign-in, and T3 Connect host enrollment. Count-windowed streams acknowledge complete groups of chunks and carry the remainder.
+- Pass `restoreFiles: false` to `checkpoint.rollback` for a `conversationOnly` checkpoint whose provider handoff was delivered inline. For thread handoff, use a Git checkout with a commit and select a destination Git project. Handle ElevenLabs and `composer.sendAndNextThread` in exhaustive cloud speech provider and keybinding command switches. Accept gaps between terminal output sequences. In `device.open`, handle an incomplete Android or iOS device listing as `DeviceOperationError` with reason `request_failed`.
+- Use `usage summary --if-revision` to reuse unchanged usage buckets and `provider status --fresh` to sample limits for a selected instance on T3 Code 0.1.15. The server info guide documents how the effective environment label follows live renames and resets.
+
 ## 0.4.11
 
 ### Fixes

@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.10.0
+
+### Breaking
+
+- TerminalAttachInput no longer declares maxHistoryBytes; use terminal.observe when a typed history limit is needed. In raw subscribeServerConfig compact snapshots, config.settings is optional because sparse replies can omit it. CompactServerConfig is a Zod union, and the shell HTTP snapshot, shell stream item, archived snapshot, family and older-settled replies, bounded thread snapshot, and thread stream item schemas are Zod preprocessors. Code that accessed object-specific schema methods such as .shape must use the underlying object schemas where available, or decode with parse or safeParse. Update exhaustive switches over ShellWatchItem from ShellApi.watch for cursor and thread.patched (sent with acceptShellDeltas); ServerConfigWatchEvent from ServerApi.watchConfig and ServerConfigStreamEvent for discoveryUpdated, settingsPatched and checkStampsUpdated (sent with the corresponding discoveryDeltas, sparseSettings and checkStampDeltas flags); and OrchestrationV2ThreadStreamItem and the thread item in GuestStreamEvent for text-delta (enabled by acceptTextDeltas on thread subscriptions). These union additions affect TypeScript exhaustiveness even without opting in.
+- Pass `restoreFiles: false` to `checkpoint.rollback` for a `conversationOnly` checkpoint whose provider handoff was delivered inline. For thread handoff, use a Git checkout with a commit and select a destination Git project. Handle ElevenLabs and `composer.sendAndNextThread` in exhaustive cloud speech provider and keybinding command switches. Accept gaps between terminal output sequences. In `device.open`, handle an incomplete Android or iOS device listing as `DeviceOperationError` with reason `request_failed`.
+
+### Features
+
+- Type stock T3 Code 0.1.15 compact shell and thread reads, conditional diagnostics and repository queries, sparse settings and keybindings, preview and stream controls, signed HTTP reads, read-aloud, OpenRouter sign-in, and T3 Connect host enrollment. Count-windowed streams acknowledge complete groups of chunks and carry the remainder.
+- Target stock T3 Code 0.1.15 with orchestration protocol 2. The existing settings, pull-request refresh and VCS calls keep their request shapes. Existing Codex setups can expose CLI-owned sign-in and vendor installation. Existing calls type environment naming, ElevenLabs transcription, mounted disks, workflow children, preview opener tabs and other stock response fields.
+
+### Fixes
+
+- Resume shell watches from the last verified replay sequence, including when the server filtered out all replayed rows.
+
 ## 0.9.0
 
 ### Breaking

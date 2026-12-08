@@ -1,6 +1,6 @@
 {
   "name": "@wyrd-company/t3code-mcp",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Complementary MCP tools for T3 Code scheduling, inspection and provider usage.",
   "keywords": [
     "mcp",

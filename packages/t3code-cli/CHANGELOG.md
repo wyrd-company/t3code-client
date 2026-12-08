@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.3.1
+
+### Features
+
+- Use `usage summary --if-revision` to reuse unchanged usage buckets and `provider status --fresh` to sample limits for a selected instance on T3 Code 0.1.15. The server info guide documents how the effective environment label follows live renames and resets.
+
+### Fixes
+
+- Target stock T3 Code 0.1.15 with orchestration protocol 2 in t3c and its setup, pairing and command guides.
+
 ## 0.3.0
 
 ### Breaking
