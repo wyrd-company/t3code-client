@@ -13,7 +13,10 @@ import {
 } from "../common.ts";
 import { OrchestrationV2OlderSettledCount, OrchestrationV2ThreadShell } from "./shell.ts";
 
+import { CompactShellOptions, withShellWire } from "./shellWire.ts";
+
 export const OrchestrationV2GetThreadFamilyInput = z.looseObject({
+  ...CompactShellOptions,
   threadId: ThreadId,
 });
 export type OrchestrationV2GetThreadFamilyInput = z.infer<
@@ -24,10 +27,13 @@ export type OrchestrationV2GetThreadFamilyInput = z.infer<
  * The active threads that share the requested thread's `lineage.rootThreadId`, in any run state.
  * An unknown thread has an empty family; a deleted one still names its root.
  */
-export const OrchestrationV2ThreadFamily = z.looseObject({
-  snapshotSequence: NonNegativeInt,
-  threads: z.array(OrchestrationV2ThreadShell),
-});
+export const OrchestrationV2ThreadFamily = withShellWire(
+  z.looseObject({
+    snapshotSequence: NonNegativeInt,
+    threads: z.array(OrchestrationV2ThreadShell),
+  }),
+  ["threads"],
+);
 export type OrchestrationV2ThreadFamily = z.infer<typeof OrchestrationV2ThreadFamily>;
 
 export const OrchestrationV2GetWorktreeThreadIdsInput = z.looseObject({
@@ -51,6 +57,7 @@ export const OrchestrationV2OlderSettledCursor = z.looseObject({
 export type OrchestrationV2OlderSettledCursor = z.infer<typeof OrchestrationV2OlderSettledCursor>;
 
 export const OrchestrationV2GetOlderSettledThreadsInput = z.looseObject({
+  ...CompactShellOptions,
   before: OrchestrationV2OlderSettledCursor,
   /** Every project when absent. */
   projectIds: z.array(ProjectId).optional(),
@@ -65,11 +72,14 @@ export type OrchestrationV2GetOlderSettledThreadsInput = z.infer<
  * Older settled threads below the cursor, newest settle first. A `limit: 0` read fills `counts`
  * instead, per project. A cursor without an id is strict.
  */
-export const OrchestrationV2OlderSettledThreadsPage = z.looseObject({
-  snapshotSequence: NonNegativeInt,
-  threads: z.array(OrchestrationV2ThreadShell),
-  counts: z.array(OrchestrationV2OlderSettledCount),
-});
+export const OrchestrationV2OlderSettledThreadsPage = withShellWire(
+  z.looseObject({
+    snapshotSequence: NonNegativeInt,
+    threads: z.array(OrchestrationV2ThreadShell),
+    counts: z.array(OrchestrationV2OlderSettledCount),
+  }),
+  ["threads", "counts"],
+);
 export type OrchestrationV2OlderSettledThreadsPage = z.infer<
   typeof OrchestrationV2OlderSettledThreadsPage
 >;

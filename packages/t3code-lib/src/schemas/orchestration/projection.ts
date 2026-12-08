@@ -27,6 +27,7 @@ import {
   OrchestrationV2RunAttempt,
   OrchestrationV2Subagent,
 } from "./runs.ts";
+import { withThreadIdTable } from "./threadWire.ts";
 import { OrchestrationV2AppThread } from "./thread.ts";
 import { OrchestrationV2ProjectedTurnItems, OrchestrationV2TurnItems } from "./turnItems.ts";
 
@@ -72,20 +73,25 @@ export type OrchestrationV2ThreadDetailSnapshot = z.infer<
 >;
 
 /** A bounded cold open: full control-plane arrays with a recent window of timeline rows. */
-export const OrchestrationV2ThreadBoundedSnapshot = z.looseObject({
-  snapshotSequence: NonNegativeInt,
-  projection: OrchestrationV2ThreadProjection,
-  historyCursor: TrimmedNonEmptyString.nullable(),
-  hasMoreHistory: z.boolean(),
-  latestLocalTurnOrdinal: NonNegativeInt.nullable(),
-  turnItemsOmitLocalVisible: z.literal(true).optional(),
-});
+export const OrchestrationV2ThreadBoundedSnapshot = withThreadIdTable(
+  z.looseObject({
+    snapshotSequence: NonNegativeInt,
+    projection: OrchestrationV2ThreadProjection,
+    historyCursor: TrimmedNonEmptyString.nullable(),
+    hasMoreHistory: z.boolean(),
+    latestLocalTurnOrdinal: NonNegativeInt.nullable(),
+    turnItemsOmitLocalVisible: z.literal(true).optional(),
+  }),
+  "projection",
+);
 export type OrchestrationV2ThreadBoundedSnapshot = z.infer<
   typeof OrchestrationV2ThreadBoundedSnapshot
 >;
 
 /** An older timeline page for progressive history. Rows are chronological. */
 export const OrchestrationV2ThreadHistoryPage = z.looseObject({
+  deferredTurn: z.literal(true).optional(),
+  messages: z.array(OrchestrationV2ConversationMessage).optional(),
   detached: z.literal(true).optional(),
   hasEarlierUserMessage: z.literal(true).optional(),
   subagents: z.array(OrchestrationV2Subagent).optional(),
@@ -94,6 +100,10 @@ export const OrchestrationV2ThreadHistoryPage = z.looseObject({
   nextCursor: TrimmedNonEmptyString.nullable(),
   hasMoreHistory: z.boolean(),
 });
+export const OrchestrationV2ThreadHistoryWirePage = withThreadIdTable(
+  OrchestrationV2ThreadHistoryPage,
+  "root",
+);
 export type OrchestrationV2ThreadHistoryPage = z.infer<typeof OrchestrationV2ThreadHistoryPage>;
 
 /** The thread's visible timeline in one read, for handing a conversation to another reader. */

@@ -81,6 +81,8 @@ export interface T3ClientOptions {
   readonly backoff?: BackoffPolicy;
   /** Defaults to 5,000 ms. */
   readonly pingIntervalMs?: number;
+  /** Ask a supporting server to release up to this many count-windowed chunks per Ack (1–4). */
+  readonly ackWindow?: number;
   /** Defaults to 3 missed pongs. */
   readonly missedPongLimit?: number;
   /** Bounds the WebSocket handshake; absent means no open timeout. */
@@ -138,10 +140,21 @@ export class T3Client {
     });
 
     const socketAuth = options.socketAuth ?? "ticket";
+    const ackWindow = options.ackWindow ?? 1;
+    if (!Number.isInteger(ackWindow) || ackWindow < 1 || ackWindow > 4) {
+      throw new T3PreconditionError("ackWindow must be an integer from 1 through 4.");
+    }
+    let negotiatedAckWindow = 1;
     this.#socket = new SocketTransport({
       // Every attempt loads the credential, which also primes `auth.scopesSync()`.
       url: async () => {
         const url = socketUrl(options);
+        if (ackWindow > 1) {
+          const descriptor = await this.auth.descriptor();
+          negotiatedAckWindow = Math.min(ackWindow, descriptor.capabilities?.wsAckWindow ?? 1);
+          if (negotiatedAckWindow > 1)
+            url.searchParams.set("ackWindow", String(negotiatedAckWindow));
+        }
         if (socketAuth === "ticket") {
           // Only a ticket minted for the RPC use is bound to the key; a bare ticket is not.
           const { accessToken, dpopKey: key } = await this.auth.requestCredential();
@@ -181,10 +194,10 @@ export class T3Client {
     this.auth.onCredentialsChange((change) => {
       if (change === "replacement") this.#socket.reconnect();
     });
-    this.#connection = new RpcConnection(
-      this.#socket,
-      options.logger === undefined ? {} : { logger: options.logger },
-    );
+    this.#connection = new RpcConnection(this.#socket, {
+      getAckWindow: () => negotiatedAckWindow,
+      ...(options.logger === undefined ? {} : { logger: options.logger }),
+    });
     this.rpc = new RpcClient(this.#connection, rpcMethods, {
       getScopes: () => this.auth.scopesSync(),
       ...(options.logger === undefined ? {} : { logger: options.logger }),
@@ -227,7 +240,8 @@ export class T3Client {
   /**
    * Attach to a tab that runs in the server's browser, with a new ticket for the
    * `media` use. Each viewer is its own socket, and `close()` of this client does not
-   * end it. The server opens the socket once it has attached the viewer. On T3 Code 0.1.9 a
+   * end it. Start with `paused: true` to defer image frames, and send `resume` or `pause`
+   * on the viewer to change frame delivery. The server opens the socket once it has attached the viewer. On T3 Code 0.1.9 a
    * viewer opened while a new tab loads its first page can fail to open, and later viewers of
    * that tab wait behind it: open one after `preview.list` reports the tab's `navStatus` as
    * `Success`, and pass a `signal` to give up on one that does not open.

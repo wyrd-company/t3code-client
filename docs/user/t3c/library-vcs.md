@@ -73,7 +73,7 @@ whitespace; the root is omitted when the server cannot resolve it.
 
 ```ts
 status(
-    input: RpcPayload<RpcMethods, "vcs.refreshStatus">,
+    input: RpcPayload<RpcMethods, "vcs.refreshStatus"> & { omitResult?: false | undefined },
     signal?: AbortSignal,
   ): Promise<RpcSuccess<RpcMethods, "vcs.refreshStatus">>;
 ```

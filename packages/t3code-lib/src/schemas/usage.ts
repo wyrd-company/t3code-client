@@ -166,6 +166,8 @@ export const UsageSummaryInput = z.looseObject({
   provisional: z.boolean().optional(),
   maxStaleMs: NonNegativeInt.optional(),
   modelFilter: UsageModelFilter.optional(),
+  /** Reuse cached buckets when the server still has this revision. */
+  ifRevision: TrimmedNonEmptyString.optional(),
 });
 export type UsageSummaryInput = z.infer<typeof UsageSummaryInput>;
 
@@ -181,6 +183,8 @@ export const UsageSummary = z.looseObject({
   contractVersion: z.number(),
   /** A digest of the bucket payload, when available. */
   revision: TrimmedNonEmptyString.optional(),
+  /** A matching revision leaves buckets empty. */
+  notModified: z.literal(true).optional(),
   readAt: z.string(),
   timeZone: TrimmedNonEmptyString,
   sinceDay: UsageDay,

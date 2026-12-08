@@ -67,6 +67,16 @@ describe("PreviewViewer", () => {
     expect(socket.sent).toEqual([JSON.stringify({ type: "ack" }), JSON.stringify({ type: "ack" })]);
   });
 
+  it("sends frame pause and resume without taking tab control", async () => {
+    const { viewer, socket } = await opened();
+    viewer.send({ type: "pause" });
+    viewer.send({ type: "resume" });
+    expect(socket.sent.map((frame) => JSON.parse(String(frame)))).toEqual([
+      { type: "pause" },
+      { type: "resume" },
+    ]);
+  });
+
   it("uses the full host setup command sent before the compact close reason", async () => {
     const { viewer, socket } = await opened();
     const hostSetup = { need: "libraries", command: "sample command with details" };

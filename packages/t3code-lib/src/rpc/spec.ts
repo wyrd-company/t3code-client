@@ -22,6 +22,8 @@ export interface RpcMethodSpec<Payload = unknown, Success = unknown> {
   payloadScopes?(payload: Payload): readonly AuthEnvironmentScope[];
   /** The scope the server requires for this payload, in place of `scope`. */
   scopeForPayload?(payload: Payload): AuthEnvironmentScope;
+  /** A legacy reply schema for callers that omit the named opt-in flag. */
+  readonly defaultReply?: { readonly flag: string; readonly schema: z.ZodType };
 }
 
 /** Effect's JSON codec encodes Schema.Void as null; callers still receive void. */
@@ -43,8 +45,27 @@ export type StreamMethodName<Table extends RpcMethodTable> = {
 export type RpcPayload<Table extends RpcMethodTable, M extends keyof Table> =
   Table[M] extends RpcMethodSpec<infer P, unknown> ? P : never;
 
-export type RpcSuccess<Table extends RpcMethodTable, M extends keyof Table> =
+type WireSuccess<Table extends RpcMethodTable, M extends keyof Table> =
   Table[M] extends RpcMethodSpec<unknown, infer S> ? S : never;
+
+/** Result of a default request. Pass the request type for opt-in replies. */
+export type RpcSuccess<
+  Table extends RpcMethodTable,
+  M extends keyof Table,
+  Payload = never,
+> = Table[M] extends {
+  readonly defaultReply: { readonly flag: infer Flag; readonly schema: z.ZodType<infer Default> };
+}
+  ? [Payload] extends [never]
+    ? Default
+    : Payload extends unknown
+      ? Flag extends keyof Payload
+        ? true extends Payload[Flag]
+          ? WireSuccess<Table, M>
+          : Default
+        : Default
+      : never
+  : WireSuccess<Table, M>;
 
 export function defineMethod<Payload, Success, const Stream extends boolean>(spec: {
   readonly payload: z.ZodType<Payload, unknown>;
@@ -55,4 +76,35 @@ export function defineMethod<Payload, Success, const Stream extends boolean>(spe
   scopeForPayload?(payload: Payload): AuthEnvironmentScope;
 }): RpcMethodSpec<Payload, Success> & { readonly stream: Stream } {
   return spec;
+}
+
+export function defineOptInMethod<
+  Payload,
+  Success,
+  Default,
+  const Stream extends boolean,
+  const Flag extends keyof Payload & string,
+>(spec: {
+  readonly payload: z.ZodType<Payload, unknown>;
+  readonly success: z.ZodType<Success, unknown>;
+  readonly stream: Stream;
+  readonly scope: AuthEnvironmentScope;
+  payloadScopes?(payload: Payload): readonly AuthEnvironmentScope[];
+  scopeForPayload?(payload: Payload): AuthEnvironmentScope;
+  readonly defaultReply: { readonly flag: Flag; readonly schema: z.ZodType<Default, unknown> };
+}): RpcMethodSpec<Payload, Success> & {
+  readonly stream: Stream;
+  readonly defaultReply: { readonly flag: Flag; readonly schema: z.ZodType<Default, unknown> };
+} {
+  return spec;
+}
+
+export function replySchema(spec: RpcMethodSpec, payload: unknown): z.ZodType {
+  const fallback = spec.defaultReply;
+  if (fallback === undefined) return spec.success;
+  return typeof payload === "object" &&
+    payload !== null &&
+    Reflect.get(payload, fallback.flag) === true
+    ? spec.success
+    : fallback.schema;
 }

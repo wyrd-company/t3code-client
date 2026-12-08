@@ -43,7 +43,7 @@ export class VcsApi {
    * `localOnly` refreshes only the local state and does not contact the remote.
    */
   status(
-    input: RpcPayload<RpcMethods, "vcs.refreshStatus">,
+    input: RpcPayload<RpcMethods, "vcs.refreshStatus"> & { omitResult?: false | undefined },
     signal?: AbortSignal,
   ): Promise<RpcSuccess<RpcMethods, "vcs.refreshStatus">> {
     return this.rpc.call("vcs.refreshStatus", input, signal);

@@ -219,7 +219,11 @@ for an async question the run can keep working past. Older servers can omit
 it. Reading this metadata does not answer a request or change run behavior.
 Linked pull request snapshot authors carry optional boolean <code>isBot</code> through
 shell snapshots and updates. True, false, omission and unknown actor metadata
-survive; malformed values fail decoding. This metadata does not grant permissions.</p>
+survive; malformed values fail decoding. This metadata does not grant permissions.
+To request compact rows, use <code>orchestration.shellSnapshot</code> with <code>compactShell: &quot;1&quot;</code> and
+<code>compactIds: &quot;1&quot;</code>. The library restores omitted defaults and interned IDs. On the typed
+<code>orchestration.subscribeShell</code> stream, <code>acceptShellDeltas</code> enables <code>cursor</code> and <code>thread.patched</code>.
+Merge patch fields into the cached row, and use the cursor to advance the replay position.</p>
 </dd>
 <dt><a href="#RequestsApi">RequestsApi</a></dt>
 <dd><p>The approvals and questions a server&#39;s threads hold pending, as one read-only watch over the
@@ -1100,7 +1104,8 @@ Pending approvals and questions across every thread, read-only.
 
 Attach to a tab that runs in the server's browser, with a new ticket for the
 `media` use. Each viewer is its own socket, and `close()` of this client does not
-end it. The server opens the socket once it has attached the viewer. On T3 Code 0.1.9 a
+end it. Start with `paused: true` to defer image frames, and send `resume` or `pause`
+on the viewer to change frame delivery. The server opens the socket once it has attached the viewer. On T3 Code 0.1.9 a
 viewer opened while a new tab loads its first page can fail to open, and later viewers of
 that tab wait behind it: open one after `preview.list` reports the tab's `navStatus` as
 `Success`, and pass a `signal` to give up on one that does not open.
@@ -2557,6 +2562,10 @@ it. Reading this metadata does not answer a request or change run behavior.
 Linked pull request snapshot authors carry optional boolean `isBot` through
 shell snapshots and updates. True, false, omission and unknown actor metadata
 survive; malformed values fail decoding. This metadata does not grant permissions.
+To request compact rows, use `orchestration.shellSnapshot` with `compactShell: "1"` and
+`compactIds: "1"`. The library restores omitted defaults and interned IDs. On the typed
+`orchestration.subscribeShell` stream, `acceptShellDeltas` enables `cursor` and `thread.patched`.
+Merge patch fields into the cached row, and use the cursor to advance the replay position.
 
 **Kind**: global class
 
@@ -3349,7 +3358,7 @@ whitespace; the root is omitted when the server cannot resolve it.
 
 ```ts
 status(
-    input: RpcPayload<RpcMethods, "vcs.refreshStatus">,
+    input: RpcPayload<RpcMethods, "vcs.refreshStatus"> & { omitResult?: false | undefined },
     signal?: AbortSignal,
   ): Promise<RpcSuccess<RpcMethods, "vcs.refreshStatus">>;
 ```
@@ -4202,11 +4211,14 @@ has(method: string): method is keyof Table & string;
 Validate a typed unary payload and decode its result.
 
 ```ts
-async call<M extends UnaryMethodName<Table>>(
+async call<
+    M extends UnaryMethodName<Table>,
+    P extends RpcPayload<Table, M> = RpcPayload<Table, M>,
+  >(
     method: M,
-    payload: RpcPayload<Table, M>,
+    payload: P & RpcPayload<Table, M>,
     signal?: AbortSignal,
-  ): Promise<RpcSuccess<Table, M>>;
+  ): Promise<RpcSuccess<Table, M, P>>;
 ```
 
 **Kind**: instance method of [<code>RpcClient</code>](#RpcClient)  
@@ -4217,11 +4229,11 @@ async call<M extends UnaryMethodName<Table>>(
 Stream decoded values; malformed items are yielded as decode errors.
 
 ```ts
-stream<M extends StreamMethodName<Table>>(
+stream<M extends StreamMethodName<Table>, P extends RpcPayload<Table, M> = RpcPayload<Table, M>>(
     method: M,
-    payload: RpcPayload<Table, M>,
+    payload: P & RpcPayload<Table, M>,
     options?: RpcStreamOptions,
-  ): AsyncIterable<StreamItem<RpcSuccess<Table, M>>>;
+  ): AsyncIterable<StreamItem<RpcSuccess<Table, M, P>>>;
 ```
 
 **Kind**: instance method of [<code>RpcClient</code>](#RpcClient)  

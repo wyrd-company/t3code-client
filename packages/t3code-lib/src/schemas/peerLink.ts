@@ -106,6 +106,12 @@ export const PeerLinkThreadInput = z.looseObject({
 });
 export type PeerLinkThreadInput = z.infer<typeof PeerLinkThreadInput>;
 
+export const PeerLinkSubscribeThreadInput = PeerLinkThreadInput.extend({
+  acceptCompactTurnItems: z.boolean().optional(),
+  acceptDedupedBodies: z.boolean().optional(),
+});
+export type PeerLinkSubscribeThreadInput = z.infer<typeof PeerLinkSubscribeThreadInput>;
+
 export const PeerLinkThreadHistoryInput = z.looseObject({
   ...PeerLinkThreadInput.shape,
   /** The `historyCursor` of the snapshot or of the page before. */

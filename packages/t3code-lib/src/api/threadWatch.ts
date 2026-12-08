@@ -120,6 +120,7 @@ async function* run(
           yield value;
           continue;
         }
+        if (value.kind !== "event") continue;
         if (afterSequence !== undefined && value.sequence <= afterSequence) continue; // replay overlap
         afterSequence = value.sequence;
         yield { kind: "event", sequence: value.sequence, event: value.event };

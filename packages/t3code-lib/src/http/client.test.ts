@@ -89,8 +89,7 @@ describe("HttpRouteClient", () => {
     await expect(
       routes.call("orchestration.threadBoundedSnapshot", {
         params: { threadId: threadId("thread-1") },
-        // The compact id wire form is not offered.
-        query: { compactIds: "1" } as never,
+        query: { compactIds: "invalid" } as never,
       }),
     ).rejects.toBeInstanceOf(T3PreconditionError);
     await expect(

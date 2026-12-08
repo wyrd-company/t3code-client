@@ -16,10 +16,10 @@ import {
   PeerLinkRequestAnswerInput,
   PeerLinkSummary,
   PeerLinkThreadHistoryInput,
-  PeerLinkThreadInput,
+  PeerLinkSubscribeThreadInput,
   PeerLinkThreadItemInput,
 } from "../../schemas/peerLink.ts";
-import { OrchestrationV2ThreadHistoryPage } from "../../schemas/orchestration/projection.ts";
+import { OrchestrationV2ThreadHistoryWirePage } from "../../schemas/orchestration/projection.ts";
 import {
   OrchestrationV2GetTurnItemResult,
   OrchestrationV2ThreadStreamItem,
@@ -60,14 +60,14 @@ export const peerLinksMethods = {
   }),
   /** A linked environment's thread, read as this one's own are: the same stream items. */
   "peerLinks.subscribeThread": defineMethod({
-    payload: PeerLinkThreadInput,
+    payload: PeerLinkSubscribeThreadInput,
     success: OrchestrationV2ThreadStreamItem,
     stream: true,
     scope: "orchestration:read",
   }),
   "peerLinks.threadHistoryPage": defineMethod({
     payload: PeerLinkThreadHistoryInput,
-    success: OrchestrationV2ThreadHistoryPage,
+    success: OrchestrationV2ThreadHistoryWirePage,
     stream: false,
     scope: "orchestration:read",
   }),

@@ -28,6 +28,8 @@ import {
   PullRequestPreview,
   PullRequestReactionInput,
   PullRequestRef,
+  PullRequestRefreshSignal,
+  PullRequestSubscribeRefreshesInput,
   PullRequestReportStateInput,
   PullRequestReviewerCandidateList,
   PullRequestReviewerCandidatesInput,
@@ -46,7 +48,7 @@ import {
   PullRequestThreadResolutionInput,
   PullRequestUpdateInput,
 } from "../../schemas/pullRequests.ts";
-import { VoidSuccess, defineMethod } from "../spec.ts";
+import { VoidSuccess, defineMethod, defineOptInMethod } from "../spec.ts";
 
 /** A write that the server sends to the host with its own credential. */
 const hostWrite = <Payload extends z.ZodType>(payload: Payload) =>
@@ -178,9 +180,10 @@ export const pullRequestsMethods = {
     scope: "orchestration:read",
   }),
   /** Each item is a new refresh revision, after which a caller reads again. No item until the first. */
-  "pullRequests.subscribeRefreshes": defineMethod({
-    payload: z.looseObject({}),
-    success: NonNegativeInt,
+  "pullRequests.subscribeRefreshes": defineOptInMethod({
+    payload: PullRequestSubscribeRefreshesInput,
+    success: PullRequestRefreshSignal,
+    defaultReply: { flag: "scoped", schema: NonNegativeInt },
     stream: true,
     scope: "orchestration:read",
   }),

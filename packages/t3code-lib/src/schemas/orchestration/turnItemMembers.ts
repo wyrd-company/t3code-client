@@ -88,6 +88,7 @@ export const OrchestrationV2TurnItemMembers = [
     ...base,
     ...OrchestrationV2CreationFields,
     type: z.literal("user_message"),
+    textOmitted: z.literal(true).optional(),
     messageId: MessageId,
     scheduledTaskId: ScheduledTaskId.optional(),
     senderThreadId: ThreadId.optional(),
@@ -104,6 +105,7 @@ export const OrchestrationV2TurnItemMembers = [
   z.looseObject({
     ...base,
     type: z.literal("assistant_message"),
+    textOmitted: z.literal(true).optional(),
     /** Where the text stands in the turn. Absent from older servers and some providers. */
     phase: forwardCompatibleLiteral(["commentary", "partial_answer", "final_answer"]).optional(),
     /** The provider sent this mid-turn, apart from the turn's answer. */
@@ -116,6 +118,7 @@ export const OrchestrationV2TurnItemMembers = [
   z.looseObject({
     ...base,
     type: z.literal("reasoning"),
+    textOmitted: z.literal(true).optional(),
     text: z.string(),
     streaming: z.boolean(),
   }),
@@ -193,6 +196,7 @@ export const OrchestrationV2TurnItemMembers = [
   z.looseObject({
     ...base,
     type: z.literal("checkpoint"),
+    filesOmitted: z.literal(true).optional(),
     checkpointId: CheckpointId,
     scopeId: CheckpointScopeId,
     files: z.array(
@@ -290,6 +294,8 @@ export const OrchestrationV2TurnItemMembers = [
   z.looseObject({
     ...base,
     type: z.literal("subagent"),
+    promptOmitted: z.literal(true).optional(),
+    resultOmitted: z.literal(true).optional(),
     subagentId: NodeId,
     origin: forwardCompatibleLiteral(["provider_native", "app_owned"]),
     driver: ProviderDriverKind,

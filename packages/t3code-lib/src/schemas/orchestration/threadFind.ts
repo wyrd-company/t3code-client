@@ -4,10 +4,18 @@
 // ---
 /** Find within one thread: `orchestration.searchThread` and its streaming form. */
 import { z } from "zod";
-import { NonNegativeInt, RunId, ThreadId, TrimmedNonEmptyString } from "../common.ts";
+import {
+  NonNegativeInt,
+  ProviderInstanceId,
+  RunId,
+  ThreadId,
+  TrimmedNonEmptyString,
+} from "../common.ts";
 
 export const OrchestrationV2SearchThreadInput = z.looseObject({
   threadId: ThreadId,
+  /** Use this provider catalog when skills are omitted. Defaults to the thread provider. */
+  providerInstanceId: ProviderInstanceId.optional(),
   /** Skill labels the client displays, so a query matches custom display names. */
   skills: z
     .array(

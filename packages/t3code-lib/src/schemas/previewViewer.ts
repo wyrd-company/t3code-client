@@ -28,6 +28,8 @@ export const PreviewViewerTarget = z.strictObject({
   quality: z.number().int().min(1).max(100).optional(),
   /** `false` only watches. A session without `preview:operate` also only watches. */
   interactive: z.boolean().optional(),
+  /** Open without receiving frames until this viewer resumes. */
+  paused: z.boolean().optional(),
 });
 export type PreviewViewerTarget = z.infer<typeof PreviewViewerTarget>;
 
@@ -35,8 +37,10 @@ export type PreviewViewerTarget = z.infer<typeof PreviewViewerTarget>;
 const Modifiers = z.number().int().min(0).max(15);
 const point = { x: z.number(), y: z.number() } as const;
 
-/** What a viewer sends. The server drops input from a viewer that only watches. */
+/** Pause and resume control this viewer’s frames. Tab interaction requires preview:operate. */
 export const PreviewViewerInput = z.discriminatedUnion("type", [
+  z.strictObject({ type: z.literal("pause") }),
+  z.strictObject({ type: z.literal("resume") }),
   z.strictObject({ type: z.literal("takeControl") }),
   z.strictObject({ type: z.literal("releaseControl") }),
   z.strictObject({

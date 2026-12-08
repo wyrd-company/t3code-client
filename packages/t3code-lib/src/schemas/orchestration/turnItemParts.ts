@@ -36,6 +36,15 @@ export type OrchestrationV2TurnItemStatus = z.infer<typeof OrchestrationV2TurnIt
 
 /** Fields every turn item carries, whatever its `type`. */
 export const OrchestrationV2TurnItemBaseFields = {
+  /** Expand this folded range by reading history with the cursor and view work. */
+  deferredWork: z
+    .looseObject({
+      cursor: TrimmedNonEmptyString,
+      itemCount: PositiveInt,
+      lastOrdinal: NonNegativeInt,
+      deferredTurn: z.literal(true).optional(),
+    })
+    .optional(),
   toolNonExecutionKind: z.string().optional(),
   toolSurface: ToolActivitySurface.optional(),
   toolIcon: ToolActivityIcon.optional(),

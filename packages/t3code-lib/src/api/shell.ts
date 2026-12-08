@@ -83,6 +83,10 @@ export function loadShellSnapshot(
  * Linked pull request snapshot authors carry optional boolean `isBot` through
  * shell snapshots and updates. True, false, omission and unknown actor metadata
  * survive; malformed values fail decoding. This metadata does not grant permissions.
+ * To request compact rows, use `orchestration.shellSnapshot` with `compactShell: "1"` and
+ * `compactIds: "1"`. The library restores omitted defaults and interned IDs. On the typed
+ * `orchestration.subscribeShell` stream, `acceptShellDeltas` enables `cursor` and `thread.patched`.
+ * Merge patch fields into the cached row, and use the cursor to advance the replay position.
  */
 export class ShellApi {
   readonly http: HttpTransport;

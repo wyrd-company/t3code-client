@@ -51,6 +51,8 @@ needs a command before its browser can start (`hostSetup`). A session without
 what it sends, and its `control` messages have `canOperate: false`. Only the viewer in
 control can answer a file picker.
 
+Open the viewer with `paused: true` to receive its control messages before it sends JPEGs. Use `viewer.send({ type: "resume" })` to receive frames, and send `{ type: "pause" }` to suspend them while keeping the viewer open. Pause and resume apply to this viewer and work with `orchestration:read`. Sending input to the tab needs `preview:operate`.
+
 On 0.1.14, a `hostSetup` message carries the full command. The same details are available on `viewer.closed`, including when the socket’s close reason carries a shorter command.
 
 `subscribePreviewEvents` follows every tab, and `subscribeDiscoveredLocalServers` the

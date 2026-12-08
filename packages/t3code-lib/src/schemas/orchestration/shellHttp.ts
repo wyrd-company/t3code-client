@@ -4,16 +4,19 @@
 // ---
 /** The HTTP shell snapshot route's answers, `GET /api/orchestration/shell`. */
 import { z } from "zod";
+import { withShellWire } from "./shellWire.ts";
 import { OrchestrationV2ShellSnapshot } from "./shell.ts";
 
 /**
  * The HTTP shell snapshot. `projectIdentities` names the projects' repository identities; send it
  * back as `knownProjectIdentities` when subscribing from this snapshot's cursor.
  */
-export const OrchestrationV2ShellHttpSnapshot = z.looseObject({
-  ...OrchestrationV2ShellSnapshot.shape,
-  projectIdentities: z.string().optional(),
-});
+export const OrchestrationV2ShellHttpSnapshot = withShellWire(
+  z.looseObject({
+    ...OrchestrationV2ShellSnapshot.shape,
+    projectIdentities: z.string().optional(),
+  }),
+);
 export type OrchestrationV2ShellHttpSnapshot = z.infer<typeof OrchestrationV2ShellHttpSnapshot>;
 
 /**

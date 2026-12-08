@@ -16,6 +16,7 @@ import {
   TrimmedString,
   TurnItemId,
   forwardCompatibleLiteral,
+  isUnknownVariant,
   taggedUnionWithUnknown,
 } from "../common.ts";
 import { ChatAttachment } from "./attachments.ts";
@@ -30,6 +31,8 @@ import {
 import { OrchestrationV2ThreadProjection } from "./projection.ts";
 import { OrchestrationV2ThreadLaunchWorkspaceStrategy } from "./runs.ts";
 import { OrchestrationV2ThreadShell } from "./shell.ts";
+import { OrchestrationV2ThreadTextDelta, withThreadIdTable } from "./threadWire.ts";
+export { OrchestrationV2ThreadTextDelta } from "./threadWire.ts";
 import { OrchestrationV2TurnItem } from "./turnItems.ts";
 
 export const OrchestrationV2SubscribeThreadInput = z.looseObject({
@@ -40,6 +43,13 @@ export const OrchestrationV2SubscribeThreadInput = z.looseObject({
   requestCompletionMarker: z.boolean().optional(),
   /** Allows the snapshot to be a bounded, pageable history window. */
   acceptBoundedSnapshot: z.boolean().optional(),
+  acceptDeferredWork: z.boolean().optional(),
+  acceptDeferredTurns: z.boolean().optional(),
+  acceptDedupedBodies: z.boolean().optional(),
+  acceptCompactIds: z.boolean().optional(),
+  acceptTextDeltas: z.boolean().optional(),
+  acceptCompactItemBodies: z.boolean().optional(),
+  acceptPrunedOffWindowMessages: z.boolean().optional(),
   /** Allows a bounded snapshot to omit turn items that repeat local visible rows. */
   acceptCompactTurnItems: z.boolean().optional(),
 });
@@ -47,7 +57,7 @@ export type OrchestrationV2SubscribeThreadInput = z.infer<
   typeof OrchestrationV2SubscribeThreadInput
 >;
 
-export const OrchestrationV2ThreadStreamItem = taggedUnionWithUnknown("kind", [
+const ThreadStreamBase = taggedUnionWithUnknown("kind", [
   z.looseObject({ kind: z.literal("synchronized") }),
   z.looseObject({
     kind: z.literal("snapshot"),
@@ -63,7 +73,12 @@ export const OrchestrationV2ThreadStreamItem = taggedUnionWithUnknown("kind", [
     sequence: NonNegativeInt,
     event: OrchestrationV2DomainEvent,
   }),
-]);
+]).refine((item) => !isUnknownVariant<"kind">(item) || item.raw.kind !== "text-delta");
+
+export const OrchestrationV2ThreadStreamItem = withThreadIdTable(
+  z.union([OrchestrationV2ThreadTextDelta, ThreadStreamBase]),
+  "stream",
+);
 export type OrchestrationV2ThreadStreamItem = z.infer<typeof OrchestrationV2ThreadStreamItem>;
 
 export const OrchestrationV2DispatchCommandResult = z.looseObject({ sequence: NonNegativeInt });
@@ -73,7 +88,34 @@ export type OrchestrationV2DispatchCommandResult = z.infer<
 export const DispatchResult = OrchestrationV2DispatchCommandResult;
 export type DispatchResult = OrchestrationV2DispatchCommandResult;
 
-export const OrchestrationV2GetThreadProjectionInput = z.looseObject({ threadId: ThreadId });
+/** Requested records arrive beside the thread, with unrequested record arrays empty. */
+export const OrchestrationV2GetThreadProjectionInput = z.looseObject({
+  threadId: ThreadId,
+  acceptPrunedOffWindowMessages: z.boolean().optional(),
+  fields: z
+    .array(
+      z.enum([
+        "runs",
+        "attempts",
+        "nodes",
+        "subagents",
+        "providerSessions",
+        "providerThreads",
+        "providerTurns",
+        "runtimeRequests",
+        "messages",
+        "plans",
+        "turnItems",
+        "checkpointScopes",
+        "checkpoints",
+        "contextHandoffs",
+        "contextTransfers",
+      ]),
+    )
+    .optional(),
+  subagentId: NodeId.optional(),
+  omitCheckpointFiles: z.boolean().optional(),
+});
 export type OrchestrationV2GetThreadProjectionInput = z.infer<
   typeof OrchestrationV2GetThreadProjectionInput
 >;

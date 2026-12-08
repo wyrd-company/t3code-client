@@ -26,6 +26,13 @@ import { ManagedPolicySummary } from "./managedPolicy.ts";
 import { HostPressure } from "./hostPressure.ts";
 import { ModelCapabilityProfiles, ServerProviders } from "./provider.ts";
 import { ServerConfigProviderStatusDeltasPayload } from "./providerDelta.ts";
+import {
+  SparseServerSettings,
+  SparseServerSettingsReply,
+  ServerConfigStreamCheckStampsUpdatedEvent,
+  ServerConfigStreamSettingsPatchedEvent,
+} from "./settingsWire.ts";
+export * from "./settingsWire.ts";
 import { UsageModelFilter } from "./usage.ts";
 import { UsageLimitSourceSnapshots } from "./usageLimitSources.ts";
 
@@ -171,6 +178,16 @@ export const ServerSettings = z.looseObject({
   workflowSkippedRunsKept: NonNegativeInt.optional(),
 });
 export type ServerSettings = z.infer<typeof ServerSettings>;
+const FullServerSettingsUpdateResult = ServerSettings.refine(
+  (settings) => settings["_tag"] !== "SparseServerSettings",
+  { message: "Expected a full settings reply." },
+);
+export { FullServerSettingsUpdateResult };
+export const ServerSettingsUpdateResult = z.union([
+  SparseServerSettingsReply,
+  FullServerSettingsUpdateResult,
+]);
+export type ServerSettingsUpdateResult = z.infer<typeof ServerSettingsUpdateResult>;
 
 /** The boolean `T3CODE_FEATURE_FLAGS` a server started with. Unset flags are off. */
 export const ServerFeatureFlags = z.looseObject({
@@ -275,6 +292,7 @@ export type ServerConfigStreamEnvironmentThemesUpdatedEvent = z.infer<
 export const ServerConfigKeybindingsUpdatedPayload = z.looseObject({
   keybindings: ResolvedKeybindingsConfig,
   issues: ServerConfigIssues,
+  overridesOnly: z.literal(true).optional(),
 });
 export type ServerConfigKeybindingsUpdatedPayload = z.infer<
   typeof ServerConfigKeybindingsUpdatedPayload
@@ -341,9 +359,17 @@ export const ServerConfigStreamUsageLimitSourcesUpdatedEvent = z.looseObject({
 export type ServerConfigStreamUsageLimitSourcesUpdatedEvent = z.infer<
   typeof ServerConfigStreamUsageLimitSourcesUpdatedEvent
 >;
-export const CompactServerConfig = ServerConfig.extend({
+const CompactServerConfigFull = ServerConfig.extend({
   modelCapabilityProfiles: ModelCapabilityProfiles.optional(),
+  keybindingsOverridesOnly: z.literal(true).optional(),
 });
+export const CompactServerConfig = z.union([
+  CompactServerConfigFull.extend({ sparseSettings: SparseServerSettings.optional() }),
+  CompactServerConfigFull.extend({
+    settings: ServerSettings.optional(),
+    sparseSettings: SparseServerSettings,
+  }),
+]);
 export type CompactServerConfig = z.infer<typeof CompactServerConfig>;
 
 export const ServerConfigStreamCompactSnapshotEvent = z.looseObject({
@@ -364,6 +390,21 @@ export type ServerConfigStreamHostPressureUpdatedEvent = z.infer<
   typeof ServerConfigStreamHostPressureUpdatedEvent
 >;
 
+export const ServerConfigStreamDiscoveryUpdatedEvent = z.looseObject({
+  version: z.literal(1),
+  type: z.literal("discoveryUpdated"),
+  payload: ServerConfig.pick({
+    availableEditors: true,
+    shellRevealInFileManager: true,
+    shellRevealInFileManagerKind: true,
+    remoteOpenTargets: true,
+    directEndpoints: true,
+  }).partial(),
+});
+export type ServerConfigStreamDiscoveryUpdatedEvent = z.infer<
+  typeof ServerConfigStreamDiscoveryUpdatedEvent
+>;
+
 export const ServerConfigStreamEvent = taggedUnionWithUnknown("type", [
   ServerConfigStreamSnapshotEvent,
   ServerConfigStreamCompactSnapshotEvent,
@@ -372,6 +413,9 @@ export const ServerConfigStreamEvent = taggedUnionWithUnknown("type", [
   ServerConfigStreamProviderStatusesEvent,
   ServerConfigStreamProviderStatusDeltasEvent,
   ServerConfigStreamSettingsUpdatedEvent,
+  ServerConfigStreamSettingsPatchedEvent,
+  ServerConfigStreamDiscoveryUpdatedEvent,
+  ServerConfigStreamCheckStampsUpdatedEvent,
   ServerConfigStreamEnvironmentThemesUpdatedEvent,
   ServerConfigStreamUsageLimitSourcesUpdatedEvent,
 ]);

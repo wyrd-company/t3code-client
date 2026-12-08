@@ -217,6 +217,8 @@ export type ResourceTelemetrySnapshot = z.infer<typeof ResourceTelemetrySnapshot
 export const ResourceTelemetryHistoryInput = z.looseObject({
   windowMs: NonNegativeInt,
   bucketMs: NonNegativeInt,
+  /** Epoch milliseconds. Requests the boundary bucket and the tail after it. */
+  sinceTimestamp: NonNegativeInt.optional(),
 });
 export type ResourceTelemetryHistoryInput = z.infer<typeof ResourceTelemetryHistoryInput>;
 
@@ -263,6 +265,8 @@ export const ResourceTelemetryHistory = z.looseObject({
   buckets: z.array(ResourceTelemetryHistoryBucket),
   topProcesses: z.array(ResourceTelemetryProcessSummary),
   health: ResourceTelemetryHealth,
+  /** The reply contains a recomputed boundary bucket and an incremental tail. */
+  incremental: z.boolean().optional(),
 });
 export type ResourceTelemetryHistory = z.infer<typeof ResourceTelemetryHistory>;
 

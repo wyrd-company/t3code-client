@@ -43,6 +43,8 @@ export const VcsStatusSubscriptionInput = z.looseObject({
   cwd: NonBlankString,
   /** A passive observer gets cached remote status and keeps no refresh loop alive. */
   includeRemote: z.boolean().optional(),
+  /** Retain summary counts and digest while omitting file rows. */
+  omitWorkingTreeFiles: z.boolean().optional(),
 });
 export type VcsStatusSubscriptionInput = z.infer<typeof VcsStatusSubscriptionInput>;
 export const VcsPullInput = z.looseObject({ cwd: NonBlankString });
@@ -64,6 +66,8 @@ export const VcsRefreshStatusInput = z.looseObject({
   cwd: NonBlankString,
   /** Refresh only the local state and keep the remote state the server already has. */
   localOnly: z.boolean().optional(),
+  /** Refresh status while omitting the full reply. */
+  omitResult: z.boolean().optional(),
 });
 export type VcsRefreshStatusInput = z.infer<typeof VcsRefreshStatusInput>;
 export const GIT_LIST_BRANCHES_MAX_LIMIT = 200;
@@ -144,6 +148,9 @@ export const VcsStatusLocalShape = {
         deletions: NonNegativeInt,
       }),
     ),
+    filesOmitted: z.boolean().optional(),
+    fileCount: NonNegativeInt.optional(),
+    filesDigest: TrimmedNonEmptyString.optional(),
     insertions: NonNegativeInt,
     deletions: NonNegativeInt,
   }),
@@ -175,6 +182,16 @@ export const VcsRefreshStatusResult = z.looseObject({
   refsDigest: TrimmedNonEmptyString.optional(),
 });
 export type VcsRefreshStatusResult = z.infer<typeof VcsRefreshStatusResult>;
+export const VcsRefreshStatusOmittedResult = z.looseObject({
+  omitted: z.literal(true),
+  refsDigest: TrimmedNonEmptyString.optional(),
+});
+export type VcsRefreshStatusOmittedResult = z.infer<typeof VcsRefreshStatusOmittedResult>;
+export const VcsRefreshStatusResponse = z.union([
+  VcsRefreshStatusOmittedResult,
+  VcsRefreshStatusResult,
+]);
+export type VcsRefreshStatusResponse = z.infer<typeof VcsRefreshStatusResponse>;
 export const VcsStatusStreamEvent = taggedUnionWithUnknown("_tag", [
   z.looseObject({
     _tag: z.literal("snapshot"),

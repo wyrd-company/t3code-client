@@ -55,6 +55,20 @@ describe.skipIf(!baseUrl || !token)("live terminal resume", () => {
         supportsSnapshotSequenceState: true,
       });
       expect(snapshot.supportsConditionalWrites).toBe(true);
+      expect(snapshot.sessionGeneration).toEqual(expect.any(String));
+      expect(snapshot.sequence).toEqual(expect.any(Number));
+      const cursor = {
+        afterSequence: snapshot.sequence,
+        sessionGeneration: snapshot.sessionGeneration,
+      };
+      const incremental = await client.terminal.read({ ...input, ...cursor, maxHistoryBytes: 64 });
+      expect(incremental.incremental).toBe(true);
+      const full = await client.terminal.read({
+        ...input,
+        ...cursor,
+        sessionGeneration: "sample-stale",
+      });
+      expect(full.incremental).not.toBe(true);
       if (snapshot.pid === null) throw new Error("Expected the running terminal's PID.");
       await client.terminal.write({
         ...input,

@@ -10,12 +10,19 @@
 import * as NodeCrypto from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
 import { T3RpcError, type T3Client } from "../../src/index.ts";
-import { EnvironmentId, threadId, turnItemId, type ThreadId } from "../../src/schemas/common.ts";
+import {
+  EnvironmentId,
+  isUnknownVariant,
+  threadId,
+  turnItemId,
+  type ThreadId,
+} from "../../src/schemas/common.ts";
 import { isRunTerminalStatus } from "../../src/schemas/orchestration/runs.ts";
 import { isTurnItemOfType } from "../../src/schemas/orchestration/turnItems.ts";
 import { isRpcErrorOfTag } from "../../src/schemas/rpcErrors.ts";
 import {
   connect,
+  firstItem,
   hasAgent,
   hasLiveServer,
   modelSelection,
@@ -163,6 +170,33 @@ describe.skipIf(!ownsServer)("live peer links", () => {
     const listed = await client.peerLinks.list();
     expect(listed).toHaveLength(1);
     expect(listed[0]).toMatchObject({ environmentId: peerEnvironmentId, status: "reachable" });
+    const remoteProject = await peer.client.projects.createNew({
+      name: "Sample linked projection",
+    });
+    const remote = await peer.client.threads.create({
+      projectId: remoteProject.projectId,
+      title: "Sample linked thread",
+      modelSelection,
+    });
+    try {
+      const updates = client.rpc.stream(
+        "peerLinks.subscribeThread",
+        {
+          environmentId: peerEnvironmentId,
+          threadId: remote.id,
+          acceptCompactTurnItems: true,
+          acceptDedupedBodies: true,
+        },
+        { signal: AbortSignal.timeout(15_000) },
+      );
+      const snapshot = await firstItem(updates, (item) =>
+        !isUnknownVariant<"kind">(item) && item.kind === "snapshot" ? item : undefined,
+      );
+      expect(snapshot.projection.thread.id).toBe(remote.id);
+    } finally {
+      await peer.client.threads.delete(remote.id);
+      await peer.client.projects.delete(remoteProject.projectId, { force: true });
+    }
     await expect(client.peerLinks.unlink(peerEnvironmentId)).resolves.toBe(true);
     await expect(client.peerLinks.list()).resolves.toEqual([]);
   }, 60_000);

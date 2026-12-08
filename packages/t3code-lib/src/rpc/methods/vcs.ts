@@ -2,7 +2,7 @@
 // relationships:
 //   implements: library
 // ---
-import { VoidSuccess, defineMethod } from "../spec.ts";
+import { VoidSuccess, defineMethod, defineOptInMethod } from "../spec.ts";
 import {
   VcsBranchStatus,
   VcsCreateRefInput,
@@ -15,6 +15,7 @@ import {
   VcsPullInput,
   VcsPullResult,
   VcsRefreshStatusInput,
+  VcsRefreshStatusResponse,
   VcsRefreshStatusResult,
   VcsRemoveWorktreeInput,
   VcsStatusInput,
@@ -73,9 +74,10 @@ export const vcsMethods = {
     stream: false,
     scope: "source-control:write",
   }),
-  "vcs.refreshStatus": defineMethod({
+  "vcs.refreshStatus": defineOptInMethod({
     payload: VcsRefreshStatusInput,
-    success: VcsRefreshStatusResult,
+    success: VcsRefreshStatusResponse,
+    defaultReply: { flag: "omitResult", schema: VcsRefreshStatusResult },
     stream: false,
     scope: "orchestration:read",
   }),

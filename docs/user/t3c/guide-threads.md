@@ -39,6 +39,8 @@ const titles = await client.rpc.call("orchestration.getThreadTitles", { threadId
 `threads.search({ query, limit? })` returns at most `limit` (default and maximum 50) threads, one match each, and reports the limit. `threads.searchContent(input)`
 is the server's within-thread find.
 
+To read only selected records, call `orchestration.getThreadProjection` with `fields`. The thread record still comes back, with empty arrays for unrequested records. Use `subagentId` to narrow the `subagents` slice and `omitCheckpointFiles` when checkpoint IDs and ordinals are sufficient. For within-thread find, pass `providerInstanceId` to choose which provider's catalog supplies skill labels. Explicit `skills` take precedence.
+
 ## Watching threads
 
 `T3Client.create` accepts optional connection timing: `backoff` (the exported
@@ -105,6 +107,8 @@ console.log(run.output?.value);
 A `thread.settle` command can carry `expectedLatestRunId`. The server then
 refuses the settle with `OrchestrationV2DispatchCommandError` when the thread's
 latest run is a different one.
+
+For a compact thread stream, the typed `orchestration.subscribeThread` accepts `acceptDeferredWork`, `acceptDeferredTurns`, `acceptTextDeltas`, `acceptCompactItemBodies` and `acceptPrunedOffWindowMessages`. When a row carries `deferredWork`, expand it with `orchestration.threadHistoryPage` using its cursor and `view: "work"`. A deferred-turn page may supply `deferredTurn: true` and its own `messages`. Apply a `text-delta` at its UTF-16 offset to the indicated message, turn item or proposed plan. Use `orchestration.getTurnItem` to fetch full preview-only bodies marked with `textOmitted`, `filesOmitted`, `promptOmitted` or `resultOmitted`. The library resolves compact ID tables before returning records. Use `boundedSnapshotProjection` to restore local visible turn items when the snapshot says `turnItemsOmitLocalVisible`.
 
 ## Move a thread's workspace
 

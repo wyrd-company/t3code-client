@@ -13,6 +13,7 @@ import { ensureScopes } from "../auth/scopes.ts";
 import { T3DecodeError, T3PreconditionError } from "../errors.ts";
 import { noopLogger, type Logger } from "../internal/logger.ts";
 import type { RpcConnection, RpcStreamOptions } from "../transport/rpcConnection.ts";
+import { replySchema } from "./spec.ts";
 import type {
   RpcMethodSpec,
   RpcMethodTable,
@@ -59,39 +60,43 @@ export class RpcClient<Table extends RpcMethodTable> {
   }
 
   /** Validate a typed unary payload and decode its result. */
-  async call<M extends UnaryMethodName<Table>>(
+  async call<
+    M extends UnaryMethodName<Table>,
+    P extends RpcPayload<Table, M> = RpcPayload<Table, M>,
+  >(
     method: M,
-    payload: RpcPayload<Table, M>,
+    payload: P & RpcPayload<Table, M>,
     signal?: AbortSignal,
-  ): Promise<RpcSuccess<Table, M>> {
+  ): Promise<RpcSuccess<Table, M, P>> {
     const spec = this.#spec(method);
     const encoded = this.#preparePayload(method, spec, payload);
     const raw = await this.#connection.call(method, encoded, signal);
-    const result = spec.success.safeParse(raw);
+    const result = replySchema(spec, encoded).safeParse(raw);
     if (!result.success) throw new T3DecodeError(method, result.error, raw);
-    return result.data as RpcSuccess<Table, M>;
+    return result.data as RpcSuccess<Table, M, P>;
   }
 
   /** Stream decoded values; malformed items are yielded as decode errors. */
-  stream<M extends StreamMethodName<Table>>(
+  stream<M extends StreamMethodName<Table>, P extends RpcPayload<Table, M> = RpcPayload<Table, M>>(
     method: M,
-    payload: RpcPayload<Table, M>,
+    payload: P & RpcPayload<Table, M>,
     options?: RpcStreamOptions,
-  ): AsyncIterable<StreamItem<RpcSuccess<Table, M>>> {
+  ): AsyncIterable<StreamItem<RpcSuccess<Table, M, P>>> {
     const connection = this.#connection;
     const logger = this.#logger;
     const prepare = () => {
       const spec = this.#spec(method);
-      return { spec, encoded: this.#preparePayload(method, spec, payload) };
+      const encoded = this.#preparePayload(method, spec, payload);
+      return { schema: replySchema(spec, encoded), encoded };
     };
     return {
       // Validation errors surface on the first `next()`, like every other stream failure.
       async *[Symbol.asyncIterator]() {
-        const { spec, encoded } = prepare();
+        const { schema, encoded } = prepare();
         for await (const raw of connection.stream(method, encoded, options)) {
-          const result = spec.success.safeParse(raw);
+          const result = schema.safeParse(raw);
           if (result.success) {
-            yield { kind: "item", value: result.data as RpcSuccess<Table, M> };
+            yield { kind: "item", value: result.data as RpcSuccess<Table, M, P> };
           } else {
             const error = new T3DecodeError(method, result.error, raw);
             logger.warn("Stream item could not be decoded; continuing.", {

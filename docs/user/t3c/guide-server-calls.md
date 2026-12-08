@@ -23,6 +23,8 @@ const project = await client.routes.call("projects.mutate", { body: mutation });
 const ticket = await client.routes.call("auth.webSocketTicketFor", { params: { use: "media" } });
 ```
 
+Use `orchestration.threadBoundedSnapshotConditional` to cache a bounded snapshot with its `ETag`. Send the exact validator as `headers["if-none-match"]` on a later request with the same query. A `304` has no body, so keep the cached snapshot. With `assets.readConditional`, the response also reports `206` for a byte range. `assets.head` returns the signed asset's headers without downloading it. Use `headers.get("etag")` and keep validators scoped to the same signed URL and request options. Fetch handles response decompression. Set `ackWindow: 4` when creating a client to advertise batched acknowledgements to a server that supports them. Terminal attach and observe acknowledge each chunk as it drains.
+
 ## Files
 
 Upload through a signed URL, and read through another. The token in a signed URL
@@ -159,6 +161,28 @@ for await (const item of stream) {
 The server closes the socket after `finished` or `error`. `stream.closed` gives
 the close code: 1000 after `finished`, 1008 after `error`.
 
+### Read text aloud
+
+`voice.synthesisModels` returns model and voice choices, the speed behavior and available word timings. `voice.startSynthesis` starts a worker on the environment for `local`. Hosted providers receive the text and may charge for synthesis. Both routes require `orchestration:operate`. The returned playback token authorizes `voice.synthesisAudio`, which returns an MP3 byte stream. Use `at` to start playback at a time in seconds. `voice.synthesisTimings` accepts `after` and optional `levelsAfter` offsets for words and loudness samples. `voice.speakMath` converts TeX to words. Both require `orchestration:operate`.
+
+```ts
+const catalog = await client.routes.call("voice.synthesisModels", {
+  params: { provider: "local" },
+});
+const { token } = await client.routes.call("voice.startSynthesis", {
+  params: { provider: "local" },
+  body: { text: "Sample text", model: catalog.defaultModel, voice: "", speed: 1, language: "en" },
+});
+const { body: audio } = await client.routes.call("voice.synthesisAudio", { query: { token } });
+// Pass audio to your player. Cancel the stream when playback stops.
+```
+
+`voice.prepareSynthesisModel` loads a local model into a worker and requires `orchestration:operate`. Downloading, cancelling a download and removing an installed model use `voice.downloadSynthesisModel`, `voice.cancelSynthesisModel` and `voice.removeSynthesisModel` with `settings:write`. Downloading can install the speech runtime. `voice.linkSynthesisModels` registers a path on the environment and also requires `filesystem:read`.
+
+### Sign in to OpenRouter
+
+`voice.startOpenRouterSignIn` creates a one-time state and returns the authorization URL. Open that URL for the user. Pass a server callback URL ending in `/api/voice/cloud/openrouter/callback`, or pass `null` and submit the resulting code with `voice.finishOpenRouterSignIn`. The callback uses the state and provider code, then returns an HTML result page. Finishing the sign-in sends the code to OpenRouter and stores the key on the environment. Poll `voice.openRouterSignInStatus` with the same state. The start, finish and status calls require `settings:write`.
+
 ## Repositories and terminals
 
 `git.runStackedAction` streams progress until the action finishes or fails.
@@ -215,6 +239,8 @@ sequence can set `supportsSnapshotSequenceState` when attaching or observing.
 The snapshot may then return `historySequenceState`. A `cleared` event can
 carry `pendingControlSequence` to carry over an incomplete sequence.
 
+For status invalidation, `vcs.refreshStatus` accepts `omitResult: true` and can return `{ omitted: true, refsDigest? }`. Read status changes through `subscribeVcsStatus`. Pass `omitWorkingTreeFiles: true` if you only need the file count and digest. When `filesOmitted` is true, the empty list represents an omission. Use `terminal.observe` or `terminal.attach` with the previous `sequence` as `afterSequence` and its `sessionGeneration` to resume output. Use `maxHistoryBytes` to cap the snapshot. Append history only when the returned snapshot says `incremental: true`. A generation mismatch returns a full snapshot.
+
 ## Issue details
 
 Call `issues.detail` with the same issue reference you use for other issue
@@ -261,8 +287,7 @@ carry `role: "reasoning"`.
 
 ## Settings
 
-`server.updateSettings` takes a patch of only the keys to change, and answers with
-the whole settings. Ordinary settings need `settings:write`. Provider keys,
+`server.updateSettings` takes a patch of only the keys to change. By default its reply contains the whole settings. Ordinary settings need `settings:write`. Provider keys,
 `providerInstanceMutation` and secret references need `providers:manage`.
 Changes to `requireConnectDeviceApproval` or `enablePreviewTunnel` need
 `access:write`. Removing a secret provider also needs `settings:write`.
@@ -340,6 +365,10 @@ HTTP quota endpoint. Read `usageLimitSources` on the result of
 An HTTP source can report `quotaAccounts` with their usage windows, and entries
 in `accounts` can list the routed `models`.
 
+To cache sparse settings, pass `sparseSettings: true` and `settingsDefaultsDigest` to `subscribeServerConfig`. `schemas.server.SERVER_SETTINGS_DEFAULTS_DIGEST` names the compiled defaults of stock 0.1.15. A matching server sends `compactSnapshot.config.sparseSettings` and `settingsPatched` events. Delete each top-level key listed in `reset`, then replace each whole key in `set` in the cached sparse settings. `server.updateSettings` uses `sparseResult: true` with the same digest and returns a `SparseServerSettings` envelope when it matches. A digest mismatch yields a full settings reply.
+
+For keybindings, send `keybindingsOverridesOnly: true` on the config stream and `overridesOnly: true` on upsert or remove, with `schemas.server.KEYBINDINGS_DEFAULTS_DIGEST` as `keybindingsDefaultsDigest`. When the result carries its overrides marker, reconcile the returned rules against the same compiled defaults. With `discoveryDeltas`, apply the supplied editor and endpoint fields in `discoveryUpdated`. With `checkStampDeltas`, apply `checkStampsUpdated` by provider instance and usage-limit source IDs. Account check stamps also identify their account index and ID.
+
 ### Agent tools
 
 `tools.list` uses `orchestration:read` and reports the MCP servers and skills agents receive. Pass an empty object for environment defaults, `projectId` for project defaults, or `threadId` for the thread's effective tools. `settingsEnabled` describes the merged environment and project settings, and `enabled` includes the thread's switches.
@@ -412,6 +441,10 @@ record and the result keeps what the server could read.
 T3 Code 0.1.14 reports process names or provider labels in `command`. Use `pid` and `startTimeMs` to identify a process when signaling it.
 
 `client.diagnostics.hostResources()` can return `diskFreeBytes` and `diskTotalBytes` on 0.1.14. A null value means the measurement was unavailable. Stock 0.1.15 can also return `disks` with mount paths and free and total bytes per volume. It can mark a volume with `isT3Storage: true`. Older servers can omit these fields.
+
+Pass `sinceTimestamp` in epoch milliseconds to `server.getProcessResourceHistory` or `server.getResourceTelemetryHistory` to get an incremental tail. When `incremental` is true, replace the boundary bucket and merge the newer buckets. Use a usage summary's `revision` as `ifRevision` on `server.getUsageSummary` with the same query. `notModified: true` means the server sent empty buckets and you can keep your cached buckets.
+
+`observability.uploadBrowserTraces` requires `orchestration:operate`. It submits browser OTLP trace JSON to the environment, which may forward it to its configured collector. Send JSON, or supply compressed bytes with a matching `content-encoding` header. Read `observability.browserTraceUpload` in config for the browser compression and sampling capabilities the server advertises.
 
 `client.diagnostics` wraps the reads: `traces`, `processes`, `hostResources`,
 `resourceHistory` and `storageCleanupReport`. The last one returns the first item of

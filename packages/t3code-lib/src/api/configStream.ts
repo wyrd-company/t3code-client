@@ -2,12 +2,15 @@
 // relationships:
 //   implements: library
 // ---
+import { ZodError } from "zod";
+import { T3DecodeError } from "../errors.ts";
 import { isUnknownVariant } from "../schemas/common.ts";
 import type {
   ModelCapabilityProfiles,
   ServerProviderModel,
   ServerProviderWorkspaceSnapshot,
 } from "../schemas/provider.ts";
+import type { DecodedStreamItem } from "./streamItems.ts";
 import type {
   ServerConfigStreamCompactSnapshotEvent,
   ServerConfigStreamEvent,
@@ -76,15 +79,33 @@ function expandProviderPayload<T extends ProviderCatalog>(
     : { ...rest, providers: expandProviders(providers, modelCapabilityProfiles) };
 }
 
-export function expandServerConfigEvent(event: ServerConfigStreamEvent): ServerConfigWatchEvent {
+export function expandServerConfigEvent(
+  event: ServerConfigStreamEvent,
+): DecodedStreamItem<ServerConfigWatchEvent> {
   if (isUnknownVariant<"type">(event)) return event;
   switch (event.type) {
     case "compactSnapshot": {
-      const { modelCapabilityProfiles, providers, ...config } = event.config;
+      const { modelCapabilityProfiles, providers, settings, ...config } = event.config;
+      if (settings === undefined) {
+        return {
+          kind: "decode-error",
+          error: new T3DecodeError(
+            "subscribeServerConfig",
+            new ZodError([
+              { code: "custom", path: ["config", "settings"], message: "Expected full settings" },
+            ]),
+            event,
+          ),
+        };
+      }
       return {
         ...event,
         type: "snapshot",
-        config: { ...config, providers: expandProviders(providers, modelCapabilityProfiles) },
+        config: {
+          ...config,
+          settings,
+          providers: expandProviders(providers, modelCapabilityProfiles),
+        },
       };
     }
     case "providerStatuses":

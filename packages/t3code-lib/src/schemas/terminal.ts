@@ -4,6 +4,7 @@
 // ---
 import { z } from "zod";
 import {
+  NonNegativeInt,
   ProviderInstanceId,
   TrimmedNonEmptyString,
   forwardCompatibleLiteral,
@@ -52,6 +53,11 @@ export const TerminalObserveInput = z.looseObject({
   ...TerminalSessionInput.shape,
   /** The viewer can skip a discarded control-sequence prefix using the snapshot's parser state. */
   supportsSnapshotSequenceState: z.boolean().optional(),
+  /** Bound the history by bytes. */
+  maxHistoryBytes: NonNegativeInt.optional(),
+  /** Resume from this cursor when the session generation still matches. */
+  afterSequence: NonNegativeInt.optional(),
+  sessionGeneration: TrimmedNonEmptyStringSchema.max(128).optional(),
 });
 export type TerminalObserveInput = z.infer<typeof TerminalObserveInput>;
 export const TerminalAttachInput = z.looseObject({
@@ -66,8 +72,6 @@ export const TerminalAttachInput = z.looseObject({
   stopOnSettle: z.boolean().optional(),
   restartIfNotRunning: z.boolean().optional(),
   resume: z.boolean().optional(),
-  /** Snapshots carry only the last this many bytes of history. Older servers ignore it. */
-  maxHistoryBytes: z.number().int().min(0).optional(),
 });
 export type TerminalAttachInput = z.infer<typeof TerminalAttachInput>;
 export const TerminalClearInput = TerminalSessionInput;

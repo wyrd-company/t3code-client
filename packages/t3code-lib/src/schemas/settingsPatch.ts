@@ -218,6 +218,8 @@ export type ServerSettingsPatch = z.infer<typeof ServerSettingsPatch>;
 export const ServerUpdateSettingsInput = z.looseObject({
   patch: ServerSettingsPatch,
   providerInstanceMutation: ProviderInstanceMutation.optional(),
+  sparseResult: z.boolean().optional(),
+  settingsDefaultsDigest: TrimmedNonEmptyString.optional(),
 });
 export type ServerUpdateSettingsInput = z.infer<typeof ServerUpdateSettingsInput>;
 

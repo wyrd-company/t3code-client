@@ -25,13 +25,6 @@ import {
   taggedUnionWithUnknown,
 } from "../common.ts";
 import {
-  ProjectFaviconPath,
-  ProjectScript,
-  ProjectTrackedFolders,
-  ReceivedProjectIcon,
-} from "../projects.ts";
-import { RepositoryIdentity, ThreadEnvMode } from "../environment.ts";
-import {
   ModelSelection,
   OrchestrationV2CreationFields,
   OrchestrationV2ThreadHistoryOrigin,
@@ -59,30 +52,10 @@ import {
   OrchestrationV2ThreadForkedFrom,
   ThreadTitleRegeneration,
 } from "./thread.ts";
+import { OrchestrationProjectShell } from "./shellProject.ts";
+export { OrchestrationProjectShell } from "./shellProject.ts";
+import { CompactShellOptions, withShellWire } from "./shellWire.ts";
 import { OrchestrationV2ProviderFailureClass } from "./turnItemParts.ts";
-
-/** Project summary shared by the shell and the application project APIs. */
-export const OrchestrationProjectShell = z.looseObject({
-  id: ProjectId,
-  title: TrimmedNonEmptyString,
-  /** Set once someone renames the project; a folder-default title can equal the repository name. */
-  hasCustomTitle: z.boolean().optional(),
-  workspaceRoot: TrimmedNonEmptyString,
-  repositoryIdentity: RepositoryIdentity.nullable().optional(),
-  defaultModelSelection: ModelSelection.nullable(),
-  defaultThreadEnvMode: ThreadEnvMode.nullable().optional(),
-  autoPull: z.boolean().optional(),
-  faviconPath: ProjectFaviconPath.nullable().optional(),
-  projectIcon: ReceivedProjectIcon.nullable().optional(),
-  scripts: z.array(ProjectScript),
-  /** Absent from older servers; that means a single-folder project. */
-  trackedFolders: ProjectTrackedFolders.optional(),
-  pinnedAt: IsoDateTime.nullable().optional(),
-  archivedAt: IsoDateTime.nullable().optional(),
-  createdAt: IsoDateTime,
-  updatedAt: IsoDateTime,
-});
-export type OrchestrationProjectShell = z.infer<typeof OrchestrationProjectShell>;
 
 /** `idle` when the thread has no run; otherwise the latest run's status. */
 export const OrchestrationV2ShellThreadStatus = forwardCompatibleLiteral([
@@ -234,48 +207,71 @@ export const OrchestrationV2ShellSnapshot = z.looseObject({
 });
 export type OrchestrationV2ShellSnapshot = z.infer<typeof OrchestrationV2ShellSnapshot>;
 
-export const OrchestrationV2ShellStreamItem = taggedUnionWithUnknown("kind", [
-  z.looseObject({
-    kind: z.literal("synchronized"),
-    /** The last verified replay sequence, including changes filtered out of the stream. */
-    throughSequence: NonNegativeInt.optional(),
-  }),
-  /**
-   * The only item of a resume the server cannot replay when the client asked for
-   * `httpSnapshotFallback`: load the HTTP snapshot and subscribe again from its cursor.
-   */
-  z.looseObject({ kind: z.literal("snapshot-required") }),
-  z.looseObject({
-    kind: z.literal("snapshot"),
-    snapshot: OrchestrationV2ShellSnapshot,
-    resolvedRepositoryIdentityRoots: z.array(z.string()).optional(),
-  }),
-  z.looseObject({
-    kind: z.literal("project.updated"),
-    sequence: NonNegativeInt,
-    project: OrchestrationProjectShell,
-  }),
-  z.looseObject({
-    kind: z.literal("project.removed"),
-    sequence: NonNegativeInt,
-    projectId: ProjectId,
-  }),
-  z.looseObject({
-    kind: z.literal("thread.updated"),
-    sequence: NonNegativeInt,
-    location: forwardCompatibleLiteral(["active", "archive"]),
-    thread: OrchestrationV2ThreadShell,
-  }),
-  z.looseObject({
-    kind: z.literal("thread.removed"),
-    sequence: NonNegativeInt,
-    location: forwardCompatibleLiteral(["active", "archive"]),
-    threadId: ThreadId,
-  }),
-]);
+/** Changed fields on an already cached shell row. Missing fields retain their previous values. */
+export const OrchestrationV2ThreadShellPatch = OrchestrationV2ThreadShell.omit({ id: true })
+  .partial()
+  .extend({
+    pendingBackgroundTasks: z.array(OrchestrationV2PendingBackgroundTask).optional(),
+    providerInstanceHistory: z.array(ProviderInstanceId).optional(),
+  });
+export type OrchestrationV2ThreadShellPatch = z.infer<typeof OrchestrationV2ThreadShellPatch>;
+
+export const OrchestrationV2ShellStreamItem = withShellWire(
+  taggedUnionWithUnknown("kind", [
+    z.looseObject({
+      kind: z.literal("synchronized"),
+      /** The last verified replay sequence, including changes filtered out of the stream. */
+      throughSequence: NonNegativeInt.optional(),
+    }),
+    /**
+     * The only item of a resume the server cannot replay when the client asked for
+     * `httpSnapshotFallback`: load the HTTP snapshot and subscribe again from its cursor.
+     */
+    z.looseObject({ kind: z.literal("snapshot-required") }),
+    z.looseObject({ kind: z.literal("cursor"), sequence: NonNegativeInt }),
+    z.looseObject({
+      kind: z.literal("thread.patched"),
+      sequence: NonNegativeInt,
+      location: forwardCompatibleLiteral(["active", "archive"]),
+      threadId: ThreadId,
+      patch: OrchestrationV2ThreadShellPatch,
+    }),
+    z.looseObject({
+      kind: z.literal("snapshot"),
+      snapshot: OrchestrationV2ShellSnapshot,
+      resolvedRepositoryIdentityRoots: z.array(z.string()).optional(),
+    }),
+    z.looseObject({
+      kind: z.literal("project.updated"),
+      sequence: NonNegativeInt,
+      project: OrchestrationProjectShell,
+    }),
+    z.looseObject({
+      kind: z.literal("project.removed"),
+      sequence: NonNegativeInt,
+      projectId: ProjectId,
+    }),
+    z.looseObject({
+      kind: z.literal("thread.updated"),
+      sequence: NonNegativeInt,
+      location: forwardCompatibleLiteral(["active", "archive"]),
+      thread: OrchestrationV2ThreadShell,
+    }),
+    z.looseObject({
+      kind: z.literal("thread.removed"),
+      sequence: NonNegativeInt,
+      location: forwardCompatibleLiteral(["active", "archive"]),
+      threadId: ThreadId,
+    }),
+  ]),
+  "stream",
+);
 export type OrchestrationV2ShellStreamItem = z.infer<typeof OrchestrationV2ShellStreamItem>;
 
 export const OrchestrationV2SubscribeShellInput = z.looseObject({
+  ...CompactShellOptions,
+  /** Receive cursor heartbeats and sparse thread patches. */
+  acceptShellDeltas: z.boolean().optional(),
   /** Skip the initial snapshot and replay shell events after this sequence. */
   afterSequence: NonNegativeInt.optional(),
   /** Requests a `synchronized` marker between catch-up and live delivery. */
@@ -303,12 +299,20 @@ export const OrchestrationV2SubscribeShellInput = z.looseObject({
 });
 export type OrchestrationV2SubscribeShellInput = z.infer<typeof OrchestrationV2SubscribeShellInput>;
 
-export const OrchestrationV2ArchivedShellSnapshot = z.looseObject({
-  schemaVersion: PositiveInt,
-  snapshotSequence: NonNegativeInt,
-  projects: z.array(OrchestrationProjectShell),
-  threads: z.array(OrchestrationV2ThreadShell),
-});
+export const OrchestrationV2GetArchivedShellSnapshotInput = z.looseObject(CompactShellOptions);
+export type OrchestrationV2GetArchivedShellSnapshotInput = z.infer<
+  typeof OrchestrationV2GetArchivedShellSnapshotInput
+>;
+
+export const OrchestrationV2ArchivedShellSnapshot = withShellWire(
+  z.looseObject({
+    schemaVersion: PositiveInt,
+    snapshotSequence: NonNegativeInt,
+    projects: z.array(OrchestrationProjectShell),
+    threads: z.array(OrchestrationV2ThreadShell),
+  }),
+  ["projects", "threads"],
+);
 export type OrchestrationV2ArchivedShellSnapshot = z.infer<
   typeof OrchestrationV2ArchivedShellSnapshot
 >;

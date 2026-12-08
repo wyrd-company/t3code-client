@@ -30,6 +30,7 @@ export interface RpcStreamOptions {
 
 export interface RpcConnectionOptions {
   readonly idGenerator?: () => string;
+  readonly getAckWindow?: () => number;
   readonly logger?: Logger;
 }
 
@@ -47,7 +48,7 @@ interface StreamEntry {
   readonly highWaterMark: number;
   /** Detaches the abort listener; idempotent. Called whenever the stream stops being in flight. */
   readonly release: () => void;
-  ackPending: boolean;
+  pendingChunks: number;
 }
 
 type Entry = CallEntry | StreamEntry;
@@ -55,6 +56,7 @@ type Entry = CallEntry | StreamEntry;
 export class RpcConnection {
   readonly #socket: SocketTransport;
   readonly #nextId: () => string;
+  readonly #getAckWindow: () => number;
   readonly #logger: Logger;
   readonly #entries = new Map<string, Entry>();
   readonly #unsubscribe: (() => void)[];
@@ -62,6 +64,7 @@ export class RpcConnection {
   constructor(socket: SocketTransport, options: RpcConnectionOptions = {}) {
     this.#socket = socket;
     this.#nextId = options.idGenerator ?? newId;
+    this.#getAckWindow = options.getAckWindow ?? (() => 1);
     this.#logger = options.logger ?? noopLogger;
     this.#unsubscribe = [
       socket.onMessage((envelopes) => this.#onEnvelopes(envelopes)),
@@ -137,7 +140,7 @@ export class RpcConnection {
       channel,
       highWaterMark,
       release,
-      ackPending: false,
+      pendingChunks: 0,
     };
 
     const iterator = channel[Symbol.asyncIterator]();
@@ -208,11 +211,15 @@ export class RpcConnection {
 
   #maybeAck(id: string, remaining: number): void {
     const entry = this.#entries.get(id);
-    if (!entry || entry.kind !== "stream" || !entry.ackPending) return;
+    if (!entry || entry.kind !== "stream" || entry.pendingChunks === 0) return;
     if (remaining > entry.highWaterMark) return;
-    entry.ackPending = false;
+    const byteWindow = entry.tag === "terminal.attach" || entry.tag === "terminal.observe";
+    const count = Math.ceil(entry.pendingChunks / (byteWindow ? 1 : this.#getAckWindow()));
+    entry.pendingChunks = 0;
     try {
-      this.#socket.sendEnvelope({ _tag: "Ack", requestId: id });
+      for (let index = 0; index < count; index++) {
+        this.#socket.sendEnvelope({ _tag: "Ack", requestId: id });
+      }
     } catch {
       // The socket dropped; the state change fails the stream.
     }
@@ -251,7 +258,7 @@ export class RpcConnection {
       return;
     }
     for (const value of values) entry.channel.push(value);
-    entry.ackPending = true;
+    entry.pendingChunks += 1;
     this.#maybeAck(id, entry.channel.size);
   }
 

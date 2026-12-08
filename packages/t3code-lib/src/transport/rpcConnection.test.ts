@@ -94,6 +94,34 @@ describe("RpcConnection", () => {
     ]);
   });
 
+  it.each([
+    ["orchestration.subscribeShell", 1],
+    ["terminal.observe", 4],
+  ] as const)("acknowledges a burst for %s according to its window", async (tag, count) => {
+    await rpc.close();
+    rpc = new RpcConnection(new SocketTransport({ url: async () => server.wsUrl }), {
+      idGenerator: () => "window",
+      getAckWindow: () => 4,
+    });
+    server.handle(tag, (_, { connection, requestId }) => {
+      connection.sendBatch(
+        [[1, 2], [3], [4], [5]].map((values) => ({
+          _tag: "Chunk",
+          requestId,
+          values,
+        })),
+      );
+      return { kind: "hang" };
+    });
+    const iterator = rpc.stream(tag, {})[Symbol.asyncIterator]();
+    for (const value of [1, 2, 3, 4, 5]) {
+      await expect(iterator.next()).resolves.toEqual({ value, done: false });
+    }
+    await until(() => server.lastConnection.acks.length >= count);
+    expect(server.lastConnection.acks).toHaveLength(count);
+    await iterator.return?.();
+  });
+
   it("acks early when highWaterMark allows buffering", async () => {
     server.handle("s", () => ({ kind: "stream", chunks: [[1, 2, 3], [4]] }));
     const iterator = rpc.stream("s", {}, { highWaterMark: 5 })[Symbol.asyncIterator]();

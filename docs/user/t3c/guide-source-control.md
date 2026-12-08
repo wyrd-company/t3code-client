@@ -140,4 +140,6 @@ On 0.1.12, it returns HTTP 502 for `PullRequestOperationError`.
 `expectedAccountId`, with `host`, refuses a read unless the server's credential
 for the host is that account.
 
+`pullRequests.subscribeRefreshes` yields numeric revisions by default. With `{ scoped: true }`, supporting servers also report a stream ID and can identify the affected projects, repositories or PR reference. If a scope is missing, refresh every view watching the stream. Use the stream ID to detect a restart. For Git review, request `includeFileFingerprints` to cache file patches. Use the same preview options on both reads, including `metadataOnly: true` for append-only completion. With a completion token and `completionDelta: true`, `review.getDiffPreview` can return `completionMode: "unchanged"` or `"append-files"`. Reuse the earlier tracked preview in either case and append any supplied files.
+
 On 0.1.14, `pullRequests.listStats` includes `host` when the server knows it. Include that host when joining stats to pull requests in a project with same-named repositories on several forges. `git.runStackedAction` accepts `expectedBranch` to refuse an action after the checkout moves. A failed action can report `createdBranch` if it created a branch before failing.

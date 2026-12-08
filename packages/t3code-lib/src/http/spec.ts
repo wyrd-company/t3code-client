@@ -11,13 +11,13 @@ import type { z } from "zod";
 
 import type { AuthEnvironmentScope } from "../schemas/auth.ts";
 
-export type HttpRouteMethod = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
+export type HttpRouteMethod = "GET" | "HEAD" | "POST" | "PUT" | "PATCH" | "DELETE";
 export type HttpRouteAuth = "required" | "optional" | "none";
 
 export interface HttpRouteInputShape {
   readonly params?: Record<string, string> | undefined;
   readonly query?: Record<string, string | number | undefined> | undefined;
-  readonly headers?: Record<string, string> | undefined;
+  readonly headers?: Record<string, string | undefined> | undefined;
   readonly body?: unknown;
 }
 
@@ -47,6 +47,10 @@ export interface HttpRouteSpec<Input = unknown, Success = unknown> {
   readonly multipartFileField?: string;
   /** A 2xx answer reaches `success` as `{ bytes, contentType }`, not parsed as JSON. */
   readonly binaryResponse?: true;
+  /** Returns unread audio as a byte stream with its optional media type. */
+  readonly binaryStreamResponse?: true;
+  /** Exposes status and headers and accepts a conditional 304 reply without a body. */
+  readonly conditionalResponse?: true;
   /**
    * A 3xx answer is not followed, and reaches `success` as `{ location }`. A browser's `fetch`
    * hides that header, so `call` raises `T3PreconditionError` there.

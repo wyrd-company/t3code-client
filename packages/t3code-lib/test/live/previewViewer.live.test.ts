@@ -127,6 +127,25 @@ describe.skipIf(!hasLiveServer)("preview viewer", () => {
     await page?.stop();
   });
 
+  it("opens paused and resumes frames on the same viewing socket", async () => {
+    const extra = await client.openPreviewViewer({
+      threadId: SAMPLE_THREAD,
+      tabId,
+      interactive: false,
+      paused: true,
+    });
+    const next = reader(extra);
+    try {
+      await next(message("viewport"));
+      extra.send({ type: "resume" });
+      const frame = await next(message("frame"));
+      expect(frame.bytes.byteLength).toBeGreaterThan(0);
+      extra.send({ type: "pause" });
+    } finally {
+      await extra.close();
+    }
+  });
+
   it("sends JPEG frames and gives control to the viewer", async () => {
     const frame = await until(message("frame"));
     expect([...frame.bytes.subarray(0, 2)]).toEqual([0xff, 0xd8]);

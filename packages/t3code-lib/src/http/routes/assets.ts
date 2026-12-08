@@ -10,6 +10,7 @@ import { z } from "zod";
 
 import { T3PreconditionError } from "../../errors.ts";
 import { AssetContent } from "../../schemas/assets.ts";
+import { ConditionalHeaders, conditionalResponse } from "../conditional.ts";
 import { defineRoute } from "../spec.ts";
 
 const ASSET_PREFIX = "/api/assets/";
@@ -22,15 +23,50 @@ const AssetFilePath = z
   .min(1)
   .refine((path) => path !== "." && path !== "..");
 
+const AssetParams = z.strictObject({ token: SignedToken, path: AssetFilePath });
+const signedRead = {
+  path: "/api/assets/:token/:path",
+  auth: "none",
+  signedPath: true,
+} as const;
+
 export const assetRoutes = {
   "assets.read": defineRoute({
     method: "GET",
-    path: "/api/assets/:token/:path",
-    auth: "none",
-    input: z.strictObject({ params: z.strictObject({ token: SignedToken, path: AssetFilePath }) }),
+    ...signedRead,
+    input: z.strictObject({ params: AssetParams }),
     success: AssetContent,
     binaryResponse: true,
     signedPath: true,
+  }),
+  /** Read bytes with the response validators. A matching validator returns status 304. */
+  "assets.readConditional": defineRoute({
+    method: "GET",
+    ...signedRead,
+    input: z.strictObject({
+      params: AssetParams,
+      headers: z
+        .strictObject({
+          ...ConditionalHeaders,
+          range: z.string().optional(),
+          "if-range": z.string().optional(),
+        })
+        .optional(),
+    }),
+    success: conditionalResponse(AssetContent),
+    binaryResponse: true,
+    conditionalResponse: true,
+  }),
+  /** Read signed asset metadata without a response body. */
+  "assets.head": defineRoute({
+    method: "HEAD",
+    ...signedRead,
+    input: z.strictObject({
+      params: AssetParams,
+      headers: z.strictObject(ConditionalHeaders).optional(),
+    }),
+    success: conditionalResponse(z.undefined()),
+    conditionalResponse: true,
   }),
   "attachments.upload": defineRoute({
     method: "POST",

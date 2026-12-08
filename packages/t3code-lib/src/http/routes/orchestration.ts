@@ -12,13 +12,14 @@ import {
 import {
   OrchestrationV2ThreadBoundedSnapshot,
   OrchestrationV2ThreadDetailSnapshot,
-  OrchestrationV2ThreadHistoryPage,
+  OrchestrationV2ThreadHistoryWirePage,
   OrchestrationV2ThreadTranscript,
 } from "../../schemas/orchestration/projection.ts";
 import {
   OrchestrationV2ShellHttpSnapshot,
   OrchestrationV2ShellResumeAnswer,
 } from "../../schemas/orchestration/shellHttp.ts";
+import { conditionalResponse } from "../conditional.ts";
 import { defineRoute } from "../spec.ts";
 
 const headers = { [ORCHESTRATION_PROTOCOL_HEADER]: ORCHESTRATION_PROTOCOL_VERSION_TEXT };
@@ -28,6 +29,18 @@ const Flag = z.literal("1").optional();
 
 /** A cursor the server reads as a non-negative integer. */
 const Cursor = z.union([z.number().int().nonnegative(), z.string().regex(/^\d+$/)]);
+
+const BoundedQuery = z
+  .strictObject({
+    deferWork: Flag,
+    deferTurns: Flag,
+    compactTurnItems: Flag,
+    dedupeBodies: Flag,
+    compactIds: Flag,
+    compactItemBodies: Flag,
+    pruneOffWindowMessages: Flag,
+  })
+  .optional();
 
 const ThreadParams = z.strictObject({ threadId: ThreadId });
 
@@ -39,7 +52,14 @@ export const orchestrationRoutes = {
     path: "/api/orchestration/shell",
     input: z
       .strictObject({
-        query: z.strictObject({ omitIdleSubagents: Flag, omitOlderSettled: Flag }).optional(),
+        query: z
+          .strictObject({
+            omitIdleSubagents: Flag,
+            omitOlderSettled: Flag,
+            compactShell: Flag,
+            compactIds: Flag,
+          })
+          .optional(),
       })
       .optional(),
     success: OrchestrationV2ShellHttpSnapshot,
@@ -58,6 +78,8 @@ export const orchestrationRoutes = {
         omitIdleSubagents: Flag,
         omitOlderSettled: Flag,
         resumeFrom: Cursor,
+        compactShell: Flag,
+        compactIds: Flag,
       }),
     }),
     success: OrchestrationV2ShellResumeAnswer,
@@ -76,17 +98,29 @@ export const orchestrationRoutes = {
   }),
   /**
    * With `compactTurnItems`, restore the turn items with
-   * `boundedSnapshotProjection`. The wire forms `compactIds` and `dedupeBodies`
-   * are not offered: they save bytes, and the schemas decode whole ids and bodies.
+   * `boundedSnapshotProjection`. With `dedupeBodies` or `compactItemBodies`,
+   * inspect the omission markers before using a body.
    */
   "orchestration.threadBoundedSnapshot": defineRoute({
     ...common,
     path: "/api/orchestration/threads/:threadId/bounded",
     input: z.strictObject({
       params: ThreadParams,
-      query: z.strictObject({ deferWork: Flag, compactTurnItems: Flag }).optional(),
+      query: BoundedQuery,
     }),
     success: OrchestrationV2ThreadBoundedSnapshot,
+  }),
+  /** Reuse a cached bounded snapshot when the reply is 304. Requires orchestration:read. */
+  "orchestration.threadBoundedSnapshotConditional": defineRoute({
+    ...common,
+    path: "/api/orchestration/threads/:threadId/bounded",
+    input: z.strictObject({
+      params: ThreadParams,
+      query: BoundedQuery,
+      headers: z.strictObject({ "if-none-match": z.string().optional() }).optional(),
+    }),
+    success: conditionalResponse(OrchestrationV2ThreadBoundedSnapshot),
+    conditionalResponse: true,
   }),
   "orchestration.threadHistoryPage": defineRoute({
     ...common,
@@ -99,8 +133,12 @@ export const orchestrationRoutes = {
         view: z.enum(["conversation", "activity", "work"]).optional(),
         deferWork: Flag,
         detach: Flag,
+        deferTurns: Flag,
+        dedupeBodies: Flag,
+        compactIds: Flag,
+        compactItemBodies: Flag,
       }),
     }),
-    success: OrchestrationV2ThreadHistoryPage,
+    success: OrchestrationV2ThreadHistoryWirePage,
   }),
 };

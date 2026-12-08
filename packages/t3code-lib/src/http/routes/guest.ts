@@ -14,7 +14,7 @@ import { GuestShareId, TrimmedNonEmptyString } from "../../schemas/common.ts";
 import { OrchestrationV2CommandOutputFrame } from "../../schemas/orchestration/commandOutput.ts";
 import { GuestRedeemRequest, GuestSubmitRequest } from "../../schemas/orchestration/guestShare.ts";
 import { GuestStreamEvent } from "../../schemas/orchestration/guestStream.ts";
-import { OrchestrationV2ThreadHistoryPage } from "../../schemas/orchestration/projection.ts";
+import { OrchestrationV2ThreadHistoryWirePage } from "../../schemas/orchestration/projection.ts";
 import { OrchestrationV2GetTurnItemResult } from "../../schemas/orchestration/stream.ts";
 import { defineEventStreamRoute, defineRoute } from "../spec.ts";
 
@@ -57,7 +57,14 @@ export const guestRoutes = {
     method: "GET",
     path: "/api/guest/stream",
     auth: "none",
-    input: shareQuery,
+    input: z.strictObject({
+      query: z.strictObject({
+        share: GuestShareId,
+        compactTurnItems: z.literal("1").optional(),
+        dedupeBodies: z.literal("1").optional(),
+        compactIds: z.literal("1").optional(),
+      }),
+    }),
     success: GuestStreamEvent,
   }),
   /** The page of one HTML render in the thread. */
@@ -82,9 +89,13 @@ export const guestRoutes = {
     path: "/api/guest/history",
     auth: "none",
     input: z.strictObject({
-      query: z.strictObject({ share: GuestShareId, cursor: TrimmedNonEmptyString }),
+      query: z.strictObject({
+        share: GuestShareId,
+        cursor: TrimmedNonEmptyString,
+        compactIds: z.literal("1").optional(),
+      }),
     }),
-    success: OrchestrationV2ThreadHistoryPage,
+    success: OrchestrationV2ThreadHistoryWirePage,
   }),
   /** The output of one command. It ends when the command settles. */
   "guest.commandOutput": defineEventStreamRoute({

@@ -8,4 +8,5 @@ export * from "./pullRequestDiff.ts";
 export * from "./pullRequestInputs.ts";
 export * from "./pullRequestList.ts";
 export * from "./pullRequestParts.ts";
+export * from "./pullRequestRefresh.ts";
 export * from "./pullRequestWrites.ts";

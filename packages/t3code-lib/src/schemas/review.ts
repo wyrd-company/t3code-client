@@ -35,6 +35,9 @@ export const ReviewDiffPreviewInput = z.looseObject({
   trackedOnly: z.boolean().optional(),
   /** From a `trackedOnly` result, so the complete read adds only the untracked files. */
   completionToken: z.string().optional(),
+  /** Return only the completion delta when the token still applies. */
+  completionDelta: z.boolean().optional(),
+  includeFileFingerprints: z.boolean().optional(),
   /** Return file stats without patches; `patchesDeferred` marks such a source. */
   metadataOnly: z.boolean().optional(),
   file: z
@@ -66,6 +69,7 @@ export const ReviewDiffFileStat = z.looseObject({
   previousPath: z.string().nullable(),
   /** Older servers omit it. */
   changeType: ReviewDiffChangeType.optional(),
+  fingerprint: TrimmedNonEmptyString.optional(),
   additions: z.number(),
   deletions: z.number(),
 });
@@ -94,6 +98,7 @@ export const ReviewDiffPreviewResult = z.looseObject({
   incomplete: z.boolean().optional(),
   /** Send with the complete read so it adds only the untracked files. */
   completionToken: z.string().optional(),
+  completionMode: forwardCompatibleLiteral(["unchanged", "append-files"]).optional(),
 });
 export type ReviewDiffPreviewResult = z.infer<typeof ReviewDiffPreviewResult>;
 export const ReviewDiffFileContentsInput = z.looseObject({

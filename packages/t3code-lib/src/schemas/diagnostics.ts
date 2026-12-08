@@ -151,6 +151,8 @@ export type ServerProcessDiagnosticsResult = z.infer<typeof ServerProcessDiagnos
 export const ServerProcessResourceHistoryInput = z.looseObject({
   windowMs: NonNegativeInt,
   bucketMs: NonNegativeInt,
+  /** Epoch milliseconds. Requests the boundary bucket and the tail after it. */
+  sinceTimestamp: NonNegativeInt.optional(),
 });
 export type ServerProcessResourceHistoryInput = z.infer<typeof ServerProcessResourceHistoryInput>;
 
@@ -211,6 +213,8 @@ export const ServerProcessResourceHistoryResult = z.looseObject({
       message: TrimmedNonEmptyString,
     }),
   ),
+  /** The reply contains a recomputed boundary bucket and an incremental tail. */
+  incremental: z.boolean().optional(),
 });
 export type ServerProcessResourceHistoryResult = z.infer<typeof ServerProcessResourceHistoryResult>;
 

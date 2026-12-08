@@ -135,6 +135,28 @@ describe.skipIf(!hasLiveServer)("live guest routes", () => {
     });
   });
 
+  it("decodes a compact guest snapshot under the share cookie", async () => {
+    const events = guest.routes.stream(
+      "guest.stream",
+      {
+        query: { share, compactIds: "1", compactTurnItems: "1", dedupeBodies: "1" },
+      },
+      AbortSignal.timeout(10_000),
+    );
+    let snapshot = false;
+    for await (const event of events) {
+      if (event.kind !== "item") throw event.error;
+      if (!("type" in event.value) || event.value.type !== "thread") continue;
+      expect(event.value.item).toMatchObject({
+        kind: "snapshot",
+        projection: { thread: { id: threadId } },
+      });
+      snapshot = true;
+      break;
+    }
+    expect(snapshot).toBe(true);
+  });
+
   it("takes a message with a file, and serves the file back", async () => {
     const bytes = new TextEncoder().encode("Sample file text.");
     await expect(

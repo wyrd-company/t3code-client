@@ -249,6 +249,8 @@ export const OrchestrationV2Subagent = z.looseObject({
   threadId: ThreadId,
   runId: RunId.nullable(),
   parentNodeId: NodeId,
+  promptOmitted: z.literal(true).optional(),
+  resultOmitted: z.literal(true).optional(),
   origin: forwardCompatibleLiteral(["provider_native", "app_owned"]),
   createdBy: OrchestrationV2Actor,
   driver: ProviderDriverKind,

@@ -28,19 +28,28 @@ const KeybindingRule = {
 };
 
 /** The binding to remove. */
-export const ServerRemoveKeybindingInput = z.looseObject(KeybindingRule);
+const KeybindingOverrideOptions = {
+  overridesOnly: z.boolean().optional(),
+  keybindingsDefaultsDigest: TrimmedNonEmptyString.optional(),
+};
+export const ServerRemoveKeybindingInput = z.looseObject({
+  ...KeybindingRule,
+  ...KeybindingOverrideOptions,
+});
 export type ServerRemoveKeybindingInput = z.infer<typeof ServerRemoveKeybindingInput>;
 
 export const ServerUpsertKeybindingInput = z.looseObject({
   ...KeybindingRule,
+  ...KeybindingOverrideOptions,
   /** The binding this one takes the place of. */
-  replace: ServerRemoveKeybindingInput.optional(),
+  replace: z.looseObject(KeybindingRule).optional(),
 });
 export type ServerUpsertKeybindingInput = z.infer<typeof ServerUpsertKeybindingInput>;
 
 export const ServerKeybindingsResult = z.looseObject({
   keybindings: ResolvedKeybindingsConfig,
   issues: ServerConfigIssues,
+  overridesOnly: z.literal(true).optional(),
 });
 export type ServerKeybindingsResult = z.infer<typeof ServerKeybindingsResult>;
 

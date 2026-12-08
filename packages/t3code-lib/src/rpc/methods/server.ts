@@ -5,7 +5,7 @@
 import { AgentFeedbackAnswerInput } from "../../schemas/agentFeedback.ts";
 import { z } from "zod";
 import { containsSecretReference } from "../../schemas/providerInstance.ts";
-import { defineMethod, VoidSuccess } from "../spec.ts";
+import { defineMethod, defineOptInMethod, VoidSuccess } from "../spec.ts";
 import { IsoDateTime, ProviderInstanceId, TrimmedNonEmptyString } from "../../schemas/common.ts";
 import {
   DatabaseStorageStatusUpdate,
@@ -15,7 +15,9 @@ import {
   ServerConfigStreamEvent,
   ServerLifecycleStreamEvent,
   ServerProviderUpdatedPayload,
+  FullServerSettingsUpdateResult,
   ServerSettings,
+  ServerSettingsUpdateResult,
 } from "../../schemas/server.ts";
 import {
   ClientActivityReportInput,
@@ -169,9 +171,10 @@ export const serverMethods = {
     scope: "settings:write",
   }),
   /** A provider-only change needs only `providers:manage`, so `scope` is replaced per payload. */
-  "server.updateSettings": defineMethod({
+  "server.updateSettings": defineOptInMethod({
     payload: ServerUpdateSettingsInput,
-    success: ServerSettings,
+    success: ServerSettingsUpdateResult,
+    defaultReply: { flag: "sparseResult", schema: FullServerSettingsUpdateResult },
     stream: false,
     scope: "settings:write",
     scopeForPayload: (input) => requiredScopesForSettingsUpdate(input)[0],
@@ -265,6 +268,12 @@ export const serverMethods = {
   }),
   subscribeServerConfig: defineMethod({
     payload: z.looseObject({
+      sparseSettings: z.boolean().optional(),
+      settingsDefaultsDigest: TrimmedNonEmptyString.optional(),
+      keybindingsOverridesOnly: z.boolean().optional(),
+      keybindingsDefaultsDigest: TrimmedNonEmptyString.optional(),
+      discoveryDeltas: z.boolean().optional(),
+      checkStampDeltas: z.boolean().optional(),
       environmentThemes: z.boolean().optional(),
       usageLimitSources: z.boolean().optional(),
       usageLimitsCommand: z.boolean().optional(),

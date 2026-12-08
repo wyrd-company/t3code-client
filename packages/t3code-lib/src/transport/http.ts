@@ -24,19 +24,21 @@ export interface HttpTransportOptions {
 }
 
 export interface HttpRequest<T> {
-  method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
+  method: "GET" | "HEAD" | "POST" | "PUT" | "PATCH" | "DELETE";
   path: string;
   query?: Record<string, string | number | undefined>;
   body?: unknown | URLSearchParams;
   auth?: "required" | "optional" | "none";
   /** Extra request headers, for example the orchestration protocol version. */
-  headers?: Record<string, string>;
+  headers?: Record<string, string | undefined>;
   decode: z.ZodType<T> | "empty";
   signal?: AbortSignal;
   /** Signs this request with this key instead of the session's key, as a token exchange does. */
   dpopKey?: DpopPrivateJwk;
   /** A 2xx answer reaches `decode` as `{ bytes, contentType }`, not parsed as JSON. */
   binaryResponse?: boolean;
+  binaryStreamResponse?: boolean;
+  conditionalResponse?: boolean;
   /** A 3xx answer is not followed, and reaches `decode` as `{ location }`. */
   redirectResponse?: boolean;
   /** Errors name this and not `path`, when `path` or `query` is a credential. */
@@ -109,8 +111,14 @@ export class HttpTransport {
         `${request.method} ${errorPath} answers with a redirect that this fetch hides.`,
       );
     }
-    const raw = await readAnswer(request, response, errorPath);
-    if (!response.ok && !isReadableRedirect(request, response)) {
+    const conditional =
+      request.conditionalResponse === true && (response.ok || response.status === 304);
+    const body =
+      response.status === 304 && conditional
+        ? undefined
+        : await readAnswer(request, response, errorPath);
+    const raw = conditional ? { status: response.status, headers: response.headers, body } : body;
+    if (!response.ok && !conditional && !isReadableRedirect(request, response)) {
       throw httpError(
         response.status,
         request.method,
@@ -230,9 +238,16 @@ function errorPathOf(request: HttpRequest<unknown>): string {
 }
 
 /** A native failure quotes the value, which can be a signature, so this error keeps no cause. */
-function checkedHeaders(values: Record<string, string> | undefined, errorPath: string): Headers {
+function checkedHeaders(
+  values: Record<string, string | undefined> | undefined,
+  errorPath: string,
+): Headers {
   try {
-    return new Headers(values);
+    return new Headers(
+      Object.entries(values ?? {}).filter(
+        (entry): entry is [string, string] => entry[1] !== undefined,
+      ),
+    );
   } catch {
     throw new T3PreconditionError(`${errorPath} has a request header that is not valid.`);
   }
@@ -296,6 +311,10 @@ async function readAnswer(
 ): Promise<unknown> {
   if (isReadableRedirect(request, response)) return redirectBody(response);
   try {
+    if (response.ok && request.binaryStreamResponse === true) {
+      const contentType = response.headers.get("content-type");
+      return { body: response.body, ...(contentType === null ? {} : { contentType }) };
+    }
     return response.ok && request.binaryResponse === true
       ? binaryBody(new Uint8Array(await response.arrayBuffer()), response)
       : parseBody(await response.text());
