@@ -214,8 +214,9 @@ export class RpcConnection {
     if (!entry || entry.kind !== "stream" || entry.pendingChunks === 0) return;
     if (remaining > entry.highWaterMark) return;
     const byteWindow = entry.tag === "terminal.attach" || entry.tag === "terminal.observe";
-    const count = Math.ceil(entry.pendingChunks / (byteWindow ? 1 : this.#getAckWindow()));
-    entry.pendingChunks = 0;
+    const window = byteWindow ? 1 : this.#getAckWindow();
+    const count = Math.floor(entry.pendingChunks / window);
+    entry.pendingChunks -= count * window;
     try {
       for (let index = 0; index < count; index++) {
         this.#socket.sendEnvelope({ _tag: "Ack", requestId: id });

@@ -3,17 +3,26 @@
 //   verifies: library
 // ---
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
+import environment from "../test/fixtures/environment.json" with { type: "json" };
 import { ids, makeShellSnapshot, snapshotItem } from "../test/support/threadFixtures.ts";
 import type { WebSocketConstructor } from "./internal/websocket.ts";
-import { T3Client, generateDpopKey, memoryCredentialStore, type BackoffPolicy } from "./index.ts";
+import {
+  T3Client,
+  T3PreconditionError,
+  generateDpopKey,
+  memoryCredentialStore,
+  type BackoffPolicy,
+} from "./index.ts";
 
 class FakeSocket extends EventTarget {
   static sockets: FakeSocket[] = [];
   readyState = 0;
+  readonly url: URL;
   readonly sent: string[] = [];
   onSend?: (text: string) => void;
-  constructor(_url: string) {
+  constructor(url: string) {
     super();
+    this.url = new URL(url);
     FakeSocket.sockets.push(this);
   }
   send(text: string): void {
@@ -56,6 +65,59 @@ afterEach(async () => {
   vi.restoreAllMocks();
   FakeSocket.sockets = [];
 });
+
+it.each([0, 5, 1.5])("rejects unsupported ackWindow %s", (ackWindow) => {
+  expect(() => make({ ackWindow })).toThrow(T3PreconditionError);
+});
+
+it.each([
+  { requested: 1, advertised: 4, effective: 1 },
+  { requested: 2, advertised: 4, effective: 2 },
+  { requested: 4, advertised: 3, effective: 3 },
+  { requested: 4, advertised: undefined, effective: 1 },
+])(
+  "uses ackWindow $effective on the socket and stream when requesting $requested with advertised $advertised",
+  async ({ requested, advertised, effective }) => {
+    vi.useFakeTimers();
+    const c = make({
+      ackWindow: requested,
+      fetch: async (input, init) => {
+        if (new URL(new Request(input, init).url).pathname !== "/.well-known/t3/environment") {
+          return fetchTicket(input, init);
+        }
+        return Response.json({ ...environment, capabilities: { wsAckWindow: advertised } });
+      },
+    });
+    const connected = c.connect();
+    await tick(0);
+    const connection = socket();
+    expect(connection.url.searchParams.get("ackWindow")).toBe(
+      effective > 1 ? String(effective) : null,
+    );
+    connection.open();
+    await connected;
+
+    const iterator = c.rpc.streamRaw("sample.stream", {})[Symbol.asyncIterator]();
+    let next = iterator.next();
+    await tick(0);
+    const request = JSON.parse(connection.sent[0] ?? "null") as { id: string };
+    const ack = JSON.stringify({ _tag: "Ack", requestId: request.id });
+    for (let chunk = 1; chunk <= effective * 2 + 1; chunk++) {
+      connection.message({ _tag: "Chunk", requestId: request.id, values: [chunk] });
+      await expect(next).resolves.toEqual({ value: chunk, done: false });
+      expect(connection.sent.filter((message) => message === ack)).toHaveLength(
+        Math.floor(chunk / effective),
+      );
+      next = iterator.next();
+    }
+    connection.message({
+      _tag: "Exit",
+      requestId: request.id,
+      exit: { _tag: "Success", value: null },
+    });
+    await expect(next).resolves.toMatchObject({ done: true });
+  },
+);
 
 it("completes an in-flight command on the same socket after token renewal", async () => {
   vi.useFakeTimers();
