@@ -69,17 +69,18 @@ export const diagnosticsTools = [
   ),
   defineTool(
     "server_host_resources",
-    "Read CPU utilization (0 to 1, or null), CPU count and available and total memory of the server host. diskFreeBytes and diskTotalBytes can also report disk space, or null when unavailable.",
+    "Read CPU utilization (0 to 1, or null), CPU count and available and total memory of the server host. diskFreeBytes and diskTotalBytes can report aggregate disk space, or null when unavailable. Optional disks lists mounted volumes with mount, exact freeBytes and totalBytes, and optional label and isT3Storage marker.",
     z.strictObject({}),
     (_args, client, signal) => client.diagnostics.hostResources(signal),
   ),
   defineTool(
     "server_resource_history",
-    `Read the resource use of the server's processes over a window: CPU, memory and IO per bucket, the top processes and monitor health. Needs diagnostics:read. windowMs defaults to ${defaultWindowMs} and is at most ${maxWindowMs}; bucketMs defaults to a 30th of the window, and the window holds at most ${maxBuckets} buckets. Returns the first maxProcesses top processes (default ${defaultProcesses}); each process name or provider label is cut to ${maxTextChars} characters. ${untrusted}`,
+    `Read the resource use of the server's processes over a window: CPU, memory and IO per bucket, the top processes and monitor health. Needs diagnostics:read. windowMs defaults to ${defaultWindowMs} and is at most ${maxWindowMs}; bucketMs defaults to a 30th of the window, and the window holds at most ${maxBuckets} buckets. For a follow-up with the same window and bucket sizes, pass the latest bucket's startedAt as sinceTimestamp in epoch milliseconds. When incremental is true, merge buckets by startedAt, replacing overlaps. Otherwise the result is the full window. Returns the first maxProcesses top processes (default ${defaultProcesses}); each process name or provider label is cut to ${maxTextChars} characters. ${untrusted}`,
     z
       .strictObject({
         windowMs: z.number().int().min(1_000).max(maxWindowMs).optional(),
         bucketMs: z.number().int().min(1_000).max(maxWindowMs).optional(),
+        sinceTimestamp: z.number().int().nonnegative().optional(),
         maxProcesses: processLimit,
       })
       .refine(
@@ -88,12 +89,16 @@ export const diagnosticsTools = [
         { message: `bucketMs must not exceed windowMs, with at most ${maxBuckets} buckets.` },
       ),
     async (
-      { windowMs = defaultWindowMs, bucketMs, maxProcesses = defaultProcesses },
+      { windowMs = defaultWindowMs, bucketMs, sinceTimestamp, maxProcesses = defaultProcesses },
       client,
       signal,
     ) => {
       const result = await client.diagnostics.resourceHistory(
-        { windowMs, bucketMs: bucketMs ?? Math.max(1_000, Math.ceil(windowMs / 30)) },
+        {
+          windowMs,
+          bucketMs: bucketMs ?? Math.max(1_000, Math.ceil(windowMs / 30)),
+          ...(sinceTimestamp === undefined ? {} : { sinceTimestamp }),
+        },
         signal,
       );
       const { rows, omitted } = capped(result.topProcesses, maxProcesses);

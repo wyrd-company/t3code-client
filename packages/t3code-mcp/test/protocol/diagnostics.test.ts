@@ -130,6 +130,30 @@ it("asks for a 30th of the default window and refuses too many buckets", async (
   expect(spy).not.toHaveBeenCalled();
 });
 
+it("advertises and forwards an incremental cursor with the same history bounds", async () => {
+  const { client, upstream } = await fixture();
+  const { tools } = await client.listTools();
+  const tool = tools.find(({ name }) => name === "server_resource_history");
+  expect(tool?.inputSchema.properties?.["sinceTimestamp"]).toMatchObject({
+    type: "integer",
+    minimum: 0,
+  });
+  const read = vi
+    .spyOn(upstream.diagnostics, "resourceHistory")
+    .mockRejectedValue(new Error("sample"));
+  const args = { windowMs: 60_000, bucketMs: 10_000, sinceTimestamp: 0 };
+  for (const sinceTimestamp of [-1, 1.5]) {
+    const result = await client.callTool({
+      name: "server_resource_history",
+      arguments: { ...args, sinceTimestamp },
+    });
+    expect(result.isError).toBe(true);
+  }
+  expect(read).not.toHaveBeenCalled();
+  await client.callTool({ name: "server_resource_history", arguments: args });
+  expect(read).toHaveBeenCalledExactlyOnceWith(args, expect.any(AbortSignal));
+});
+
 it("returns report null before the first cleanup", async () => {
   const { client, upstream } = await fixture();
   vi.spyOn(upstream.diagnostics, "storageCleanupReport").mockResolvedValue(null);
@@ -157,6 +181,14 @@ it.each([
   {},
   { diskFreeBytes: null, diskTotalBytes: null },
   { diskFreeBytes: 10, diskTotalBytes: 20 },
+  {
+    diskFreeBytes: null,
+    diskTotalBytes: null,
+    disks: [
+      { mount: "/", freeBytes: 1_234_567, totalBytes: 8_765_432, isT3Storage: true },
+      { mount: "/sample", freeBytes: 123, totalBytes: 456, label: "Sample" },
+    ],
+  },
 ])("preserves optional disk measurements %j", async (disk) => {
   const { client, upstream } = await fixture();
   const data = {
