@@ -3,6 +3,7 @@
 //   implements: command-line
 // ---
 import {
+  schemas,
   T3NotFoundError,
   T3PreconditionError,
   type UsageSummary,
@@ -32,10 +33,21 @@ function providerText(provider: ServerProvider): string {
   return lines.join("\n");
 }
 
-const providerStatus: InvocationHandler = async ([instance], _command, invocation) => {
+const providerStatus: InvocationHandler = async ([instance], command, invocation) => {
   if (instance !== undefined && !instance.trim())
     throw new T3PreconditionError("A provider instance id cannot be blank.");
-  const data = await (await invocation.client()).server.providerStatus(instance);
+  const fresh = command.optsWithGlobals()["fresh"] === true;
+  const freshInstance = fresh ? schemas.common.ProviderInstanceId.safeParse(instance) : undefined;
+  if (freshInstance && (!freshInstance.success || freshInstance.data !== instance))
+    throw new T3PreconditionError("--fresh requires an exact provider instance id.");
+  const { server } = await invocation.client();
+  if (freshInstance?.success)
+    await server.refreshProviders({
+      instanceId: freshInstance.data,
+      limitsOnly: true,
+      fresh: true,
+    });
+  const data = await server.providerStatus(instance);
   if (instance !== undefined && data.length === 0)
     throw new T3NotFoundError("Selected provider not found.", {
       status: 404,
@@ -83,6 +95,7 @@ export function usageInput(options: Record<string, unknown>): UsageSummaryInput 
   };
   const sinceTime = optional("sinceTime", "--since-time");
   const untilTime = optional("untilTime", "--until-time");
+  const ifRevision = optional("ifRevision", "--if-revision");
   const resolution = options["resolution"] as UsageSummaryInput["resolution"];
   if (resolution === "hour") {
     const start = sinceTime === undefined ? NaN : Date.parse(sinceTime);
@@ -112,6 +125,7 @@ export function usageInput(options: Record<string, unknown>): UsageSummaryInput 
     ...(options["awaitRefresh"] === true ? { awaitRefresh: true } : {}),
     ...(options["provisional"] === true ? { provisional: true } : {}),
     ...(stale === undefined ? {} : { maxStaleMs }),
+    ...(ifRevision === undefined ? {} : { ifRevision }),
   };
 }
 
@@ -145,7 +159,12 @@ function usageText(summary: UsageSummary): string {
   const access = (summary.accessRequests ?? []).map(
     ({ instanceId }) => `usage\t${instanceId}\taccess required`,
   );
-  return [...buckets, ...sources, ...access, `pricing\t${summary.pricing.status}`].join("\n");
+  return [
+    ...(summary.notModified ? ["buckets\tunchanged"] : buckets),
+    ...sources,
+    ...access,
+    `pricing\t${summary.pricing.status}`,
+  ].join("\n");
 }
 
 const usageSummary: InvocationHandler = async (_, command, invocation) => {

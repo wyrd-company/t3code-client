@@ -95,12 +95,18 @@ it("reports consent and checks a positive scan age against stock usage from synt
     expect(asked.accessRequests?.map(({ instanceId }) => instanceId)).toContain("claudeAgent");
     expect(outputTokens(asked)).toBe(0);
     expect(await cli(wide)).toContain("usage\tclaudeAgent\taccess required");
+    if (!asked.revision)
+      throw new Error("Expected a stock usage revision while consent is pending.");
+    const blocked = await report([...wide, "--if-revision", asked.revision]);
+    expect(blocked).toMatchObject({ notModified: true, buckets: [] });
+    expect(blocked.accessRequests).toEqual(asked.accessRequests);
 
     const status = ["provider", "status", "opencode"];
     expect(JSON.parse(await cli([...status, "--json"])).data).toMatchObject([
       { instanceId: "opencode", usageLimits: { needsUsageAccess: true } },
     ]);
     expect(await cli(status)).toContain("usage\taccess required");
+    expect(await cli([...status, "--fresh"])).toContain("usage\taccess required");
 
     await setUsage(true);
     const initial = await report(wide);
@@ -108,13 +114,25 @@ it("reports consent and checks a positive scan age against stock usage from synt
     expect(initial.accessRequests?.map(({ instanceId }) => instanceId)).not.toContain(
       "claudeAgent",
     );
+    if (!initial.revision) throw new Error("Expected a stock usage revision.");
+    const conditional = [...wide, "--if-revision", initial.revision];
+    const unchanged = await report(conditional);
+    expect(unchanged).toMatchObject({ revision: initial.revision, notModified: true, buckets: [] });
+    expect(unchanged.sources.map(({ fingerprint }) => fingerprint.provider)).toEqual(
+      initial.sources.map(({ fingerprint }) => fingerprint.provider),
+    );
+    expect(unchanged.pricing.status).toEqual(initial.pricing.status);
+    expect(unchanged.accessRequests).toEqual(initial.accessRequests);
+    expect(await cli(conditional)).toContain("buckets\tunchanged");
     await NodeFSP.appendFile(transcript, claudeLine(3, 9, today));
     const bounded = await report([...wide, "--max-stale-ms", "60000"]);
     expect(outputTokens(bounded)).toBe(12);
     const narrow = await report(usage(today, today, "--max-stale-ms", "60000"));
     expect(outputTokens(narrow)).toBe(7);
-    const expired = await report([...wide, "--max-stale-ms", "1"]);
+    const expired = await report([...conditional, "--max-stale-ms", "1"]);
     expect(outputTokens(expired)).toBe(21);
+    expect(expired.revision).not.toBe(initial.revision);
+    expect(expired.notModified).not.toBe(true);
   } finally {
     await server.stop();
   }

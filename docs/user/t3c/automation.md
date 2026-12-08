@@ -141,9 +141,12 @@ scope do not receive webhook endpoints.
 ```sh
 t3c provider status
 t3c provider status <exact-instance-id> --json
+t3c provider status <exact-instance-id> --fresh --json
 ```
 
 Provider status reports installation, authentication, availability and usage limits from the live server configuration. Text marks a provider that needs consent with `usage access required`. JSON preserves `usageLimits.needsUsageAccess`. An unknown exact instance exits `10`.
+
+By default, the command reads the current status. With an exact instance ID, `--fresh` requests a limits-only sample before reading status. This can bypass the server's quota-read throttle. Some providers publish quota updates in the background. Read status again to pick up those updates. The server still decides whether quota data is available and whether consent is required. Both paths use `orchestration:read`. Fresh sampling leaves model catalogs, secrets and sign-in alone.
 
 ## Historical usage
 
@@ -164,5 +167,7 @@ for slow source refreshes instead of cached answers. Usage needs
 Use `--max-stale-ms <milliseconds>` to reuse a completed scan that covers the requested window and is within the supplied age. Give a nonnegative whole number. Zero uses the normal read path. For a fresh read that also waits for slow sources, use `--await-refresh` and omit `--max-stale-ms`.
 
 For recurring budget polls, pass `--provisional` to allow results from the last available scan while sources refresh. These totals may be stale. Check each source's `refreshing` marker before acting on the result. The CLI rejects `--provisional` and `--await-refresh` together before it connects. The server ignores the age bound in provisional mode. Omit both flags and the age bound to use the server's default usage read.
+
+Save the JSON `data.revision` with its buckets, then repeat the same query with `--if-revision <revision>`. A match returns `notModified: true`, empty `buckets` and current source, pricing, scan and consent metadata. Text prints `buckets unchanged` with the metadata lines. Keep the cached buckets on a match and replace them when the server sends buckets for a different revision. The revision covers only bucket content. The scan freshness flags still apply independently.
 
 JSON preserves usage buckets, cost-source provenance, source diagnostics, pricing, scan metadata and `accessRequests`. Text prints each bucket and source separately and names each provider instance with a pending usage-access request. Approve access in T3 Code if you want that provider's transcripts included. Reasoning tokens are part of output tokens. The provider status command reports current limits.

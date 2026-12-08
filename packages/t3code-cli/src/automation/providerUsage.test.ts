@@ -61,6 +61,7 @@ const summary = schemas.usage.UsageSummary.parse({
 afterEach(() => vi.restoreAllMocks());
 
 it("passes an exact provider instance and keeps auth, availability and limit attribution", async () => {
+  const refresh = vi.spyOn(client.server, "refreshProviders");
   const provider = schemas.provider.ServerProvider.parse({
     ...sampleProvider,
     auth: { ...sampleProvider.auth, endpoint: "https://models.invalid" },
@@ -90,6 +91,36 @@ it("passes an exact provider instance and keeps auth, availability and limit att
   expect((await run(["provider", "status", "absent"])).code).toBe(10);
   expect((await run(["provider", "status"])).result.data).toEqual([]);
   expect(await run(["provider", "status", " "])).toMatchObject({ code: 2, connected: false });
+  expect(refresh).not.toHaveBeenCalled();
+});
+
+it("requests fresh limits for one provider before reading status", async () => {
+  const provider = schemas.provider.ServerProvider.parse(sampleProvider);
+  const refresh = vi.spyOn(client.server, "refreshProviders").mockResolvedValue({ providers: [] });
+  const read = vi.spyOn(client.server, "providerStatus").mockResolvedValue([provider]);
+  expect(await run(["provider", "status", "--fresh"])).toMatchObject({
+    code: 2,
+    connected: false,
+  });
+  expect(await run(["provider", "status", " sample-provider ", "--fresh"])).toMatchObject({
+    code: 2,
+    connected: false,
+  });
+  expect(refresh).not.toHaveBeenCalled();
+  expect(read).not.toHaveBeenCalled();
+  expect((await run(["provider", "status", "sample-provider", "--fresh"])).result.data).toEqual([
+    provider,
+  ]);
+  expect(refresh).toHaveBeenCalledExactlyOnceWith({
+    instanceId: "sample-provider",
+    limitsOnly: true,
+    fresh: true,
+  });
+  expect(refresh).toHaveBeenCalledBefore(read);
+  read.mockClear();
+  refresh.mockRejectedValue(T3AuthError.insufficientScope("orchestration:read", "sample"));
+  expect((await run(["provider", "status", "sample-provider", "--fresh"])).code).toBe(9);
+  expect(read).not.toHaveBeenCalled();
 });
 
 it("forwards usage bounds and waits for a refresh on request without totaling", async () => {
@@ -141,6 +172,29 @@ it("opts into provisional usage and preserves the server's refresh status", asyn
     timeZone: "Etc/UTC",
     provisional: true,
   });
+});
+
+it("forwards a revision separately from scan policy and renders unchanged buckets", async () => {
+  const conditional = { ...summary, revision: "sample", buckets: [], notModified: true as const };
+  const read = vi.spyOn(client.server, "usageSummary").mockResolvedValue(conditional);
+  const args = ["usage", "summary", ...window, "--if-revision", " sample ", "--max-stale-ms", "60"];
+  expect(await run(["usage", "summary", ...window, "--if-revision", " "])).toMatchObject({
+    code: 2,
+    connected: false,
+  });
+  expect(read).not.toHaveBeenCalled();
+  expect((await run(args)).result.data).toEqual(conditional);
+  expect(read).toHaveBeenCalledExactlyOnceWith({
+    sinceDay: "2026-01-01",
+    untilDay: "2026-01-02",
+    timeZone: "Etc/UTC",
+    ifRevision: "sample",
+    maxStaleMs: 60,
+  });
+  const text = (await run(args, false)).stdout;
+  expect(text).toContain("buckets\tunchanged");
+  expect(text).toContain("source\tcodex");
+  expect(text).toContain("pricing\tcached");
 });
 
 it("rejects provisional usage with a forced refresh before connecting", async () => {
