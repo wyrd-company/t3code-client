@@ -21,7 +21,11 @@ it("rejects thread search provider overrides before calling the library", async 
   const searchContent = vi.spyOn(upstream.threads, "searchContent");
   const result = await client.callTool({
     name: "thread_search_content",
-    arguments: { threadId: "sample-thread", query: "sample", providerInstanceId: "sample-provider" },
+    arguments: {
+      threadId: "sample-thread",
+      query: "sample",
+      providerInstanceId: "sample-provider",
+    },
   });
   expect(result.isError).toBe(true);
   expect(searchContent).not.toHaveBeenCalled();
