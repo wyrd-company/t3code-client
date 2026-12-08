@@ -2636,8 +2636,8 @@ olderSettledThreads(
 ### shellApi.watch()
 
 Subscribes with `orchestration.subscribeShell`; resubscribes after a dropped socket from the
-last cursor and yields `reconnected` first. The cursor moves only on a snapshot without
-`resolvedRepositoryIdentityRoots` and on sequenced items.
+last cursor and yields `reconnected` first. The cursor moves on an authoritative snapshot,
+a sequenced update, or a `synchronized` marker with a verified `throughSequence`.
 
 Options: `afterSequence` replays the changes after that cursor instead of sending a snapshot;
 `httpSnapshotFallback` (with a cursor) answers a gap the server cannot replay with one

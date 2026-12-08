@@ -215,6 +215,37 @@ describe("ShellApi", () => {
     expect(items[6]).toMatchObject({ location: "archive", threadId: "thread-1" });
   });
 
+  it("resumes through a verified replay even when the server filtered out its events", async () => {
+    const payloads: unknown[] = [];
+    server.handle("orchestration.subscribeShell", (payload, context) => {
+      payloads.push(payload);
+      if (payloads.length > 1) {
+        return { kind: "stream", chunks: [[{ kind: "synchronized" }]] };
+      }
+      context.connection.send({
+        _tag: "Chunk",
+        requestId: context.requestId,
+        values: [{ kind: "synchronized", throughSequence: 10 }],
+      });
+      return { kind: "hang" };
+    });
+
+    const items: ShellWatchItem[] = [];
+    for await (const item of shell.watch({ afterSequence: 7 })) {
+      items.push(item);
+      if (items.length === 1) server.connections[0]?.drop();
+    }
+    expect(payloads).toEqual([
+      { requestCompletionMarker: true, afterSequence: 7 },
+      { requestCompletionMarker: true, afterSequence: 10 },
+    ]);
+    expect(items).toEqual([
+      { kind: "synchronized", throughSequence: 10 },
+      { kind: "reconnected", afterSequence: 10 },
+      { kind: "synchronized" },
+    ]);
+  });
+
   it("keeps the cursor at a marked snapshot, which only refreshes project identities", async () => {
     server.handle("orchestration.subscribeShell", () => {
       return {

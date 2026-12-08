@@ -235,7 +235,11 @@ export const OrchestrationV2ShellSnapshot = z.looseObject({
 export type OrchestrationV2ShellSnapshot = z.infer<typeof OrchestrationV2ShellSnapshot>;
 
 export const OrchestrationV2ShellStreamItem = taggedUnionWithUnknown("kind", [
-  z.looseObject({ kind: z.literal("synchronized") }),
+  z.looseObject({
+    kind: z.literal("synchronized"),
+    /** The last verified replay sequence, including changes filtered out of the stream. */
+    throughSequence: NonNegativeInt.optional(),
+  }),
   /**
    * The only item of a resume the server cannot replay when the client asked for
    * `httpSnapshotFallback`: load the HTTP snapshot and subscribe again from its cursor.

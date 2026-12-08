@@ -137,8 +137,8 @@ export class ShellApi {
 
   /**
    * Subscribes with `orchestration.subscribeShell`; resubscribes after a dropped socket from the
-   * last cursor and yields `reconnected` first. The cursor moves only on a snapshot without
-   * `resolvedRepositoryIdentityRoots` and on sequenced items.
+   * last cursor and yields `reconnected` first. The cursor moves on an authoritative snapshot,
+   * a sequenced update, or a `synchronized` marker with a verified `throughSequence`.
    *
    * Options: `afterSequence` replays the changes after that cursor instead of sending a snapshot;
    * `httpSnapshotFallback` (with a cursor) answers a gap the server cannot replay with one
@@ -193,7 +193,11 @@ export class ShellApi {
                 if (value.resolvedRepositoryIdentityRoots === undefined) {
                   afterSequence = Math.max(afterSequence ?? 0, value.snapshot.snapshotSequence);
                 }
-              } else if (value.kind !== "synchronized" && value.kind !== "snapshot-required") {
+              } else if (value.kind === "synchronized") {
+                if (value.throughSequence !== undefined) {
+                  afterSequence = Math.max(afterSequence ?? 0, value.throughSequence);
+                }
+              } else if (value.kind !== "snapshot-required") {
                 if (afterSequence !== undefined && value.sequence <= afterSequence) continue;
                 afterSequence = value.sequence;
               }
