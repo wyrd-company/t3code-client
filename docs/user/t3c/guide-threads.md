@@ -143,7 +143,11 @@ The legacy `stop(threadId, signal?)` keeps its active-run interruption with
 
 ## Rewind to a checkpoint
 
-On stock T3 Code 0.1.15, inspect the checkpoint before sending `checkpoint.rollback`. If it has `conversationOnly: true`, pass `restoreFiles: false` to rewind the conversation while keeping the workspace files. The server also requires that the provider handoff at that boundary was delivered inline. If either condition fails, `thread.rollbackFailure.message` contains the server’s generic rollback failure message. Check both conditions before retrying because the same request against the same checkpoint will fail again. Stock 0.1.14 omits `conversationOnly` and treats these runless checkpoints as a rewind to the start of the thread.
+On stock T3 Code 0.1.15, inspect the checkpoint before sending `checkpoint.rollback`. If it has `conversationOnly: true`, pass `restoreFiles: false` to rewind the conversation while keeping the workspace files. The server also requires that the provider handoff at that boundary was delivered inline. Stock 0.1.14 omits `conversationOnly` and treats these runless checkpoints as a rewind to the start of the thread.
+
+If either condition fails at dispatch, the library throws `T3RpcError` with an `OrchestrationV2DispatchCommandError` record. Read `error.record.detail` after narrowing the error to that tag. It tells you to keep file changes when the preceding run has no file checkpoint, or says that the provider conversation cannot be restored to the start of the handoff. The refusal occurs before any rollback metadata changes on the thread. Check both conditions before retrying.
+
+After accepting a rollback, the server rechecks the target during execution. If either condition fails at that point, the server records its generic rollback failure message in `thread.rollbackFailure.message`.
 
 ## Typed turn items and errors
 
