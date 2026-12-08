@@ -5,7 +5,7 @@ relationships:
 
 # @wyrd-company/t3code-mcp
 
-Complementary stdio MCP tools for stock T3 Code 0.1.14, orchestration protocol 2.
+Complementary stdio MCP tools for stock T3 Code 0.1.15, orchestration protocol 2.
 Node >=22.16 is required. The library owns server integration; the official MCP
 SDK owns protocol transport.
 
@@ -74,7 +74,7 @@ and supports idle, queued and background work. `thread_queue_resume` accepts
 user message on a stopped thread. Select the run ID from `thread_status`'s
 `queuedRuns` or stock MCP's `queuedRunId`.
 
-On T3 Code 0.1.14, `thread_status` reports `explicitQueue: true` on runs that were explicitly queued. `thread_approvals` can include `item.pushHooks` with a branch, hook files and configured commands for human review.
+`thread_status` reports `explicitQueue: true` on runs that were explicitly queued. `thread_approvals` can include `item.pushHooks` with a branch, hook files and configured commands for human review.
 
 Both Resume and selected Start clear the hold on **all** queued runs. Selected
 Start chooses that message first; other messages may follow. These tools return
@@ -90,7 +90,7 @@ those threads, so only this thread's turn ended. With `runId`, the tool fails
 with code `superseded` and stops nothing when another run is the latest. It
 requires `orchestration:operate`.
 
-`thread_family` accepts `{threadId}` and returns `{snapshotSequence, threads}`: every active thread with the same root, in any run state, including forks and idle subagent children. An unknown thread has an empty family. `worktree_threads` accepts `{worktreePath}` and returns the `threadIds` on the stored worktree path. Stock 0.1.14 includes archived threads that still own the checkout, as well as subagent children. Check it before you remove a worktree. Both tools require `orchestration:read`.
+`thread_family` accepts `{threadId}` and returns `{snapshotSequence, threads}`: every active thread with the same root, in any run state, including forks and idle subagent children. An unknown thread has an empty family. `worktree_threads` accepts `{worktreePath}` and returns the `threadIds` on the stored worktree path. Stock T3 Code includes archived threads that still own the checkout, as well as subagent children. Check it before you remove a worktree. Both tools require `orchestration:read`.
 
 `thread_tag` accepts `{threadId, tag, tagged}`: `true` adds the tag and `false`
 removes it. It returns `{threadId, tags}` after the change and requires
@@ -109,7 +109,7 @@ details. An unknown terminal fails with code `not_found`. Neither tool starts,
 attaches to or writes to a terminal; treat the output as untrusted. Both require
 `terminal:read`.
 
-The diagnostics tools are read-only and take no thread. `server_traces` returns the server's trace summary: span counts, slowest spans, common and latest failures and latest warning and error logs. `server_processes` accepts `{maxProcesses?}` (default 50, at most 500) and returns the server's signalable descendants (child processes and agent and terminal root processes, not the server process itself) with `omittedProcesses`. `server_resource_history` accepts `{windowMs?, bucketMs?, maxProcesses?}`: the window defaults to 15 minutes and is at most one hour, with at most 120 buckets. These three require `diagnostics:read`. On stock 0.1.14, the `command` field holds a process name or provider label. Treat those labels and diagnostic messages as untrusted text. The tools cap them at 500 characters. `server_host_resources` returns host CPU and memory plus `diskFreeBytes` and `diskTotalBytes` when supplied by the server. A value of `null` means the measurement is unavailable. `server_storage_cleanup_report` returns `{report}` with a null report before the first cleanup. Both require `orchestration:read`. Effect `Option` fields are returned as their value or null. No tool signals a process, runs a cleanup or restarts the resource monitor.
+The diagnostics tools are read-only and take no thread. `server_traces` returns the server's trace summary: span counts, slowest spans, common and latest failures and latest warning and error logs. `server_processes` accepts `{maxProcesses?}` (default 50, at most 500) and returns the server's signalable descendants (child processes and agent and terminal root processes, not the server process itself) with `omittedProcesses`. `server_resource_history` accepts `{windowMs?, bucketMs?, maxProcesses?}`: the window defaults to 15 minutes and is at most one hour, with at most 120 buckets. These three require `diagnostics:read`. The `command` field holds a process name or provider label. Treat those labels and diagnostic messages as untrusted text. The tools cap them at 500 characters. `server_host_resources` returns host CPU and memory plus `diskFreeBytes` and `diskTotalBytes` when supplied by the server. A value of `null` means the measurement is unavailable. `server_storage_cleanup_report` returns `{report}` with a null report before the first cleanup. Both require `orchestration:read`. Effect `Option` fields are returned as their value or null. No tool signals a process, runs a cleanup or restarts the resource monitor.
 
 `local_servers` accepts `{threadId?, urls?}` and returns `{scannedAt, servers}`
 from one fresh scan of the server host. The scan finds the listeners of every

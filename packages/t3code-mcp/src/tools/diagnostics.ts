@@ -69,7 +69,7 @@ export const diagnosticsTools = [
   ),
   defineTool(
     "server_host_resources",
-    "Read CPU utilization (0 to 1, or null), CPU count and available and total memory of the server host. On T3 Code 0.1.14, diskFreeBytes and diskTotalBytes can also report disk space, or null when unavailable.",
+    "Read CPU utilization (0 to 1, or null), CPU count and available and total memory of the server host. diskFreeBytes and diskTotalBytes can also report disk space, or null when unavailable.",
     z.strictObject({}),
     (_args, client, signal) => client.diagnostics.hostResources(signal),
   ),

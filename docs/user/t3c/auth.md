@@ -37,7 +37,7 @@ interactive prompt. A pairing link and a split token source cannot be combined.
 
 ### Keep a pairing session active
 
-On a server that supports renewable pairing, such as T3 Code 0.1.14, create a
+On a server that supports renewable pairing, such as T3 Code 0.1.15, create a
 link with `t3 pair` or `t3 auth pairing create` and pair with `--renewable`.
 
 ```bash
@@ -45,7 +45,7 @@ t3c auth pair 'https://server.example/pair#token=PAIRING_TOKEN' --name sample --
 ```
 
 Use the default `t3c auth pair` for the startup link printed by `t3 serve` and
-other links that cannot renew. On T3 Code 0.1.14, the startup link gives a
+other links that cannot renew. On T3 Code 0.1.15, the startup link gives a
 30-day bearer session by default. If you pass `--renewable` with that link,
 the server issues a one-hour session with no renewal. Both links contain
 opaque pairing codes, so t3c relies on you to select the mode before exchange.
