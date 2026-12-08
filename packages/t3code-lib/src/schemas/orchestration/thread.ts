@@ -165,6 +165,7 @@ export const OrchestrationV2AppThread = z.looseObject({
   titleRenamed: z.boolean().optional(),
   /** Latest accepted rollback. Only its failure is recorded in `rollbackFailure`. */
   rollbackRequestId: CommandId.optional(),
+  /** The server's display message for the latest failed rollback. The message can be generic. */
   rollbackFailure: z
     .looseObject({ requestId: CommandId, message: TrimmedNonEmptyString })
     .nullable()
