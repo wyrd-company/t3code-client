@@ -181,15 +181,14 @@ describe.skipIf(!hasLiveServer)("stock 0.1.15 wire negotiation", () => {
 
   it("reads conditional usage and incremental telemetry", async () => {
     const client = connect();
-    const samples = client.rpc
-      .stream(
-        "subscribeResourceTelemetry",
-        {},
-        {
-          signal: AbortSignal.timeout(40_000),
-        },
-      )
-      [Symbol.asyncIterator]();
+    const telemetry = client.rpc.stream(
+      "subscribeResourceTelemetry",
+      {},
+      {
+        signal: AbortSignal.timeout(40_000),
+      },
+    );
+    const samples = telemetry[Symbol.asyncIterator]();
     try {
       expect(await samples.next()).toMatchObject({ done: false, value: { kind: "item" } });
       const day = usageDay("2000-01-01");
