@@ -69,7 +69,19 @@ it("initializes and lists tools through the built executable, then exits on pipe
   const client = new Client({ name: "sample-stdio-client", version: "1.0.0" });
   try {
     await client.connect(transport);
-    expect((await client.listTools()).tools.map((tool) => tool.name)).toEqual(toolNames);
+    const { tools } = await client.listTools();
+    expect(tools.map((tool) => tool.name)).toEqual(toolNames);
+    const configure = tools.find((tool) => tool.name === "configure_scheduled_task");
+    const configuration = configure?.inputSchema.properties?.["configuration"];
+    expect(configuration).toMatchObject({ additionalProperties: false });
+    expect(Object.keys((configuration as { properties: object }).properties).sort()).toEqual([
+      "interactionMode",
+      "modelSelection",
+      "projectId",
+      "runtimeMode",
+      "threadId",
+      "workspaceStrategy",
+    ]);
   } finally {
     await client.close();
   }

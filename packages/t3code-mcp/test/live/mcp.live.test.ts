@@ -2,7 +2,7 @@
 // relationships:
 //   verifies: mcp
 // ---
-import { mkdtemp, rm } from "node:fs/promises";
+import { mkdir, mkdtemp, rm, symlink } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Client } from "@modelcontextprotocol/client";
@@ -32,6 +32,7 @@ it("serves additive tools through stdio against an isolated stock server without
   let project: Awaited<ReturnType<T3Client["projects"]["ensure"]>> | undefined;
   let thread: Awaited<ReturnType<T3Client["threads"]["create"]>> | undefined;
   let treeThread: Awaited<ReturnType<T3Client["threads"]["create"]>> | undefined;
+  let nestedThread: Awaited<ReturnType<T3Client["threads"]["create"]>> | undefined;
   let task: Awaited<ReturnType<T3Client["scheduledTasks"]["upsert"]>> | undefined;
   let terminalOpen = false;
   async function call(name: string, args: Record<string, unknown>) {
@@ -92,6 +93,16 @@ it("serves additive tools through stdio against an isolated stock server without
     const old = await fetch(String(endpoint["url"]), { method: "POST", body: "{}" });
     await old.body?.cancel();
     expect(old.status).toBe(404);
+    await upstream.scheduledTasks.update(id, {
+      schedule: { type: "interval", everyMs: 3_600_000 },
+      gateScript: "exit 1",
+    });
+    expect(await call("scheduled_task_configuration", { id })).toMatchObject({
+      gateScript: "exit 1",
+      enabled: false,
+    });
+    await upstream.scheduledTasks.update(id, { gateScript: null });
+    expect(await call("scheduled_task_configuration", { id })).not.toHaveProperty("gateScript");
     const threadInput = { threadId: thread.id };
     expect((await call("thread_status", threadInput))["activeRun"]).toBeNull();
     expect(await call("thread_stop", { ...threadInput, reason: "" })).toEqual(threadInput);
@@ -134,6 +145,8 @@ it("serves additive tools through stdio against an isolated stock server without
       threadIds: [],
     });
     const worktreePath = join(root, "sample-tree");
+    const nestedPath = join(worktreePath, "nested");
+    await mkdir(nestedPath, { recursive: true });
     treeThread = await upstream.threads.create({
       projectId: project.id,
       title: "Sample tree",
@@ -148,6 +161,25 @@ it("serves additive tools through stdio against an isolated stock server without
     expect(await call("worktree_threads", { worktreePath })).toEqual({
       threadIds: [treeThread.id],
     });
+    nestedThread = await upstream.threads.create({
+      projectId: project.id,
+      title: "Sample nested tree",
+      modelSelection: selection,
+      worktreePath: nestedPath,
+      branch: "sample-nested-tree",
+    });
+    const ownerIds = [treeThread.id, nestedThread.id].sort();
+    const owners = await call("worktree_threads", { worktreePath });
+    expect((owners["threadIds"] as string[]).sort()).toEqual(ownerIds);
+    expect(await call("worktree_threads", { worktreePath: nestedPath })).toEqual({
+      threadIds: [nestedThread.id],
+    });
+    if (process.platform !== "win32") {
+      const alias = join(root, "sample-alias");
+      await symlink(worktreePath, alias);
+      const aliases = await call("worktree_threads", { worktreePath: alias });
+      expect((aliases["threadIds"] as string[]).sort()).toEqual(ownerIds);
+    }
     await upstream.threads.unarchive(treeThread.id);
     const tag = `sample-tag-${Date.now()}`;
     expect(await call("thread_tag", { ...threadInput, tag: ` ${tag} `, tagged: true })).toEqual({
@@ -260,6 +292,7 @@ it("serves additive tools through stdio against an isolated stock server without
       if (terminalOpen && thread)
         await upstream.terminal.close({ threadId: thread.id, terminalId: "sample-terminal" });
       if (treeThread) await upstream.threads.delete(treeThread.id);
+      if (nestedThread) await upstream.threads.delete(nestedThread.id);
       if (thread) await upstream.threads.delete(thread.id);
       if (project) await upstream.projects.delete(project.id, { force: true });
     } finally {

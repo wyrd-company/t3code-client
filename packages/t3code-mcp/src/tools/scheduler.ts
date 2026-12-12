@@ -56,7 +56,7 @@ export const schedulerTools = [
   ),
   defineTool(
     "scheduled_task_configuration",
-    "Read the full task execution configuration, last-run error and schedule diagnostics. Endpoint visibility follows credential scopes. Use stock tools for basic schedule CRUD.",
+    "Read the full task execution configuration, including the gateScript for timed occurrences when configured, last-run error and schedule diagnostics. Endpoint visibility follows credential scopes. Use stock tools for basic schedule CRUD.",
     taskInput,
     async ({ id }, client, signal) => {
       const task = await client.scheduledTasks.get(id, signal);

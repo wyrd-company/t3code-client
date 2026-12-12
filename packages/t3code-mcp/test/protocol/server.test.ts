@@ -6,6 +6,7 @@ import { schemas, T3ConnectionError, threadId, scheduledTaskId } from "@wyrd-com
 import { afterEach, expect, it, vi } from "vite-plus/test";
 import { closeProtocolFixtures, protocolFixture as fixture } from "../support/protocolFixture.ts";
 import { toolNames } from "../../src/tools/index.ts";
+import { at, makeProjection } from "../../../t3code-lib/test/support/threadFixtures.ts";
 
 afterEach(closeProtocolFixtures);
 
@@ -232,11 +233,46 @@ it("preserves per-repository patches in a thread diff", async () => {
   expect(result.content).toEqual([{ type: "text", text: JSON.stringify(data) }]);
 });
 
+it("preserves an awaited background task and its human-action timestamp", async () => {
+  const { client, upstream } = await fixture();
+  const thread = makeProjection({}).thread;
+  const backgroundWork = [
+    { taskId: "sample-command", kind: "command" },
+    {
+      taskId: "sample-login",
+      kind: "monitor",
+      awaited: true,
+      needsUserAction: true,
+      needsUserActionAt: at,
+    },
+  ] as const;
+  vi.spyOn(upstream.threads, "status").mockResolvedValue({
+    thread,
+    snapshotSequence: 1,
+    activeRun: null,
+    latestRun: null,
+    queuedRuns: [],
+    queueHeld: false,
+    pendingRequests: { approvals: 0, questions: 0 },
+    backgroundWork,
+  });
+  const result = await client.callTool({
+    name: "thread_status",
+    arguments: { threadId: thread.id },
+  });
+  expect(result.isError).toBeFalsy();
+  expect(result.structuredContent).toMatchObject({ backgroundWork });
+  expect(result.content).toEqual([
+    { type: "text", text: JSON.stringify(result.structuredContent) },
+  ]);
+});
+
 it("rejects empty execution changes and invalid diff ranges before acquiring a client", async () => {
   const { client, provider } = await fixture();
   for (const [name, args] of [
     ["configure_scheduled_task", { id: "sample-task", configuration: {} }],
     ["configure_scheduled_task", { id: "sample-task", configuration: { enabled: true } }],
+    ["configure_scheduled_task", { id: "sample-task", configuration: { gateScript: "exit 0" } }],
     ["thread_diff", { threadId: "sample-thread", range: { fromTurnCount: 2, toTurnCount: 1 } }],
   ] as const) {
     const result = await client.callTool({ name, arguments: args });
