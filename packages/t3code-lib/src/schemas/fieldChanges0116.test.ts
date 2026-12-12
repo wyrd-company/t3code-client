@@ -92,7 +92,7 @@ describe("existing calls on stock 0.1.16", () => {
     const thread = makeAppThread();
     const event = {
       id: "event-sample",
-      threadId: thread.id,
+      threadId: thread["id"],
       occurredAt: at,
       type: "thread.settled",
       payload: thread,
