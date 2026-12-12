@@ -18,7 +18,8 @@ const providers = new Map([
 
 const results = {
   initialize: () => ({
-    protocolVersion: 2,
+    // The approval demo ends prompts with a reply, using ACP v1 completion semantics.
+    protocolVersion: watchExample ? 1 : 2,
     agentInfo: { name: "sample-agent", version: "1.0.0" },
     agentCapabilities: {
       loadSession: false,
