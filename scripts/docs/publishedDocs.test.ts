@@ -147,7 +147,6 @@ it("documents every declared MCP tool without loading built packages", () => {
     "thread_move_workspace",
     "thread_queue_resume",
     "thread_queue_start",
-    "thread_stop",
     "thread_tag",
   ]);
 });

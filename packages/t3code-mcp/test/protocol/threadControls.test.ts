@@ -9,13 +9,6 @@ import { closeProtocolFixtures, protocolFixture as fixture } from "../support/pr
 afterEach(closeProtocolFixtures);
 const controls = [
   {
-    name: "thread_stop",
-    method: "stopThread",
-    args: { threadId: " thread-1 " },
-    call: ["thread-1", {}],
-    data: { threadId: "thread-1" },
-  },
-  {
     name: "thread_queue_resume",
     method: "resumeQueue",
     args: { threadId: " thread-1 " },
@@ -42,16 +35,7 @@ it.each(controls)(
     expect(result.content).toEqual([{ type: "text", text: JSON.stringify(data) }]);
   },
 );
-it.each(["", " padded "])("preserves the Stop reason %j", async (reason) => {
-  const { client, upstream } = await fixture();
-  const spy = vi.spyOn(upstream.threads, "stopThread").mockResolvedValue();
-  await client.callTool({ name: "thread_stop", arguments: { threadId: "thread-1", reason } });
-  expect(spy).toHaveBeenCalledWith("thread-1", { reason }, expect.any(AbortSignal));
-});
 it.each([
-  ["thread_stop", {}],
-  ["thread_stop", { threadId: " " }],
-  ["thread_stop", { threadId: "thread-1", reason: null }],
   ["thread_queue_resume", { threadId: " " }],
   ["thread_queue_start", { threadId: "thread-1" }],
   ["thread_queue_start", { threadId: "thread-1", runId: " " }],

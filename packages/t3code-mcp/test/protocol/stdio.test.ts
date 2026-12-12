@@ -29,7 +29,6 @@ it("has no tool-name collisions with the complete pinned stock MCP inventory", (
       "thread_status",
       "thread_move_workspace",
       "agent_tools",
-      "thread_stop",
       "thread_force_stop",
       "thread_queue_resume",
       "thread_queue_start",

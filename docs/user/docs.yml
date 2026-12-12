@@ -345,11 +345,8 @@ products:
           - name: stop_local_server
             description: Stop a local server that a thread's agent started.
             effect: Writes
-          - name: thread_stop
-            description: Stop thread work and hold queued messages.
-            effect: Writes
           - name: thread_force_stop
-            description: Force stop an agent that ignored Stop.
+            description: Force stop an agent that ignored native T3 Code Stop.
             effect: Writes
           - name: thread_tag
             description: Add or remove one tag on a thread.

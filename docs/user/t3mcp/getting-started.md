@@ -76,7 +76,7 @@ t3mcp with a person's hostname, because a hostname is for the messages of one pe
 | `server_host_resources`, `server_resource_history`         | Host CPU, memory and disk, or server resource use over a window                           |
 | `server_storage_cleanup_report`                            | The latest storage cleanup report                                                         |
 | `local_servers`, `stop_local_server`                       | Local servers and their owning threads, or stop one that a thread's agent started         |
-| `thread_stop`, `thread_queue_resume`, `thread_queue_start` | Native Stop, queue release or selected queued-message start                               |
+| `thread_queue_resume`, `thread_queue_start`                | Queue release or selected queued-message start                                            |
 | `thread_force_stop`                                        | Force stop of an agent that ignored Stop                                                  |
 | `provider_status`, `usage_summary`                         | Current provider state/limits or historical usage buckets                                 |
 
@@ -107,18 +107,11 @@ Missing usage is not zero; session counts overlap across time buckets.
 Use [the tools reference](tools.md) to read explicit queue entries and pending
 push-hook approval details.
 
-`thread_stop` holds queued messages and stops active/background work even when
-no run is active. `thread_queue_resume` releases the hold. `thread_queue_start`
-selects a queued plain user message by `runId` and releases the queue hold, so
-other queued messages can follow. Get ids from `thread_status` or the stock
-queue tools. These tools require `orchestration:operate` and return dispatch
-acknowledgements; inspect status for subsequent state. Stock queue editing,
-cancellation, reordering and promotion remain in the built-in MCP server.
+If you used the companion `thread_stop` tool, give your MCP host access to native T3 Code MCP and call its `t3_thread_interrupt` tool with `{"threadId":"sample-thread","stop":true}`. Then call companion `thread_status` for the same thread and environment to see the resulting run, queue and background-work state. [See the Stop migration and queue recovery details](tools.md#queue-recovery).
 
-`thread_force_stop` is for an agent that ignored `thread_stop`. It ends the turn
-and kills or releases the agent process, and returns the outcome and the threads
-that share that process. With `runId`, it fails with code `superseded` when
-another run is the latest.
+`thread_queue_resume` releases the hold. `thread_queue_start` selects a queued plain user message by `runId` and releases the queue hold, so other queued messages can follow. Get IDs from `thread_status` or the stock queue tools. Both companion queue tools require `orchestration:operate` and return dispatch acknowledgements. Stock queue editing, cancellation, reordering and promotion are available through native T3 Code MCP.
+
+`thread_force_stop` is for an agent that ignored native Stop. It ends the turn and kills or releases the agent process, and returns the outcome and the threads that share that process. With `runId`, it fails with code `superseded` when another run is the latest.
 
 ## Build from source
 

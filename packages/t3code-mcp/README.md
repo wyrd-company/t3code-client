@@ -33,7 +33,7 @@ until a tool is called. `t3code-mcp tools` lists names without connecting.
 | `scheduled_task_configuration`, `configure_scheduled_task` | Full read with configured timed gate and execution-only updates                  |
 | `thread_move_workspace`                                    | Move an idle thread to another workspace on the selected server                  |
 | `agent_tools`                                              | Effective MCP server and skill switches for a project or thread                  |
-| `thread_stop`, `thread_queue_resume`, `thread_queue_start` | Native Stop, queue Resume and selected queued-message Start                      |
+| `thread_queue_resume`, `thread_queue_start`                | Queue Resume and selected queued-message Start                                   |
 | `thread_force_stop`                                        | Force stop of an agent that ignored Stop                                         |
 | `thread_status`, `thread_approvals`                        | Active/queued runs, background work and pending human approvals                  |
 | `thread_usage`, `thread_diff`, `thread_search_content`     | Usage records, checkpoint diffs and within-thread search                         |
@@ -67,12 +67,9 @@ is the thread start. `thread_search_content` returns a count and one match with
 native navigation positions. Usage retains source and pricing metadata; missing
 values are not zero, and overlapping session counts must not be added together.
 
-`thread_stop` accepts `{threadId, reason?}` and preserves any reason string,
-including empty or padded text. It sends native Stop without an active-run lookup
-and supports idle, queued and background work. `thread_queue_resume` accepts
-`{threadId}`. `thread_queue_start` accepts `{threadId, runId}` for a queued plain
-user message on a stopped thread. Select the run ID from `thread_status`'s
-`queuedRuns` or stock MCP's `queuedRunId`.
+To migrate from companion `thread_stop`, enable native T3 Code MCP access in your host and call stock `t3_thread_interrupt` with `{"threadId":"sample-thread","stop":true}`. The stock caller limits apply. Call companion `thread_status` on the same thread and environment to inspect the later state.
+
+`thread_queue_resume` accepts `{threadId}`. `thread_queue_start` accepts `{threadId, runId}` for a queued plain user message on a stopped thread. Select the run ID from `thread_status`'s `queuedRuns` or stock MCP's `queuedRunId`.
 
 `thread_status` reports `explicitQueue: true` on runs that were explicitly queued. `thread_approvals` can include `item.pushHooks` with a branch, hook files and configured commands for human review.
 
@@ -82,13 +79,7 @@ request acknowledgement IDs, not a terminal state or completion guarantee.
 They require `orchestration:operate`. Stock tools retain queue list/read/edit/
 cancel/reorder/promote ownership.
 
-`thread_force_stop` accepts `{threadId, runId?}`. Use it only after
-`thread_stop` did not stop the agent. It ends the turn and kills or releases the
-agent process. It returns `outcome` (`killed`, `released`, `releasing` or
-`shared`) and `sharedWithThreadIds`; `shared` means the process also works for
-those threads, so only this thread's turn ended. With `runId`, the tool fails
-with code `superseded` and stops nothing when another run is the latest. It
-requires `orchestration:operate`.
+`thread_force_stop` accepts `{threadId, runId?}`. Use it only when the agent continues after native Stop. It ends the turn and kills or releases the agent process. It returns `outcome` (`killed`, `released`, `releasing` or `shared`) and `sharedWithThreadIds`. With `shared`, the process also works for those threads, so only this thread's turn ended. With `runId`, the tool fails with code `superseded` and stops nothing when another run is the latest. It requires `orchestration:operate`.
 
 `thread_family` accepts `{threadId}` and returns `{snapshotSequence, threads}`: every active thread with the same root, in any run state, including forks and idle subagent children. An unknown thread has an empty family. `worktree_threads` accepts `{worktreePath}` and returns the `threadIds` with stored worktree paths at or under the supplied path. Stock T3 Code resolves local aliases where available and includes archived owners and subagent children. Check it before you remove a worktree. Both tools require `orchestration:read`.
 

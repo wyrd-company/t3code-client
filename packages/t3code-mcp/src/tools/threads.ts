@@ -18,18 +18,8 @@ const range = z
 
 export const threadTools = [
   defineTool(
-    "thread_stop",
-    "Request native Stop for active, queued or background work, including an idle thread. Returns acknowledgement, not terminal state.",
-    z.strictObject({ threadId, reason: z.string().optional() }),
-    async ({ threadId, reason }, client, signal) => {
-      await client.threads.stopThread(threadId, reason === undefined ? {} : { reason }, signal);
-      return { threadId };
-    },
-    "destructive",
-  ),
-  defineTool(
     "thread_force_stop",
-    "Force stop a thread whose agent ignored thread_stop: ends the turn and kills or releases its agent process. Use only after native Stop failed. With runId, refuses with code superseded once another run is the latest. Returns outcome killed, released, releasing or shared, and sharedWithThreadIds.",
+    "Force stop a thread whose agent ignored native Stop. First request Stop through native T3 Code MCP with t3_thread_interrupt and stop: true, then inspect thread_status. Force stop ends the turn and kills or releases its agent process. With runId, refuses with code superseded once another run is the latest. Returns outcome killed, released, releasing or shared, and sharedWithThreadIds.",
     z.strictObject({ threadId, runId: schemas.common.RunId.optional() }),
     ({ threadId, runId }, client, signal) =>
       refuseRpcError(

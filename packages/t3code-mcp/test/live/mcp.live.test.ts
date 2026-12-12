@@ -105,7 +105,7 @@ it("serves additive tools through stdio against an isolated stock server without
     expect(await call("scheduled_task_configuration", { id })).not.toHaveProperty("gateScript");
     const threadInput = { threadId: thread.id };
     expect((await call("thread_status", threadInput))["activeRun"]).toBeNull();
-    expect(await call("thread_stop", { ...threadInput, reason: "" })).toEqual(threadInput);
+    await upstream.threads.stopThread(thread.id);
     expect(await call("thread_queue_resume", threadInput)).toEqual(threadInput);
     const invalidStart = await mcp.callTool({
       name: "thread_queue_start",

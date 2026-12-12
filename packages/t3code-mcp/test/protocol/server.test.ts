@@ -37,7 +37,7 @@ it("negotiates and advertises only the complementary tool contract with accurate
   expect(client.getServerVersion()?.name).toBe("t3code-mcp");
   const { tools } = await client.listTools();
   expect(tools.map((tool) => tool.name)).toEqual(toolNames);
-  expect(tools).toHaveLength(32);
+  expect(tools).toHaveLength(31);
   const usage = tools.find((tool) => tool.name === "usage_summary");
   expect(usage?.inputSchema.properties?.["maxStaleMs"]).toMatchObject({
     type: "integer",
@@ -50,7 +50,6 @@ it("negotiates and advertises only the complementary tool contract with accurate
   const destructive = new Set([
     "configure_scheduled_task",
     "rotate_scheduled_task_webhook",
-    "thread_stop",
     "thread_move_workspace",
     "thread_force_stop",
     "thread_queue_resume",

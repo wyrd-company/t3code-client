@@ -49,7 +49,7 @@ const expected = [
   'server_resource_history', 'server_storage_cleanup_report', 'server_traces', 'stop_local_server', 'tagged_threads',
   'terminal_output', 'thread_approvals', 'thread_diff', 'thread_family', 'thread_force_stop', 'thread_move_workspace',
   'thread_queue_resume',
-  'thread_queue_start', 'thread_search_content', 'thread_status', 'thread_stop', 'thread_tag',
+  'thread_queue_start', 'thread_search_content', 'thread_status', 'thread_tag',
   'thread_terminals', 'thread_usage', 'usage_summary', 'worktree_threads',
 ];
 const server = NodeChildProcess.spawn(process.argv[2], [], { stdio: ['pipe', 'pipe', 'inherit'] });

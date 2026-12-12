@@ -96,7 +96,7 @@ proposed-design:
 
     **Existing commands and tools**
 
-    The following rows cover all 46 t3c command leaves and 32 companion MCP registrations. CLI comparisons include use of a selected remote profile. MCP comparisons use the tools available to an agent running inside a thread. [CLI surface](../specifications/cli-surface.json) · [MCP inventory](../../packages/t3code-mcp/test/protocol/stdio.test.ts)
+    The following rows cover all 46 t3c command leaves and the 32 companion MCP registrations reviewed for this update. The Stop removal leaves 31 registrations. CLI comparisons include use of a selected remote profile. MCP comparisons use the tools available to an agent running inside a thread. [CLI surface](../specifications/cli-surface.json) · [MCP inventory](../../packages/t3code-mcp/test/protocol/stdio.test.ts)
 
     | Existing surface | Gate 1 | Gate 2 |
     | --- | --- | --- |
@@ -109,7 +109,7 @@ proposed-design:
     | t3c `requests watch` | Pass. Stock local snapshots and Connect notifications lack the paired all-project stream and stdin hook. | Pass. The shared watcher reports requests for operator review. |
     | t3c `schedule list/show/create/update/enable/disable/delete/run/endpoint/rotate-token`, `schedule delivery list/show` | Pass. Stock `workflow` has no schedule tree and does not manage webhook schedules or delivery records. | Pass. Jobs manage scheduled dispatch and recover webhook delivery. |
     | t3c `provider status`, `usage summary` | Pass. Stock doctor lacks paired quota and historical usage. | Pass. Jobs preflight readiness and budget. |
-    | MCP `thread_stop` | **Fail. Propose removal.** Stock `t3_thread_interrupt` with `stop: true` requests native Stop on active and idle threads, holds queued work and stops delegated work within caller limits. | Pass through stock for recovery. `thread_status` reports the later state. |
+    | MCP `thread_stop` | **Fail. Removed for 0.1.16 with maintainer approval.** Stock `t3_thread_interrupt` with `stop: true` requests native Stop on active and idle threads, holds queued work and stops delegated work within caller limits. | Pass through stock for recovery. `thread_status` reports the later state. |
     | MCP `thread_force_stop` | Pass. Stock force stop is outside-client only and refuses a thread caller. | Pass for user-directed escalation on a stuck non-delegate. `task_cancel` covers delegates. |
     | MCP `thread_queue_resume`, `thread_queue_start` | Pass. Stock `t3_queue` can reorder or promote messages but cannot release holds or start a selected held run. | Pass. Agents select the next recovery step. |
     | MCP `thread_status`, `thread_approvals`, `thread_usage`, `thread_diff`, `thread_search_content`, `thread_family`, `worktree_threads` | Pass. Stock reads lack the combined status, full approval cards, usage, checkpoint ranges, native in-thread hits, family read and ownership lookup. | Pass. Agents inspect recovery state and worktree ownership. |
@@ -120,7 +120,7 @@ proposed-design:
     | MCP `server_traces`, `server_processes`, `server_host_resources`, `server_resource_history`, `server_storage_cleanup_report` | Pass. Stock machine summaries omit exact mount data, process history, traces and cleanup detail. | Pass. Agents diagnose resource contention, storage and errors. |
     | MCP `provider_status`, `usage_summary` | Pass. Stock environment and capability reads omit provider limits and transcript spend. | Pass. Agents check readiness and budget before delegation. |
 
-    The native Stop removal proposal remains with the maintainer. The proposed replacement is `t3_thread_interrupt(stop: true)`. Stock caller limits apply. [Stock Stop handler](https://github.com/pingdotgg/t3code/blob/v0.1.16/apps/server/src/mcp/OrchestratorMcpService.ts)
+    The maintainer approved removing companion `thread_stop` in this update. Callers need native T3 Code MCP access to send `t3_thread_interrupt` with `stop: true`, then can use companion `thread_status` for the later state. The stock handler dispatches `thread.stop` before checking for the interrupted run and applies stock caller and linked-access limits. Companion `thread_force_stop` remains available for recovery inside a T3 thread, and the library retains the native Stop API. [Stock Stop input](https://github.com/pingdotgg/t3code/blob/v0.1.16/packages/contracts/src/orchestratorMcp.ts#L685) · [Stock Stop handler](https://github.com/pingdotgg/t3code/blob/v0.1.16/apps/server/src/mcp/OrchestratorMcpService.ts#L4215-L4285)
 
     **Open capability issues**
 

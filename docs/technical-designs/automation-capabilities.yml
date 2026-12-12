@@ -96,9 +96,7 @@ proposed-design:
 
     `thread stop <threadId> [--reason text]`, `thread queue resume <threadId>`
     and `thread queue start <threadId> <runId>` expose the controls. Queued run
-    identities come from thread status. MCP exposes `thread_stop`,
-    `thread_force_stop`, `thread_queue_resume` and `thread_queue_start`; stock tools retain queued
-    message listing, reading, editing, cancellation, reordering and promotion.
+    identities come from thread status. Native T3 Code MCP provides Stop through `t3_thread_interrupt` with `stop: true` and owns queued message listing, reading, editing, cancellation, reordering and promotion. Companion MCP exposes `thread_status`, `thread_force_stop`, `thread_queue_resume` and `thread_queue_start`.
     All three commands require orchestration:operate and add no user deadline.
   cli: |
     Schedule commands provide list/show/create/update/enable/disable/delete/run,
