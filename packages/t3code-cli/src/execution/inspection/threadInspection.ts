@@ -38,6 +38,7 @@ function runLine(label: string, run: OrchestrationV2Run | null): string {
 function statusText(status: ThreadStatus): string {
   const { thread } = status;
   const queued = status.queuedRuns.length;
+  const waitingForUser = status.backgroundWork?.filter((task) => task.needsUserAction).length ?? 0;
   return [
     `thread\t${thread.id}\t${thread.title}`,
     `project\t${thread.projectId}`,
@@ -50,6 +51,9 @@ function statusText(status: ThreadStatus): string {
     ...status.queuedRuns.map((run) => runLine("queuedRun", run)),
     `requests\tapprovals ${status.pendingRequests.approvals}\tquestions ${status.pendingRequests.questions}`,
     `background\t${status.backgroundWork === null ? "unavailable" : status.backgroundWork.length}`,
+    ...(waitingForUser > 0
+      ? [`backgroundUserAction\t${waitingForUser}\twaiting for user action`]
+      : []),
   ].join("\n");
 }
 

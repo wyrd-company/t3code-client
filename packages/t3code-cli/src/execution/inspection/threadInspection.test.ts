@@ -94,6 +94,31 @@ it("prints thread status as the JSON envelope and concise text", async () => {
   expect(text.stdout).toContain("queuedRun\trun-2\tqueued\t#2\n");
   expect(text.stdout).toContain("requests\tapprovals 1\tquestions 1\n");
   expect(text.stdout).toContain("background\tunavailable\n");
+  expect(text.stdout).not.toContain("backgroundUserAction");
+});
+
+it("keeps the background count and identifies waits requiring a person's action", async () => {
+  const ordinary = { taskId: "sample-command", kind: "command", awaited: true } as const;
+  const waiting = {
+    taskId: "sample-sign-in",
+    kind: "monitor",
+    awaited: true,
+    needsUserAction: true,
+    needsUserActionAt: at,
+  } as const;
+  const read = vi.spyOn(client.threads, "status");
+  read.mockResolvedValue({ ...status, backgroundWork: [ordinary] });
+  const text = await run(["status", "thread-1"], false);
+  expect(text.stdout).toContain("background\t1\n");
+  expect(text.stdout).not.toContain("backgroundUserAction");
+  read.mockResolvedValue({ ...status, backgroundWork: [ordinary, waiting] });
+  expect((await run(["status", "thread-1"])).result.data.backgroundWork).toEqual([
+    ordinary,
+    waiting,
+  ]);
+  expect((await run(["status", "thread-1"], false)).stdout).toContain(
+    "background\t2\nbackgroundUserAction\t1\twaiting for user action\n",
+  );
 });
 
 it("lists pending approvals and questions, reading the full detail for missing rows", async () => {

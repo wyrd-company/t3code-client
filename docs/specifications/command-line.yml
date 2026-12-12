@@ -6,8 +6,8 @@ description: >-
   output modes and exit codes. Command and global notes define dispatch,
   connection, profile, request, signal, deadline and failure behavior. The public
   usage guides explain this contract. The CLI composes @wyrd-company/t3code-lib
-  for profiles, auth, projects, dispatch, run and request watches, scheduling,
-  inspection, same-server workspace moves, effective tool inventory, host pressure,
+  for profiles, auth, projects, dispatch, run and request watches, scheduling with timed gates,
+  inspection with human-action waits, same-server workspace moves, effective tool inventory, host pressure,
   provider status with opt-in fresh instance limits, conditional historical
   usage reads, interruption and native Stop/queue recovery.
   For requests watch, the selected server profile supplies requestWatch filters.

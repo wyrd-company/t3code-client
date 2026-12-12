@@ -287,7 +287,7 @@ release prints `t3c 0.1.0`. Library and CLI version independently.
 ## Structured thread inspection
 
 `thread status <id>` reports active/latest runs, queue position and held state,
-request counts and server-derived background work. `thread requests <id>` reads
+request counts and server-derived background work. JSON preserves `needsUserAction` and `needsUserActionAt` when reported. Text includes the background count or `unavailable` and a `backgroundUserAction` row when a person needs to act. `thread requests <id>` reads
 pending approvals and questions with their prompt details. It does not answer
 requests. `thread usage <id>` reads context and provider-turn token/cost records
 with their owning ids. Missing usage remains absent or null; it is not zero.

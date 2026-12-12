@@ -1028,7 +1028,7 @@
           ],
           "notes": [
             "Read the full HTTP thread detail and the thread shell. JSON data is the library ThreadStatus: thread, snapshotSequence, activeRun, latestRun, queuedRuns, queueHeld, pendingRequests {approvals, questions} and backgroundWork. backgroundWork is null when the shell does not list the thread. A missing thread is not found (exit 10), not an empty status.",
-            "Text output includes a queuedRun row with each queued run id, status and ordinal for selection with thread queue start."
+            "JSON preserves needsUserAction and needsUserActionAt on background tasks when reported. Text keeps the background count or unavailable marker and adds a backgroundUserAction row with the number waiting for user action when that count is positive. Each queuedRun row includes its id, status and ordinal for selection with thread queue start."
           ]
         },
         {

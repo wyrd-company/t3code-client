@@ -153,7 +153,14 @@ it("reports active, latest and queued runs, held queues, requests and background
       turnItems: [items.approvalRequest("request-1"), items.userInputRequest("request-2")],
     }),
   );
-  const backgroundTask = { taskId: "task-1", kind: "command", description: "Sample task" };
+  const backgroundTask = {
+    taskId: "task-1",
+    kind: "command",
+    description: "Sample task",
+    awaited: true,
+    needsUserAction: true,
+    needsUserActionAt: at,
+  } as const;
   respondShell([makeShellThread({ pendingBackgroundTasks: [backgroundTask] })]);
   const status = await threads.status(ids.threadId);
   expect(status.activeRun?.id).toBe("run-2");
