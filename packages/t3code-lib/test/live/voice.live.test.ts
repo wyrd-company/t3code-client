@@ -127,22 +127,27 @@ describe.skipIf(!hasLiveServer)("voice routes", () => {
     });
   });
 
-  it("opens /ws/voice and ends the stream when no model is installed", async () => {
-    // The server decodes `start` and then fails with SpeechModelNotFoundError: it sends one
-    // `error` and closes with 1008.
-    const stream = await client.openSpeechStream({
-      ...DEFAULT_SPEECH_TRANSCRIPTION_OPTIONS,
-      audioEncoding: "pcm16",
-      partialText: false,
-    });
-    const events = [];
-    for await (const item of stream) {
-      if (item.kind === "decode-error") throw item.error;
-      events.push(item.value);
-    }
-    expect(events).toEqual([{ type: "error", message: expect.any(String) }]);
-    expect(await stream.closed).toEqual({ code: 1008, reason: "Speech stream ended" });
-  });
+  it.each(["Float32 default", "PCM16"] as const)(
+    "opens /ws/voice with %s and ends the stream when no model is installed",
+    async (encoding) => {
+      // The server decodes `start` and then fails with SpeechModelNotFoundError.
+      const stream =
+        encoding === "Float32 default"
+          ? await client.openSpeechStream()
+          : await client.openSpeechStream({
+              ...DEFAULT_SPEECH_TRANSCRIPTION_OPTIONS,
+              audioEncoding: "pcm16",
+              partialText: false,
+            });
+      const events = [];
+      for await (const item of stream) {
+        if (item.kind === "decode-error") throw item.error;
+        events.push(item.value);
+      }
+      expect(events).toEqual([{ type: "error", message: expect.any(String) }]);
+      expect(await stream.closed).toEqual({ code: 1008, reason: "Speech stream ended" });
+    },
+  );
 
   it("refuses a live transcription without orchestration:operate", async () => {
     const reader = await connectWithScopes(client, ["orchestration:read"]);

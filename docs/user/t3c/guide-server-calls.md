@@ -320,7 +320,7 @@ const { keybindings, issues } = await client.rpc.call("server.upsertKeybinding",
 
 With `settings:write`, set `threadGroupsEnabled` for every client on the server, `backgroundCompactionEnabled` to let supported harnesses compact context in the background, `dismissedMcpSignIns` to suppress sign-in notices for those names in new threads, and `disabledAgentMcpServers` to skip those named servers from agent configurations. Each names list replaces the stored list.
 
-With `providers:manage`, write `textGenerators[id]: { update: config }` to replace a generator's configuration only while that ID exists. Use the plain config to create or replace an entry, or `null` to remove it. A secret reference keeps its existing scope checks.
+Check `environment.capabilities.textGeneratorUpdates` before sending a guarded generator edit. Older servers reject the `{ update }` form. With `providers:manage`, write `textGenerators[id]: { update: config }` to replace a generator's configuration only while that ID exists. Use the plain config to create or replace an entry, or `null` to remove it. A secret reference keeps its existing scope checks.
 
 If the descriptor advertises `capabilities.environmentName`, patch `environmentName` with up to 64 characters to change the descriptor's label. Send an empty string to restore the machine name. The settings mutation returns the full redacted settings for this request.
 

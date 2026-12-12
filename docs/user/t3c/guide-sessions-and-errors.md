@@ -29,7 +29,7 @@ await client.auth.exchangePairingToken(pairingToken, { dpopKey: generateDpopKey(
 A program that starts the server in desktop mode exchanges the token that derives
 from its bootstrap secret with `currentDesktopBootstrapToken(secret)`.
 
-On a server advertising `sessionKeyPairing`, a proof-bound session can issue a pairing credential that only its own key can redeem. Issuance requires `access:write` and every scope you intend to delegate. A bearer session receives `session_key_required`. Peer-link credentials use their own purpose. Use an unbound approval code for the stock MCP OAuth flow. Stock 0.1.16 can issue a key-bound MCP approval code, but its OAuth decision route refuses that code even when called from the issuing session.
+On a server advertising `sessionKeyPairing`, a proof-bound session can issue a pairing credential that only its own key can redeem. Keep the private DPoP key with its holder. The example redeems the code on a second connection within the same app, using the key it already holds. Issuance requires `access:write` and every scope you intend to delegate. A bearer session receives `session_key_required`. Peer-link credentials use their own purpose. Use an unbound approval code for the stock MCP OAuth flow. Stock 0.1.16 can issue a key-bound MCP approval code, but its OAuth decision route refuses that code even when called from the issuing session.
 
 ```ts
 const dpopKey = await client.auth.currentDpopKey();
@@ -38,7 +38,8 @@ if (dpopKey && (await client.server.environment()).capabilities.sessionKeyPairin
     bindToSessionKey: true,
     scopes: ["orchestration:read"],
   });
-  await recipient.auth.exchangePairingToken(credential, { dpopKey });
+  const sameAppClient = T3Client.create({ baseUrl });
+  await sameAppClient.auth.exchangePairingToken(credential, { dpopKey });
 }
 ```
 

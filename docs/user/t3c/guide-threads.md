@@ -132,7 +132,7 @@ To continue on a linked server, use [thread handoff](guide-remote-access.md#move
 
 ## Group threads
 
-Enable `threadGroupsEnabled` in Settings → Labs or through `server.updateSettings` with `settings:write`. Stock 0.1.16 accepts `group: { id, name }` on `threads.create` and `threads.launch` for a new thread while the feature is on. A launch that reuses an existing thread keeps its current group. All three thread writes require `orchestration:operate`.
+Check `environment.capabilities.threadGroups` before offering thread groups. Enable `threadGroupsEnabled` in Settings → Labs or through `server.updateSettings` with `settings:write`. With groups enabled, pass `group: { id, name }` on `threads.create` or `threads.launch` to group a new thread. With groups off, create and launch ignore `group`. A launch that reuses an existing thread keeps its current group. All three thread writes require `orchestration:operate`.
 
 Use `threads.setGroup` to join or leave a group. Specify `expectedGroup` to reject the edit if membership has changed, or use `null` to require that the thread have no group. The server refuses the edit with groups off. Joining an asleep group can snooze an eligible thread until its latest member wakes.
 
@@ -202,12 +202,19 @@ along with the task's configuration. The next run starts a thread.
 An omitted or null `threadId` alone can preserve the thread bound by a first
 run when the task retains a one-thread mode.
 
-Use `gateScript` with `client.scheduledTasks.upsert` or `update` to run a shell command on the server in the target thread's working directory or the task's project context before a timed run. Exit zero starts the run. Any other exit skips that occurrence. Run Now and webhook deliveries bypass the timed gate. Leave the field absent to keep the stored command, or pass `null` to clear it. Changes require `orchestration:operate`. Read the stored command through `client.scheduledTasks.get` with `orchestration:read`.
+Check `environment.capabilities.scheduledTaskGateScripts` before relying on a gate. Older servers ignore `gateScript` and omit it from the returned task. Timed runs on those servers proceed without the gate.
+
+Use `gateScript` with `client.scheduledTasks.upsert` or `update` to run a shell command on the server in the target thread's working directory or the task's project context before a timed run. The server uses `/bin/sh -c` or Windows `cmd.exe /d /s /c` and gives the command 60 seconds. Exit zero lets the timed run proceed. A nonzero exit skips the occurrence. If the command cannot start or times out, the server skips the occurrence and records the cause in `lastRunError`. Run Now and webhook deliveries bypass the timed gate.
+
+Omit `gateScript` to keep the stored command or pass `null` to clear it. Changes require `orchestration:operate`. Read the stored command through `client.scheduledTasks.get` with `orchestration:read`.
 
 ```ts
-await client.scheduledTasks.update(taskId, { gateScript: "git diff --quiet" });
-const task = await client.scheduledTasks.get(taskId);
-console.log(task?.gateScript);
+const { capabilities } = await client.server.environment();
+if (capabilities.scheduledTaskGateScripts) {
+  await client.scheduledTasks.update(taskId, { gateScript: "git diff --quiet" });
+  const task = await client.scheduledTasks.get(taskId);
+  console.log(task?.gateScript);
+}
 ```
 
 ## Durable workflows
