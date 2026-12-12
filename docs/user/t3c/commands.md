@@ -151,7 +151,7 @@ The first `server` line and JSON `data.environment.label` show the paired server
 server	sample-environment	0.1.16	protocol 2
 environment	00000000-0000-4000-8000-000000000000
 platform	linux	x64	desktop
-database	migration 133
+database	migration 135
 capabilities	85 of 86 enabled	disabled agentActivityPublishing
 provider	codex	codex	ready enabled	0.167.0	Codex
   auth	authenticated

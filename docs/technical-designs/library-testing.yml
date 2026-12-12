@@ -22,10 +22,11 @@ proposed-design:
     client itself (environment descriptor, server config, shell snapshot, thread
     detail), with paths, names, and provider accounts replaced by generic values
     and the server's skill and command listings emptied. `task fixtures` captures
-    them again (`test/live/captureFixtures.ts`). The server reads this machine's
-    provider logins, so review the result for anything identifying before
-    committing it. The schema tests decode them, so a fixture
-    captured from a newer server shows where the schemas have to change.
+    them again (`test/live/captureFixtures.ts`).
+
+    When the captured server config carries a machine-wide `managedPolicy` and contains a settings object, the capture removes `managedPolicy` and empties `settings.providerInstances` to omit the organization name and policy-injected provider environment values.
+
+    The server reads this machine's provider logins. Review the result for identifying details before committing it. The schema tests decode the fixtures so a new capture shows where schemas need to change.
   live-tests: |
     `server.updateProvider` is tested to its refusal. A success runs the provider's
     installer on the host, outside the isolated server.
