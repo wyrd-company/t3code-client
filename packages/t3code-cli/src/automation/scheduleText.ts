@@ -83,6 +83,7 @@ export function taskText(task: ScheduledTask): string {
     `task\t${task.id}\t${task.title}`,
     `state\t${task.enabled ? "enabled" : "disabled"}`,
     `trigger\t${triggerDetail(task)}`,
+    ...(task.gateScript === undefined ? [] : [`gateScript\t${JSON.stringify(task.gateScript)}`]),
     `project\t${task.projectId}`,
     `thread\t${threadMode(task)}\t${task.threadId ?? "-"}`,
     `model\t${task.modelSelection.instanceId}\t${task.modelSelection.model}`,

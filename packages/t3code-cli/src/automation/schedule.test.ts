@@ -186,3 +186,37 @@ it("keeps Unicode whitespace in scheduled worktree refs", async () => {
   expect(await run([...args, " "])).toMatchObject({ code: 2, connected: false });
   expect(update).toHaveBeenCalledTimes(1);
 });
+
+it.each([{}, { scheduledTaskGateScripts: false }])(
+  "refuses gate edits with capabilities %s",
+  async (capabilities) => {
+    const environment = vi
+      .spyOn(client.server, "environment")
+      .mockResolvedValue({ capabilities } as never);
+    const upsert = vi.spyOn(client.scheduledTasks, "upsert");
+    const update = vi.spyOn(client.scheduledTasks, "update").mockResolvedValue(interval);
+    files["gate.json"] = JSON.stringify({ gateScript: "exit 1" });
+    files["clear-gate.json"] = JSON.stringify({ gateScript: null });
+    expect(
+      (
+        await run([
+          "create",
+          "--input",
+          "gate.json",
+          "--title",
+          "Sample",
+          "--prompt",
+          "Sample",
+          "--every",
+          "1h",
+        ])
+      ).code,
+    ).toBe(2);
+    expect((await run(["update", interval.id, "--input", "clear-gate.json"])).code).toBe(2);
+    expect(upsert).not.toHaveBeenCalled();
+    expect(update).not.toHaveBeenCalled();
+    expect((await run(["update", interval.id, "--title", "Sample title"])).code).toBe(0);
+    expect(update).toHaveBeenCalledWith(interval.id, { title: "Sample title" });
+    expect(environment).toHaveBeenCalledTimes(2);
+  },
+);

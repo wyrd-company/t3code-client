@@ -40,15 +40,7 @@ thread, project or server; runtime mode comes from the server. Use `--mode` when
 no server default is available. Interaction mode defaults to `default` and the
 workspace defaults to the project root.
 
-Create and update accept a JSON object with `--input <file>` or `--input -` for
-stdin. Focused flags override matching JSON fields. Only one input can read
-stdin. The accepted fields are `title`, `prompt`, `enabled`, `schedule`,
-`projectId`, `threadId`, `workspaceStrategy`, `modelSelection`, `runtimeMode` and
-`interactionMode`. Identity and provenance fields are not input fields. A
-one-time schedule, `{"type": "once", "runAt": "2030-01-31T09:30:00+02:00"}`,
-goes in `schedule` and needs an ISO date and time with an offset. Servers that
-report the `oneTimeSchedules` capability accept it; `schedule show` prints it as
-`once` and the run time.
+Create and update accept a JSON object with `--input <file>` or `--input -` for stdin. Focused flags override matching JSON fields. Only one input can read stdin. The accepted fields are `title`, `prompt`, `enabled`, `schedule`, `projectId`, `threadId`, `threadMode`, `workspaceStrategy`, `modelSelection`, `runtimeMode`, `interactionMode` and `gateScript`. The server and library set task identity and provenance. A one-time schedule, `{"type": "once", "runAt": "2030-01-31T09:30:00+02:00"}`, goes in `schedule` and needs an ISO date and time with an offset. Servers that report the `oneTimeSchedules` capability accept it; `schedule show` prints it as `once` and the run time.
 
 ```sh
 t3c schedule create --input - --project <project-id> --provider codex \
@@ -78,6 +70,23 @@ secret keeps the stored secret. Signature input uses `header`, `encoding`
 (`hex` or `base64`), `prefix` and an optional `secret` or `secretRef`. Supply
 signing values through JSON input; saved tasks return no signing secret. See the
 [library API](library-reference.md) for webhook filters and dedupe fields.
+
+### Gate timed runs
+
+Check `t3c server info --json` for `data.environment.capabilities.scheduledTaskGateScripts`. The CLI refuses an explicit gate change with exit `2` when the server lacks that capability. Older servers ignore the gate if it is sent directly through the library.
+
+Set `gateScript` through `--input` with `schedule create` or `schedule update`. The server runs this shell command in the target context before a timed occurrence. Exit zero lets the occurrence proceed. A nonzero exit skips it. Manual runs and webhook deliveries bypass the gate.
+
+```sh
+t3c schedule update <task-id> --input - <<'JSON'
+{"gateScript":"test -f ready"}
+JSON
+t3c schedule show <task-id>
+```
+
+The `gateScript` text row shows the configured command as a JSON-quoted string. JSON output carries it as `data.gateScript`. Other updates keep the stored command when they omit the field. To clear it, pass `{"gateScript":null}` through `--input`.
+
+### Execution settings
 
 Create and target-changing updates check that a bound thread belongs to the
 effective project before saving. This includes a project-only update that keeps

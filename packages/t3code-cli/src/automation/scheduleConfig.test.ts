@@ -282,3 +282,28 @@ it("normalizes the library's object option form and lets project-path override J
   expect(upserts[0]?.modelSelection.options).toEqual([{ id: "verbose", value: false }]);
   expect(upserts[0]?.projectId).toBe(project.id);
 });
+
+it("forwards a set and a clear when the server advertises timed gates", async () => {
+  vi.spyOn(client.server, "environment").mockResolvedValue({
+    capabilities: { scheduledTaskGateScripts: true },
+  } as never);
+  files["gate.json"] = JSON.stringify({ gateScript: "exit 1" });
+  files["clear-gate.json"] = JSON.stringify({ gateScript: null });
+  expect(
+    (
+      await run([
+        "create",
+        "--input",
+        "gate.json",
+        "--title",
+        "Sample",
+        "--prompt",
+        "Sample",
+        "--every",
+        "1h",
+      ])
+    ).code,
+  ).toBe(0);
+  expect((await run(["update", interval.id, "--input", "clear-gate.json"])).code).toBe(0);
+  expect(upserts.map(({ gateScript }) => gateScript)).toEqual(["exit 1", null]);
+});

@@ -8,9 +8,10 @@ import {
   T3PreconditionError,
   type ScheduledTaskId,
   type ScheduledTaskWebhookDeliveryId,
+  type T3Client,
 } from "@wyrd-company/t3code-lib";
 import type { InvocationHandler } from "../main.ts";
-import { readScheduleDraft, type ReadSource } from "./scheduleInput.ts";
+import { readScheduleDraft, type ReadSource, type ScheduleDraft } from "./scheduleInput.ts";
 import {
   checkCreateDraft,
   checkUpdateDraft,
@@ -53,11 +54,21 @@ const scheduleShow: InvocationHandler = async ([value], _command, invocation) =>
   invocation.output.finish({ data, exitCode: 0 }, taskText(data));
 };
 
+async function checkGateCapability(client: T3Client, draft: ScheduleDraft): Promise<void> {
+  if (draft.fields.gateScript === undefined) return;
+  const { capabilities } = await client.server.environment();
+  if (capabilities?.scheduledTaskGateScripts !== true)
+    throw new T3PreconditionError(
+      "The selected server does not advertise scheduledTaskGateScripts. It cannot apply a gate change.",
+    );
+}
+
 export function scheduleCreate(read?: ReadSource): InvocationHandler {
   return async (_, command, invocation) => {
     const draft = await readScheduleDraft(command.optsWithGlobals(), read);
     checkCreateDraft(draft);
     const client = await invocation.client();
+    await checkGateCapability(client, draft);
     const input = await resolveCreate(client, draft);
     await client.scheduledTasks.validateTarget(input);
     invocation.errorContext = "dispatch";
@@ -72,6 +83,7 @@ export function scheduleUpdate(read?: ReadSource): InvocationHandler {
     const draft = await readScheduleDraft(command.optsWithGlobals(), read);
     checkUpdateDraft(draft);
     const client = await invocation.client();
+    await checkGateCapability(client, draft);
     const patch = await resolveUpdate(client, id, draft);
     invocation.errorContext = "dispatch";
     const data = await client.scheduledTasks.update(id, patch);
