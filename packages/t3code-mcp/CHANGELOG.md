@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.3.0
+
+### Breaking
+
+- Remove the companion `thread_stop` tool. Give callers access to native T3 Code MCP and use its `t3_thread_interrupt` with the same `threadId` and `stop: true`. Then call companion `thread_status` on the same environment to inspect the later run, queue and background-work state. Stock caller limits apply. Companion `thread_force_stop` remains available when an agent ignores native Stop.
+
+### Features
+
+- scheduled_task_configuration returns the timed gate when configured; thread_status reports background tasks needing user action. worktree_threads now finds active and archived owners at or under a path, including resolvable local aliases.
+
 ## 0.2.1
 
 ### Features

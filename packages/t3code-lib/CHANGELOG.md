@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.11.0
+
+### Breaking
+
+- For stock T3 Code 0.1.16, stop setting linkedEnvironmentsEnabled in typed settings patches: linking is enabled by default, and managed policy can still refuse it. Handle unavailable in exhaustive PreviewViewerMessage switches and chat.citeSelection and thread.popout in exhaustive StaticKeybindingCommand switches. Viewer close details can include the unavailable reason. client.shell.worktreeThreadIds now includes owners at or under the requested path and through resolvable aliases; callers needing exact owners should compare each thread’s worktreePath. Refresh sparse settings and keybinding default digests. Project filesystem paths now preserve whitespace. For received large file attachments, use fullSizeBytes when present as the actual size; sizeBytes is the compatibility size.
+
+### Features
+
+- Add typed stock T3 Code 0.1.16 writes for thread groups, settings and scheduled task gates. Bind pairing credentials to the issuing session key, send large files over direct routes, select PCM16 audio, resume a search from nearby text, guard handoff cancellation, clone nested project folders and carry runtime response attribution.
+- Existing outputs add optional thread group, handoff, background work, provider, device, browser, Git and HTTP metadata, including capability flags, needsUserAction, mergeQueue, handoff failure, Git error reason and credentialFailureReason.
+
 ## 0.10.0
 
 ### Breaking
