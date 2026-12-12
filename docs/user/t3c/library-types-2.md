@@ -10,6 +10,13 @@ relationships:
 
 # Shared types and constants (2)
 
+<a name="HTTP_USAGE_LIMIT_SOURCES_CAPABILITY"></a>
+
+## HTTP\_USAGE\_LIMIT\_SOURCES\_CAPABILITY
+
+Usage limit sources may be of kind `http`, not only `cliproxy`; without it they are left out.
+
+**Kind**: global constant  
 <a name="OrchestrationProjectShell"></a>
 
 ## OrchestrationProjectShell
@@ -105,13 +112,13 @@ export function webhookUrlParams(path: string): { hookId: string; token: string 
 
 ## encodeSpeechPcmRequest()
 
-Frames 16 kHz mono Float32 `pcm` with its recognition options as the body of `voice.transcribe`
+Frames 16 kHz mono PCM with its recognition options as the body of `voice.transcribe`
 or `voice.transcribeCloud`. Raises `T3PreconditionError` for invalid options, for audio that is
 not whole samples and for options over `SPEECH_MAX_OPTIONS_BYTES`.
 
 ```ts
 export function encodeSpeechPcmRequest(
-  pcm: Uint8Array,
+  pcm: SpeechPcm,
   options: SpeechTranscriptionOptions = DEFAULT_SPEECH_TRANSCRIPTION_OPTIONS,
 ): Uint8Array<ArrayBuffer>;
 ```

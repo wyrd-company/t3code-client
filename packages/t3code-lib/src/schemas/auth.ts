@@ -321,10 +321,16 @@ export const AuthCreatePairingCredentialInput = z
     purpose: z.literal("peer-link").optional(),
     /** Derives scopes from the agent sign-in level on servers with mcpApprovalCodes. */
     access: AuthMcpClientAccess.optional(),
+    /** Require proof from the issuing session's DPoP key at redemption. */
+    bindToSessionKey: z.literal(true).optional(),
   })
   .refine((input) => input.purpose === undefined || input.access !== undefined, {
     path: ["access"],
     message: "Peer-link pairing requires an access level.",
+  })
+  .refine((input) => input.purpose === undefined || input.bindToSessionKey === undefined, {
+    path: ["bindToSessionKey"],
+    message: "Peer-link pairing cannot bind to the issuing session's key.",
   });
 export type AuthCreatePairingCredentialInput = z.infer<typeof AuthCreatePairingCredentialInput>;
 

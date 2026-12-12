@@ -12,7 +12,12 @@ import * as NodeFSP from "node:fs/promises";
 import * as NodeOS from "node:os";
 import * as NodePath from "node:path";
 import { afterAll, describe, expect, it } from "vite-plus/test";
-import { T3AuthError, T3HttpError, encodeSpeechPcmRequest } from "../../src/index.ts";
+import {
+  DEFAULT_SPEECH_TRANSCRIPTION_OPTIONS,
+  T3AuthError,
+  T3HttpError,
+  encodeSpeechPcmRequest,
+} from "../../src/index.ts";
 import { SpeechAcceleration, SpeechModelUnloadTimeout } from "../../src/schemas/speech.ts";
 import { connect, connectWithScopes, hasLiveServer } from "./liveClient.ts";
 
@@ -42,6 +47,8 @@ describe.skipIf(!hasLiveServer)("voice routes", () => {
     expect(measured.models.some((model) => model.benchmark !== undefined)).toBe(true);
     const descriptor = await client.routes.call("metadata.descriptor");
     expect(descriptor.capabilities?.voiceTranscription).toBe(true);
+    expect(descriptor.capabilities?.voicePcm16).toBe(true);
+    if (status.supported) expect(status.supportsStreamPcm16).toBe(true);
   });
 
   it("sets and clears a cloud key, and refuses a cloud transcription without one", async () => {
@@ -55,7 +62,7 @@ describe.skipIf(!hasLiveServer)("voice routes", () => {
       body: { key: null },
     });
     expect((await client.routes.call("voice.cloudKeys")).xai).toBe(false);
-    const body = encodeSpeechPcmRequest(new Uint8Array(4));
+    const body = encodeSpeechPcmRequest({ s16le: new Uint8Array(2) });
     await expect(
       refusal(
         client.routes.call("voice.transcribeCloud", { params: { provider: "openai" }, body }),
@@ -123,7 +130,11 @@ describe.skipIf(!hasLiveServer)("voice routes", () => {
   it("opens /ws/voice and ends the stream when no model is installed", async () => {
     // The server decodes `start` and then fails with SpeechModelNotFoundError: it sends one
     // `error` and closes with 1008.
-    const stream = await client.openSpeechStream();
+    const stream = await client.openSpeechStream({
+      ...DEFAULT_SPEECH_TRANSCRIPTION_OPTIONS,
+      audioEncoding: "pcm16",
+      partialText: false,
+    });
     const events = [];
     for await (const item of stream) {
       if (item.kind === "decode-error") throw item.error;

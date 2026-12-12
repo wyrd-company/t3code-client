@@ -144,6 +144,37 @@ describe("T3Client.openSpeechStream", () => {
     await (await pending).close();
   });
 
+  it("sends PCM16 options on start and accepts whole 16-bit samples", async () => {
+    const { t3, requests } = client(["orchestration:operate"]);
+    const previous = FakeSocket.last;
+    const pending = t3.openSpeechStream({
+      ...DEFAULT_SPEECH_TRANSCRIPTION_OPTIONS,
+      audioEncoding: "pcm16",
+      partialText: false,
+    });
+    await expect.poll(() => requests.length).toBe(1);
+    await expect.poll(() => FakeSocket.last).not.toBe(previous);
+    const socket = FakeSocket.last;
+    socket.open();
+    const stream = await pending;
+    try {
+      const audio = new Uint8Array([0x34, 0x12]);
+      stream.sendAudio(audio);
+      expect(() => stream.sendAudio(new Uint8Array(3))).toThrow("PCM16 samples");
+      expect(socket.sent).toEqual([
+        JSON.stringify({
+          type: "start",
+          options: DEFAULT_SPEECH_TRANSCRIPTION_OPTIONS,
+          audioEncoding: "pcm16",
+          partialText: false,
+        }),
+        audio,
+      ]);
+    } finally {
+      await stream.close();
+    }
+  });
+
   it("refuses a session without orchestration:operate before it asks for a ticket", async () => {
     const { t3, requests } = client(["orchestration:read"]);
     await expect(t3.openSpeechStream()).rejects.toBeInstanceOf(T3AuthError);

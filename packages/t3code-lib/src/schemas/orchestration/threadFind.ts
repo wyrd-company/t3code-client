@@ -31,7 +31,14 @@ export const OrchestrationV2SearchThreadInput = z.looseObject({
   index: NonNegativeInt.optional(),
   /** Select relative to `start`, so updates before it do not shift navigation. */
   offset: z.number().int().optional(),
-  start: z.looseObject({ entryId: TrimmedNonEmptyString, occurrence: NonNegativeInt }).optional(),
+  start: z
+    .looseObject({
+      entryId: TrimmedNonEmptyString,
+      occurrence: NonNegativeInt,
+      /** Prefer the occurrence whose surrounding text matches. Older servers use occurrence. */
+      near: z.looseObject({ before: z.string().max(256), after: z.string().max(256) }).optional(),
+    })
+    .optional(),
 });
 export type OrchestrationV2SearchThreadInput = z.infer<typeof OrchestrationV2SearchThreadInput>;
 

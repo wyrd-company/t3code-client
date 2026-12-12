@@ -15,9 +15,25 @@ export const SPEECH_STREAM_PATH = "/ws/voice";
 /** The largest binary audio message the server reads: one second of 16 kHz mono Float32 PCM. */
 export const SPEECH_STREAM_MAX_CHUNK_BYTES = 16_000 * 4;
 
+/** Audio sample formats for the live voice socket. */
+export const SpeechAudioEncoding = z.enum(["float32", "pcm16"]);
+export type SpeechAudioEncoding = z.infer<typeof SpeechAudioEncoding>;
+
+export type SpeechStreamOptions = SpeechTranscriptionOptions & {
+  /** Little-endian PCM. The server defaults to Float32 when omitted. */
+  readonly audioEncoding?: SpeechAudioEncoding;
+  /** False returns a null text value in chunk acknowledgements. Defaults to true. */
+  readonly partialText?: boolean;
+};
+
 /** A text message that the client sends. The first is `start`; `finish` asks for the final text. */
 export const SpeechStreamCommand = z.discriminatedUnion("type", [
-  z.looseObject({ type: z.literal("start"), options: SpeechTranscriptionOptions }),
+  z.looseObject({
+    type: z.literal("start"),
+    options: SpeechTranscriptionOptions,
+    audioEncoding: SpeechAudioEncoding.optional(),
+    partialText: z.boolean().optional(),
+  }),
   z.looseObject({ type: z.literal("finish") }),
 ]);
 export type SpeechStreamCommand = z.input<typeof SpeechStreamCommand>;

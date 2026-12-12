@@ -12,7 +12,7 @@ import {
   taggedUnionWithUnknown,
 } from "./common.ts";
 import {
-  PROVIDER_SEND_TURN_MAX_FILE_BYTES,
+  PROVIDER_SEND_TURN_MAX_DIRECT_FILE_BYTES,
   PROVIDER_SEND_TURN_MAX_IMAGE_BYTES,
   PROVIDER_SEND_TURN_SUPPORTED_IMAGE_MIME_TYPES,
 } from "./orchestration/attachments.ts";
@@ -123,7 +123,7 @@ export const AttachmentCreateUploadUrlInput = z.union([
     type: z.literal("file"),
     name: TrimmedNonEmptyString.max(255),
     mimeType: TrimmedNonEmptyString.max(100),
-    sizeBytes: NonNegativeInt.min(1).max(PROVIDER_SEND_TURN_MAX_FILE_BYTES),
+    sizeBytes: NonNegativeInt.min(1).max(PROVIDER_SEND_TURN_MAX_DIRECT_FILE_BYTES),
   }),
 ]);
 export type AttachmentCreateUploadUrlInput = z.infer<typeof AttachmentCreateUploadUrlInput>;

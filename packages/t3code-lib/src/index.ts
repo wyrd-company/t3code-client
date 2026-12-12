@@ -61,6 +61,8 @@ export type { SpeechStream, SpeechStreamClose } from "./transport/speechStream.t
 export {
   SPEECH_STREAM_MAX_CHUNK_BYTES,
   SPEECH_STREAM_PATH,
+  type SpeechAudioEncoding,
+  type SpeechStreamOptions,
   type SpeechStreamEvent,
   type SpeechStreamText,
 } from "./schemas/speechStream.ts";
@@ -71,6 +73,7 @@ export {
   DEFAULT_SPEECH_TRANSCRIPTION_OPTIONS,
   SPEECH_MAX_OPTIONS_BYTES,
   encodeSpeechPcmRequest,
+  type SpeechPcm,
 } from "./http/speechAudio.ts";
 export type {
   HttpRouteAuth,

@@ -9,7 +9,7 @@
  */
 import * as NodeCrypto from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
-import { T3Client, T3HttpError, T3PreconditionError } from "../../src/index.ts";
+import { T3Client, T3HttpError, T3PreconditionError, generateDpopKey } from "../../src/index.ts";
 import type { AuthMcpAuthorizationRequest } from "../../src/schemas/authMcp.ts";
 import { hasLiveServer } from "./liveClient.ts";
 import { guestClient } from "./guestTunnel.ts";
@@ -302,6 +302,36 @@ describe.skipIf(!hasLiveServer)("live MCP OAuth routes", () => {
       },
     });
     expect(token.scope).toBe("orchestration:read");
+  });
+
+  it("issues a key-bound approval code that stock OAuth cannot redeem", async () => {
+    const issuer = T3Client.create({ baseUrl: server.baseUrl });
+    try {
+      const { credential } = await server.client.auth.createPairingCredential({
+        scopes: ["access:write", "orchestration:read"],
+      });
+      await issuer.auth.exchangePairingToken(credential, { dpopKey: generateDpopKey() });
+      const code = await issuer.auth.createPairingCredential({
+        access: "read-only",
+        bindToSessionKey: true,
+      });
+      expect(code).toMatchObject({
+        access: "read-only",
+        credential: expect.stringMatching(/^READ-/),
+      });
+      const refusal = await httpFailure(
+        issuer.routes.call("mcpOAuth.decision", {
+          body: {
+            authorization,
+            decision: { _tag: "pairing-code", access: "read-only", code: code.credential },
+          },
+        }),
+      );
+      expect(refusal).toMatchObject({ status: 400, tag: "AuthMcpApprovalError" });
+      expect(JSON.stringify(refusal.body)).toContain("already used");
+    } finally {
+      await issuer.close();
+    }
   });
 
   it("refuses the wrong verifier, grant and client, and spends the code", async () => {

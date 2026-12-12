@@ -21,15 +21,17 @@ import {
   TrimmedNonEmptyString,
   forwardCompatibleLiteral,
 } from "../../common.ts";
-import { ChatAttachment } from "../attachments.ts";
+import { ChatAttachmentInput } from "../attachments.ts";
 import { OrchestrationMessageContext } from "../messageContext.ts";
 import { OrchestrationV2IdleCompaction, OrchestrationV2Notification } from "../messages.ts";
 import {
   ModelSelection,
+  OrchestrationV2Actor,
   OrchestrationV2CreationFields,
+  OrchestrationV2CreationSource,
   ProviderApprovalDecision,
   ProviderUserInputAnswers,
-  UserInputAttachments,
+  UserInputAttachmentsInput,
 } from "../model.ts";
 import {
   OrchestrationV2OutputSchema,
@@ -73,7 +75,7 @@ export const MessageDispatchCommand = z.looseObject({
   messageId: MessageId,
   text: z.string(),
   context: OrchestrationMessageContext.optional(),
-  attachments: z.array(ChatAttachment),
+  attachments: z.array(ChatAttachmentInput),
   /** Seed the temporary title and generate a durable replacement for the first message. */
   titleSeed: TrimmedNonEmptyString.optional(),
   modelSelection: ModelSelection.optional(),
@@ -170,7 +172,7 @@ export const QueuedRunEditCommand = z.looseObject({
   context: OrchestrationMessageContext.optional(),
   ...run,
   text: z.string(),
-  attachments: z.array(ChatAttachment).optional(),
+  attachments: z.array(ChatAttachmentInput).optional(),
 });
 export const RuntimeRequestRespondCommand = z.looseObject({
   type: z.literal("runtime-request.respond"),
@@ -180,7 +182,10 @@ export const RuntimeRequestRespondCommand = z.looseObject({
   /** Text for the agent with a `decline`, when the request's capability has `supportsFeedback`. */
   feedback: z.string().optional(),
   answers: ProviderUserInputAnswers.optional(),
-  attachmentsByQuestionId: UserInputAttachments.optional(),
+  attachmentsByQuestionId: UserInputAttachmentsInput.optional(),
+  /** Stock WebSocket clients are stamped as user by the server. */
+  createdBy: OrchestrationV2Actor.optional(),
+  creationSource: OrchestrationV2CreationSource.optional(),
 });
 export type RuntimeRequestRespondCommand = z.infer<typeof RuntimeRequestRespondCommand>;
 export const ThreadUserInputDismissCommand = z.looseObject({

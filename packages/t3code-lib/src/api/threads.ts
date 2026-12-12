@@ -34,6 +34,7 @@ import type {
   DispatchResult,
   OrchestrationV2ThreadLaunchResult,
 } from "../schemas/orchestration/stream.ts";
+import type { ThreadGroup } from "../schemas/orchestration/thread.ts";
 import type { OrchestrationV2ForceStopThreadResult } from "../schemas/orchestration/threadForceStop.ts";
 import type { HttpTransport } from "../transport/http.ts";
 import { watchCommandOutput, type WatchCommandOutputOptions } from "./commandOutput.ts";
@@ -423,6 +424,29 @@ export class ThreadsApi {
       throw new T3PreconditionError(`Thread ${threadId} was tagged but is not in the shell.`);
     }
     return thread.tags ?? [];
+  }
+
+  /**
+   * Join a group or pass null to leave it. Pass expectedGroup to guard the edit against current
+   * membership, or null to require no group. Requires orchestration:operate and thread groups on.
+   * When all unsettled group members are asleep, joining can snooze the thread too.
+   */
+  async setGroup(
+    threadId: ThreadId,
+    group: ThreadGroup | null,
+    { expectedGroup }: { readonly expectedGroup?: ThreadGroup | null } = {},
+    signal?: AbortSignal,
+  ): Promise<void> {
+    await this.dispatch(
+      {
+        type: "thread.group.set",
+        commandId: this.dispatcher.newCommandId(),
+        threadId,
+        group,
+        expectedGroup,
+      },
+      signal,
+    );
   }
 
   /** Resolves when the thread is gone, including when it never existed. */

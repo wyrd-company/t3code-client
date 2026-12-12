@@ -54,7 +54,9 @@ const { bytes, contentType } = await client.routes.call("assets.read", {
 });
 ```
 
-Stock 0.1.16 can return longer signed URLs for deeply nested paths. For files already attached through a direct stock client, read `fullSizeBytes ?? sizeBytes` on a file attachment. The wire keeps `sizeBytes` at 50 MiB for larger files.
+Stock 0.1.16 can return longer signed URLs for deeply nested paths. Signing an upload requires `orchestration:operate`. For files, read `(await client.server.getConfig()).environment.capabilities.fileAttachments?.maxUploadBytes` on the RPC connection for the advertised limit. Stock advertises up to 2 GiB for a direct loopback or Tailscale connection and 50 MiB on other connections. A large signed upload sent over a tunnel or proxy receives HTTP 413. Stock agent-tool uploads keep their 50 MiB limit.
+
+To attach a signed upload to a message, pass a file record with the returned `attachmentId` as `id` and the original byte count as `sizeBytes`. The server assigns a stored attachment ID on message intake. Use the ID from the returned message for later reads. The library encodes files over 50 MiB with a compatibility `sizeBytes` of 50 MiB and the actual count in `fullSizeBytes`. On reads, the library preserves those wire fields. Use `fullSizeBytes ?? sizeBytes` to display the actual size.
 
 `assets.read` holds the whole file in memory. To read part of a large file, fetch
 `relativeUrl` yourself with a `range` header.
@@ -110,8 +112,7 @@ Call `await client.routes.call("voice.unloadModel")` with `settings:write` to re
 On 0.1.14, `modelLoadState` can report `unloaded`, `loaded` or `busy`. The HTTP options JSON and the WebSocket start frame each have a 300,000-byte UTF-8 limit. A 0.1.13 server still applies its 128,000-byte limit.
 Stock 0.1.15 also accepts `elevenlabs` on `voice.setCloudKey` and `voice.transcribeCloud`. `voice.cloudKeys` reports whether that provider has a key when the server supports it.
 
-A transcription body is up to five minutes of 16 kHz mono Float32 PCM, framed
-with its recognition options:
+A transcription body carries 16 kHz mono little-endian PCM framed with its recognition options. Local transcription on stock 0.1.16 accepts bodies up to 1 GiB. Both transcription routes require `orchestration:operate`. Float32 bytes remain the default. When the environment descriptor advertises `voicePcm16`, pass `{ s16le: samples }` with signed 16-bit sample bytes to `encodeSpeechPcmRequest`:
 
 ```ts
 import {
@@ -120,9 +121,10 @@ import {
 } from "@wyrd-company/t3code-lib";
 
 const status = await client.routes.call("voice.status");
-if (status.supported && status.state === "ready") {
+const { capabilities } = await client.server.environment();
+if (capabilities.voicePcm16 && status.supported && status.state === "ready") {
   const { text } = await client.routes.call("voice.transcribe", {
-    body: encodeSpeechPcmRequest(new Uint8Array(samples.buffer), {
+    body: encodeSpeechPcmRequest({ s16le: samples }, {
       ...DEFAULT_SPEECH_TRANSCRIPTION_OPTIONS,
       speechLanguage: "en",
     }),
@@ -140,13 +142,10 @@ its `body`. A local failure has reason `invalid_audio`, `speech_unavailable` or
 `speech_busy`.
 
 `T3Client.openSpeechStream` transcribes while the audio arrives, over its own
-socket. It needs `orchestration:operate`. Send at most one second of PCM in each
-`sendAudio` call; each call gets an `update` with the text so far. `finish` asks
-for the final text. An event type that this library does not know is an unknown
-variant:
+socket. It needs `orchestration:operate`. Send at most 64,000 bytes in each `sendAudio` call. The server defaults to Float32. When `voice.status` reports `supported: true` and `supportsStreamPcm16: true`, set `audioEncoding: "pcm16"` and send signed 16-bit little-endian samples. Set `partialText: false` to keep the acknowledgement for each chunk with `text: null`. `finish` asks for the final text. Unknown events arrive as unknown variants:
 
 ```ts
-import { schemas } from "@wyrd-company/t3code-lib";
+import { DEFAULT_SPEECH_TRANSCRIPTION_OPTIONS, schemas } from "@wyrd-company/t3code-lib";
 
 const stream = await client.openSpeechStream({
   ...DEFAULT_SPEECH_TRANSCRIPTION_OPTIONS,
@@ -315,6 +314,10 @@ const { keybindings, issues } = await client.rpc.call("server.upsertKeybinding",
   command: "usage.open",
 });
 ```
+
+With `settings:write`, set `threadGroupsEnabled` for every client on the server, `backgroundCompactionEnabled` to let supported harnesses compact context in the background, `dismissedMcpSignIns` to suppress sign-in notices for those names in new threads, and `disabledAgentMcpServers` to skip those named servers from agent configurations. Each names list replaces the stored list.
+
+With `providers:manage`, write `textGenerators[id]: { update: config }` to replace a generator's configuration only while that ID exists. Use the plain config to create or replace an entry, or `null` to remove it. A secret reference keeps its existing scope checks.
 
 If the descriptor advertises `capabilities.environmentName`, patch `environmentName` with up to 64 characters to change the descriptor's label. Send an empty string to restore the machine name. The settings mutation returns the full redacted settings for this request.
 

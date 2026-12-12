@@ -252,7 +252,11 @@ export class AuthClient {
     return callRoute(this.http, httpRoutes["auth.webSocketTicket"], undefined, { signal });
   }
 
-  /** Create a pairing credential with the requested scopes. */
+  /**
+   * Create a pairing credential with the requested scopes. Requires `access:write`.
+   * With `bindToSessionKey: true`, only the issuing session's DPoP key can redeem the code.
+   * Requires a server advertising `sessionKeyPairing` and a proof-bound issuing session.
+   */
   createPairingCredential(
     input: AuthCreatePairingCredentialInputType,
   ): Promise<AuthPairingCredentialResultType> {

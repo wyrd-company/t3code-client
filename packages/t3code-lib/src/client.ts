@@ -43,8 +43,7 @@ import {
 } from "./schemas/environment.ts";
 import { DEFAULT_SPEECH_TRANSCRIPTION_OPTIONS } from "./http/speechAudio.ts";
 import { PreviewViewerTarget } from "./schemas/previewViewer.ts";
-import type { SpeechTranscriptionOptions } from "./schemas/speech.ts";
-import { SPEECH_STREAM_PATH } from "./schemas/speechStream.ts";
+import { SPEECH_STREAM_PATH, type SpeechStreamOptions } from "./schemas/speechStream.ts";
 import { HttpTransport } from "./transport/http.ts";
 import {
   PREVIEW_TUNNEL_PATH,
@@ -288,13 +287,15 @@ export class T3Client {
   /**
    * Start one live transcription on `/ws/voice`, with a new ticket for the `media` use and
    * `orchestration:operate`. Each stream is its own socket, and `close()` of this client does
-   * not end it.
+   * not end it. Choose `audioEncoding: "pcm16"` when voice status reports `supportsStreamPcm16`.
+   * Set `partialText: false` to receive chunk acknowledgements with null text.
    */
   async openSpeechStream(
-    options: SpeechTranscriptionOptions = DEFAULT_SPEECH_TRANSCRIPTION_OPTIONS,
+    options: SpeechStreamOptions = DEFAULT_SPEECH_TRANSCRIPTION_OPTIONS,
     signal?: AbortSignal,
   ): Promise<SpeechStream> {
     const start = speechStreamStart(options);
+    const { audioEncoding } = options;
     const url = await withMediaTicket(
       this.auth,
       this.routes,
@@ -302,7 +303,13 @@ export class T3Client {
       { scope: "orchestration:operate", operation: "openSpeechStream" },
       signal,
     );
-    return connectSpeechStream(this.#webSocket ?? (await defaultWebSocket()), url, start, signal);
+    return connectSpeechStream(
+      this.#webSocket ?? (await defaultWebSocket()),
+      url,
+      start,
+      signal,
+      audioEncoding,
+    );
   }
 
   /** Optional eager connect; every RPC connects on demand otherwise. */

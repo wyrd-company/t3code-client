@@ -110,7 +110,7 @@ export type {
   ServerConfigStreamCompactSnapshotEvent,
   ServerConfigStreamHostPressureUpdatedEvent,
 } from "./schemas/server.ts";
-export type { OrchestrationV2AppThread } from "./schemas/orchestration/thread.ts";
+export type { OrchestrationV2AppThread, ThreadGroup } from "./schemas/orchestration/thread.ts";
 export type {
   OrchestrationV2Run,
   OrchestrationV2RunStatus,
@@ -179,7 +179,11 @@ export type {
   OrchestrationV2Actor,
   OrchestrationV2CreationSource,
 } from "./schemas/orchestration/model.ts";
-export type { ChatAttachment } from "./schemas/orchestration/attachments.ts";
+export {
+  PROVIDER_SEND_TURN_MAX_DIRECT_FILE_BYTES,
+  PROVIDER_SEND_TURN_MAX_FILE_BYTES,
+  type ChatAttachment,
+} from "./schemas/orchestration/attachments.ts";
 export type {
   ScheduledTask,
   ScheduledTaskListResult,

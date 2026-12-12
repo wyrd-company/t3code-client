@@ -125,6 +125,24 @@ async setTag(
 ```
 
 **Kind**: instance method of [<code>ThreadsApi</code>](https://wyrd.foo/docs/t3c/library-threads#ThreadsApi)  
+<a name="ThreadsApi+setGroup"></a>
+
+### threadsApi.setGroup()
+
+Join a group or pass null to leave it. Pass expectedGroup to guard the edit against current
+membership, or null to require no group. Requires orchestration:operate and thread groups on.
+When all unsettled group members are asleep, joining can snooze the thread too.
+
+```ts
+async setGroup(
+    threadId: ThreadId,
+    group: ThreadGroup | null,
+    { expectedGroup }: { readonly expectedGroup?: ThreadGroup | null } = {},
+    signal?: AbortSignal,
+  ): Promise<void>;
+```
+
+**Kind**: instance method of [<code>ThreadsApi</code>](https://wyrd.foo/docs/t3c/library-threads#ThreadsApi)  
 <a name="ThreadsApi+delete"></a>
 
 ### threadsApi.delete()

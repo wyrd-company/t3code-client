@@ -85,7 +85,11 @@ export class ScheduledTasksApi {
     return (await this.list(signal)).find((task) => task.id === id);
   }
 
-  /** Create a task, or replace one by `id`, with the server's upsert semantics. */
+  /**
+   * Create a task, or replace one by `id`, with the server's upsert semantics.
+   * Requires `orchestration:operate`. For timed runs, a `gateScript` runs first and must exit zero.
+   * Omit the script to keep the stored one, or pass null to clear it.
+   */
   async upsert(input: ScheduledTaskUpsertInput, signal?: AbortSignal): Promise<ScheduledTask> {
     return (await this.rpc.call("scheduledTasks.upsert", input, signal)).task;
   }
@@ -93,7 +97,7 @@ export class ScheduledTasksApi {
   /**
    * Change the given properties of an existing task and keep the rest. This
    * reads the task and then saves it with `requireExisting: true`; a task
-   * deleted in between fails, and a concurrent edit is overwritten.
+   * deleted in between fails, and a concurrent edit can be overwritten. Pass null to clear a gate.
    */
   async update(
     id: ScheduledTaskId,

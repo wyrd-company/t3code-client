@@ -29,6 +29,7 @@ await client.rpc.call("projectClone.start", {
   provider: "gitlab",
   repository: "sample/repository",
   destinationPath: "/srv/sample",
+  subdirectory: "packages/sample",
 });
 
 for await (const item of client.rpc.stream("subscribeProjectClones", {})) {
@@ -38,7 +39,7 @@ for await (const item of client.rpc.stream("subscribeProjectClones", {})) {
 }
 ```
 
-Each stream item lists every clone that the server tracks. `projectClone.cancel` and
+`projectClone.start` needs `source-control:write`. On stock 0.1.16, set `subdirectory` to a slash-separated folder under the repository root. The initial reply reports the clone destination. Once cloning finishes, the project opens at the nested folder if it exists. Each stream item lists every clone that the server tracks. `projectClone.cancel` and
 `projectClone.retry` answer `applied: false` when the clone is not in a phase that they
 can change. A clone source is `provider` with `repository`, or `remoteUrl`. A credential
 in a URL reaches Git. The server removes it from what it reports, and an error of this

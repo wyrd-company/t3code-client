@@ -45,6 +45,18 @@ const sampleModel = {
 };
 
 describe("encodeSpeechPcmRequest", () => {
+  it("marks PCM16 in the options length and sends unchanged little-endian samples", () => {
+    const s16le = new Uint8Array([0x34, 0x12, 0x00, 0x80, 0xff, 0x7f]);
+    const body = encodeSpeechPcmRequest({ s16le });
+    const header = new DataView(body.buffer).getUint32(0, true);
+    expect(header).toBe(0x8000_0000 + body.byteLength - 4 - s16le.byteLength);
+    expect(
+      JSON.parse(new TextDecoder().decode(body.subarray(4, 4 + header - 0x8000_0000))),
+    ).toEqual(DEFAULT_SPEECH_TRANSCRIPTION_OPTIONS);
+    expect(body.subarray(-s16le.byteLength)).toEqual(s16le);
+    expect(() => encodeSpeechPcmRequest({ s16le: new Uint8Array(3) })).toThrow(T3PreconditionError);
+  });
+
   it("frames the options length, the options JSON and the audio", () => {
     const pcm = new Uint8Array([1, 2, 3, 4]);
     const body = encodeSpeechPcmRequest(pcm, {

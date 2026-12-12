@@ -109,11 +109,12 @@ async openPreviewTunnel(port: number, signal?: AbortSignal): Promise<PreviewTunn
 
 Start one live transcription on `/ws/voice`, with a new ticket for the `media` use and
 `orchestration:operate`. Each stream is its own socket, and `close()` of this client does
-not end it.
+not end it. Choose `audioEncoding: "pcm16"` when voice status reports `supportsStreamPcm16`.
+Set `partialText: false` to receive chunk acknowledgements with null text.
 
 ```ts
 async openSpeechStream(
-    options: SpeechTranscriptionOptions = DEFAULT_SPEECH_TRANSCRIPTION_OPTIONS,
+    options: SpeechStreamOptions = DEFAULT_SPEECH_TRANSCRIPTION_OPTIONS,
     signal?: AbortSignal,
   ): Promise<SpeechStream>;
 ```

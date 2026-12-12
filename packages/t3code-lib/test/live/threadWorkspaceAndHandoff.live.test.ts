@@ -154,6 +154,31 @@ describe.skipIf(!ownsServer)("stock workspace, handoff, preview and voice", () =
           message: expect.stringContaining("not a git checkout with a commit"),
         });
 
+        const failed = (await source.client.threads.projection(id)).thread.handoff;
+        if (
+          !failed ||
+          schemas.common.isUnknownVariant<"state">(failed) ||
+          failed.state !== "failed"
+        ) {
+          throw new Error("Expected the stock server to record the failed move.");
+        }
+        expect(
+          await refusal(
+            source.client.rpc.call("threadHandoff.cancel", {
+              threadId: id,
+              handoffId: "sample-stale",
+            }),
+          ),
+        ).toMatchObject({ _tag: "ThreadHandoffError", reason: "refused" });
+        expect((await source.client.threads.projection(id)).thread.handoff).toEqual(failed);
+        await expect(
+          source.client.rpc.call("threadHandoff.cancel", {
+            threadId: id,
+            handoffId: failed.handoffId,
+          }),
+        ).resolves.toEqual({});
+        expect((await source.client.threads.projection(id)).thread.handoff).toBeUndefined();
+
         const cwd = project.workspaceRoot;
         const git = gitWith(isolatedGit);
         git(cwd, "init", "--initial-branch=sample-handoff");

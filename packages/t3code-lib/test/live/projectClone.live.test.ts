@@ -36,7 +36,13 @@ describe.skipIf(!hasLiveServer)("project clone methods with a local forge stub",
 
   const start = (
     name: string,
-    source: { remoteUrl?: string; provider?: string; repository?: string; protocol?: "ssh" },
+    source: {
+      remoteUrl?: string;
+      provider?: string;
+      repository?: string;
+      protocol?: "ssh";
+      subdirectory?: string;
+    },
   ) =>
     client.rpc.call("projectClone.start", {
       projectId: projectId(name),
@@ -60,6 +66,14 @@ describe.skipIf(!hasLiveServer)("project clone methods with a local forge stub",
         root,
         gitLabProjectCases(root, NodePath.join(root, "create-calls.log")),
       );
+      await NodeFSP.mkdir(NodePath.join(forge.cwd, "packages", "sample"), { recursive: true });
+      await NodeFSP.writeFile(
+        NodePath.join(forge.cwd, "packages", "sample", "marker.txt"),
+        "nested",
+      );
+      forge.git(forge.cwd, "add", "packages");
+      forge.git(forge.cwd, "commit", "-m", "Add nested project fixture");
+      forge.git(forge.cwd, "push", "origin", "main");
       const holdingSsh = NodePath.join(root, "bin", "ssh-holding");
       await NodeFSP.writeFile(
         holdingSsh,
@@ -96,6 +110,20 @@ describe.skipIf(!hasLiveServer)("project clone methods with a local forge stub",
     });
     expect(done.endedAt).not.toBeNull();
     expect(NodeFS.existsSync(NodePath.join(destination("named"), "sample.txt"))).toBe(true);
+  });
+
+  it("opens a nested project folder after cloning", async () => {
+    const started = await start("nested", {
+      remoteUrl: remote("repository"),
+      subdirectory: "packages/sample",
+    });
+    const cwd = NodePath.join(destination("nested"), "packages", "sample");
+    expect(started.cwd).toBe(destination("nested"));
+    await inPhase("nested", "done");
+    expect(await client.projects.get(projectId("nested"))).toMatchObject({ workspaceRoot: cwd });
+    await expect(NodeFSP.readFile(NodePath.join(cwd, "marker.txt"), "utf8")).resolves.toBe(
+      "nested",
+    );
   });
 
   it("applies neither action to a finished clone or an absent project", async () => {

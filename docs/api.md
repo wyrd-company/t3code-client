@@ -676,6 +676,9 @@ its thread; set <code>threadMode: &quot;new_thread&quot;</code> to leave it.</p>
 <dt><a href="#SPEECH_STREAM_MAX_CHUNK_BYTES">SPEECH_STREAM_MAX_CHUNK_BYTES</a></dt>
 <dd><p>The largest binary audio message the server reads: one second of 16 kHz mono Float32 PCM.</p>
 </dd>
+<dt><a href="#SpeechAudioEncoding">SpeechAudioEncoding</a></dt>
+<dd><p>Audio sample formats for the live voice socket.</p>
+</dd>
 <dt><a href="#SpeechStreamText">SpeechStreamText</a></dt>
 <dd><p>The text so far: <code>committed</code> does not change again, <code>tentative</code> can.</p>
 </dd>
@@ -920,11 +923,11 @@ unrecognised <code>_tag</code> decodes as <code>{ unknown: true, raw }</code>. U
 </code></pre>
 </dd>
 <dt><a href="#encodeSpeechPcmRequest">encodeSpeechPcmRequest()</a></dt>
-<dd><p>Frames 16 kHz mono Float32 <code>pcm</code> with its recognition options as the body of <code>voice.transcribe</code>
+<dd><p>Frames 16 kHz mono PCM with its recognition options as the body of <code>voice.transcribe</code>
 or <code>voice.transcribeCloud</code>. Raises <code>T3PreconditionError</code> for invalid options, for audio that is
 not whole samples and for options over <code>SPEECH_MAX_OPTIONS_BYTES</code>.</p>
 <pre><code class="language-ts">export function encodeSpeechPcmRequest(
-  pcm: Uint8Array,
+  pcm: SpeechPcm,
   options: SpeechTranscriptionOptions = DEFAULT_SPEECH_TRANSCRIPTION_OPTIONS,
 ): Uint8Array&lt;ArrayBuffer&gt;;
 </code></pre>
@@ -1136,11 +1139,12 @@ async openPreviewTunnel(port: number, signal?: AbortSignal): Promise<PreviewTunn
 
 Start one live transcription on `/ws/voice`, with a new ticket for the `media` use and
 `orchestration:operate`. Each stream is its own socket, and `close()` of this client does
-not end it.
+not end it. Choose `audioEncoding: "pcm16"` when voice status reports `supportsStreamPcm16`.
+Set `partialText: false` to receive chunk acknowledgements with null text.
 
 ```ts
 async openSpeechStream(
-    options: SpeechTranscriptionOptions = DEFAULT_SPEECH_TRANSCRIPTION_OPTIONS,
+    options: SpeechStreamOptions = DEFAULT_SPEECH_TRANSCRIPTION_OPTIONS,
     signal?: AbortSignal,
   ): Promise<SpeechStream>;
 ```
@@ -1495,7 +1499,9 @@ websocketTicket(signal?: AbortSignal): Promise<AuthWebSocketTicketResultType>;
 
 ### authClient.createPairingCredential()
 
-Create a pairing credential with the requested scopes.
+Create a pairing credential with the requested scopes. Requires `access:write`.
+With `bindToSessionKey: true`, only the issuing session's DPoP key can redeem the code.
+Requires a server advertising `sessionKeyPairing` and a proof-bound issuing session.
 
 ```ts
 createPairingCredential(
@@ -1991,6 +1997,7 @@ older server. The library does not render terminal output.
   - [.settle()](#ThreadsApi+settle)
   - [.unsettle()](#ThreadsApi+unsettle)
   - [.setTag()](#ThreadsApi+setTag)
+  - [.setGroup()](#ThreadsApi+setGroup)
   - [.delete()](#ThreadsApi+delete)
   - [.setRuntimeMode()](#ThreadsApi+setRuntimeMode)
   - [.setInteractionMode()](#ThreadsApi+setInteractionMode)
@@ -2227,6 +2234,24 @@ async setTag(
     tagged: boolean,
     signal?: AbortSignal,
   ): Promise<string[]>;
+```
+
+**Kind**: instance method of [<code>ThreadsApi</code>](#ThreadsApi)  
+<a name="ThreadsApi+setGroup"></a>
+
+### threadsApi.setGroup()
+
+Join a group or pass null to leave it. Pass expectedGroup to guard the edit against current
+membership, or null to require no group. Requires orchestration:operate and thread groups on.
+When all unsettled group members are asleep, joining can snooze the thread too.
+
+```ts
+async setGroup(
+    threadId: ThreadId,
+    group: ThreadGroup | null,
+    { expectedGroup }: { readonly expectedGroup?: ThreadGroup | null } = {},
+    signal?: AbortSignal,
+  ): Promise<void>;
 ```
 
 **Kind**: instance method of [<code>ThreadsApi</code>](#ThreadsApi)  
@@ -3490,6 +3515,8 @@ async get(id: ScheduledTaskId, signal?: AbortSignal): Promise<ScheduledTask | un
 ### scheduledTasksApi.upsert()
 
 Create a task, or replace one by `id`, with the server's upsert semantics.
+Requires `orchestration:operate`. For timed runs, a `gateScript` runs first and must exit zero.
+Omit the script to keep the stored one, or pass null to clear it.
 
 ```ts
 async upsert(input: ScheduledTaskUpsertInput, signal?: AbortSignal): Promise<ScheduledTask>;
@@ -3502,7 +3529,7 @@ async upsert(input: ScheduledTaskUpsertInput, signal?: AbortSignal): Promise<Sch
 
 Change the given properties of an existing task and keep the rest. This
 reads the task and then saves it with `requireExisting: true`; a task
-deleted in between fails, and a concurrent edit is overwritten.
+deleted in between fails, and a concurrent edit can be overwritten. Pass null to clear a gate.
 
 ```ts
 async update(
@@ -4428,6 +4455,13 @@ The socket path.
 The largest binary audio message the server reads: one second of 16 kHz mono Float32 PCM.
 
 **Kind**: global constant  
+<a name="SpeechAudioEncoding"></a>
+
+## SpeechAudioEncoding
+
+Audio sample formats for the live voice socket.
+
+**Kind**: global constant  
 <a name="SpeechStreamText"></a>
 
 ## SpeechStreamText
@@ -4952,13 +4986,13 @@ export function webhookUrlParams(path: string): { hookId: string; token: string 
 
 ## encodeSpeechPcmRequest()
 
-Frames 16 kHz mono Float32 `pcm` with its recognition options as the body of `voice.transcribe`
+Frames 16 kHz mono PCM with its recognition options as the body of `voice.transcribe`
 or `voice.transcribeCloud`. Raises `T3PreconditionError` for invalid options, for audio that is
 not whole samples and for options over `SPEECH_MAX_OPTIONS_BYTES`.
 
 ```ts
 export function encodeSpeechPcmRequest(
-  pcm: Uint8Array,
+  pcm: SpeechPcm,
   options: SpeechTranscriptionOptions = DEFAULT_SPEECH_TRANSCRIPTION_OPTIONS,
 ): Uint8Array<ArrayBuffer>;
 ```

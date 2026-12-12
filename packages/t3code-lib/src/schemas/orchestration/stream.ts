@@ -19,7 +19,7 @@ import {
   isUnknownVariant,
   taggedUnionWithUnknown,
 } from "../common.ts";
-import { ChatAttachment } from "./attachments.ts";
+import { ChatAttachmentInput } from "./attachments.ts";
 import { OrchestrationV2DomainEvent } from "./events.ts";
 import { OrchestrationMessageContext } from "./messageContext.ts";
 import {
@@ -31,6 +31,7 @@ import {
 import { OrchestrationV2ThreadProjection } from "./projection.ts";
 import { OrchestrationV2ThreadLaunchWorkspaceStrategy } from "./runs.ts";
 import { OrchestrationV2ThreadShell } from "./shell.ts";
+import { ThreadGroup } from "./thread.ts";
 import { OrchestrationV2ThreadTextDelta, withThreadIdTable } from "./threadWire.ts";
 export { OrchestrationV2ThreadTextDelta } from "./threadWire.ts";
 import { OrchestrationV2TurnItem } from "./turnItems.ts";
@@ -145,12 +146,14 @@ export const OrchestrationV2ThreadLaunchInput = z.looseObject({
   runtimeMode: RuntimeMode,
   interactionMode: ProviderInteractionMode,
   workspaceStrategy: OrchestrationV2ThreadLaunchWorkspaceStrategy,
+  /** Applied to a newly launched thread when thread groups are enabled. */
+  group: ThreadGroup.optional(),
   initialMessage: z
     .looseObject({
       messageId: MessageId.optional(),
       text: z.string(),
       context: OrchestrationMessageContext.optional(),
-      attachments: z.array(ChatAttachment),
+      attachments: z.array(ChatAttachmentInput),
     })
     .optional(),
 });

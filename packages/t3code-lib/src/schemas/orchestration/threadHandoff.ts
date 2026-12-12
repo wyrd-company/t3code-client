@@ -110,5 +110,7 @@ export type ThreadHandoffStartInput = z.input<typeof ThreadHandoffStartInput>;
 export const ThreadHandoffCancelInput = z.looseObject({
   ...ThreadHandoffInput.shape,
   turnItemId: TurnItemId.optional(),
+  /** Limit cancellation or dismissal to this move. */
+  handoffId: TrimmedNonEmptyString.optional(),
 });
 export type ThreadHandoffCancelInput = z.input<typeof ThreadHandoffCancelInput>;

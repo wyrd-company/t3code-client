@@ -20,6 +20,7 @@ import {
 import { ProviderOptionSelections } from "../provider.ts";
 import {
   ChatFileAttachment,
+  ChatFileAttachmentInput,
   ChatImageAttachment,
   PROVIDER_SEND_TURN_MAX_ATTACHMENTS,
 } from "./attachments.ts";
@@ -115,6 +116,11 @@ export const UserInputAttachments = stringRecord(
     .max(PROVIDER_SEND_TURN_MAX_ATTACHMENTS),
 );
 export type UserInputAttachments = z.infer<typeof UserInputAttachments>;
+export const UserInputAttachmentsInput = stringRecord(
+  z
+    .array(z.union([ChatImageAttachment, ChatFileAttachmentInput]))
+    .max(PROVIDER_SEND_TURN_MAX_ATTACHMENTS),
+);
 export const UserInputAttachmentAnswerPayload = z.looseObject({
   requestId: TrimmedNonEmptyString,
   questionTextById: stringRecord(z.string()).optional(),

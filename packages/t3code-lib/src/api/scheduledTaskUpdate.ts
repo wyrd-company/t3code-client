@@ -5,7 +5,7 @@
 /**
  * Builds the upsert payload for `ScheduledTasksApi.update`: the stored task
  * with the patch laid over it. The server replaces the whole task on upsert,
- * so every omitted property is copied from the stored task.
+ * so omitted properties are copied from the stored task when the server does not preserve them.
  */
 import { T3PreconditionError } from "../errors.ts";
 import { isKnownLiteral, isUnknownVariant } from "../schemas/common.ts";
@@ -33,6 +33,7 @@ export type ScheduledTaskPatch = Partial<
     | "modelSelection"
     | "runtimeMode"
     | "interactionMode"
+    | "gateScript"
   >
 >;
 
@@ -55,6 +56,7 @@ export function scheduledTaskUpdateInput(
     modelSelection: patch.modelSelection ?? stored.modelSelection,
     runtimeMode: patch.runtimeMode ?? stored.runtimeMode,
     interactionMode: patch.interactionMode ?? stored.interactionMode,
+    ...(patch.gateScript === undefined ? {} : { gateScript: patch.gateScript }),
     createdBy: stored.createdBy,
     // The server stamps an omitted creation source as "web".
     creationSource: stored.creationSource,

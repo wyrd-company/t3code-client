@@ -113,8 +113,14 @@ export const threadTools = [
       theme: true,
       index: true,
       offset: true,
-      start: true,
-    }).strict(),
+    })
+      .extend({
+        start: schemas.orchestrationThreadFind.OrchestrationV2SearchThreadInput.shape.start
+          .unwrap()
+          .pick({ entryId: true, occurrence: true })
+          .optional(),
+      })
+      .strict(),
     (input, client, signal) => client.threads.searchContent(input, signal),
   ),
 ] as const;

@@ -27,7 +27,11 @@ import {
 import { OrchestrationV2ProviderThreadNativeMetadata } from "../providerState.ts";
 import { ThreadLinkedPullRequest } from "../pullRequest.ts";
 import { ThreadTag } from "../threadTags.ts";
-import { OrchestrationV2LimitRecoveryUpdate, ThreadTitleRegenerationOutcome } from "../thread.ts";
+import {
+  OrchestrationV2LimitRecoveryUpdate,
+  ThreadGroup,
+  ThreadTitleRegenerationOutcome,
+} from "../thread.ts";
 
 const stamped = { commandId: CommandId, threadId: ThreadId } as const;
 
@@ -59,6 +63,8 @@ export const ThreadCreateCommand = z.looseObject({
   branch: GitRefName.nullable(),
   worktreePath: TrimmedNonEmptyString.nullable(),
   toolOverrides: ThreadToolOverrides.optional(),
+  /** The starting group, applied when thread groups are enabled. */
+  group: ThreadGroup.optional(),
   importedNativeThread: z
     .looseObject({
       ref: z.looseObject({
@@ -155,6 +161,15 @@ export const ThreadTagSetCommand = z.looseObject({
   tag: ThreadTag,
   tagged: z.boolean(),
 });
+/** Join or leave a group. The server can guard the change against the current membership. */
+export const ThreadGroupSetCommand = z.looseObject({
+  type: z.literal("thread.group.set"),
+  ...stamped,
+  group: ThreadGroup.nullable(),
+  expectedGroup: ThreadGroup.nullable().optional(),
+});
+export type ThreadGroupSetCommand = z.infer<typeof ThreadGroupSetCommand>;
+
 export const ThreadVisitCommand = z.looseObject({
   type: z.literal("thread.visit"),
   ...stamped,
@@ -240,6 +255,7 @@ export const threadCommandMembers = [
   ThreadPinReorderCommand,
   ThreadActiveReorderCommand,
   ThreadTagSetCommand,
+  ThreadGroupSetCommand,
   ThreadToolOverridesSetCommand,
   ThreadVisitCommand,
   ThreadMarkUnreadCommand,
