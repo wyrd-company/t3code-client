@@ -3,7 +3,7 @@ import { describe, expect, it } from "vite-plus/test";
 import { assetUrlParams, attachmentUploadUrlParams } from "../../src/index.ts";
 import { connect, hasLiveServer } from "./liveClient.ts";
 
-describe.skipIf(!hasLiveServer)("stock 0.1.15 HTTP wire options", () => {
+describe.skipIf(!hasLiveServer)("stock 0.1.16 HTTP wire options", () => {
   it("revalidates signed attachments and submits compressed browser trace JSON", async () => {
     const client = connect();
     const body = new TextEncoder().encode("Sample text");

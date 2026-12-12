@@ -138,6 +138,10 @@ export const ChatFileAttachment = z.looseObject({
   name: TrimmedNonEmptyString.max(255),
   mimeType: TrimmedNonEmptyString.max(100),
   sizeBytes: NonNegativeInt.min(1).max(PROVIDER_SEND_TURN_MAX_FILE_BYTES),
+  /** For a large direct upload, sizeBytes is capped for older readers and this holds the actual size. */
+  fullSizeBytes: NonNegativeInt.min(1)
+    .max(2 * 1024 * 1024 * 1024)
+    .optional(),
   source: PastedTextAttachmentSource.optional(),
 });
 export type ChatFileAttachment = z.infer<typeof ChatFileAttachment>;

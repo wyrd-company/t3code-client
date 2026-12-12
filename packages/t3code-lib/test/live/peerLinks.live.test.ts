@@ -32,9 +32,6 @@ import {
 } from "./liveClient.ts";
 import { startPeerServer, type PeerServer } from "./peerServer.ts";
 
-const setLinksEnabled = (client: T3Client, enabled: boolean) =>
-  client.rpc.call("server.updateSettings", { patch: { linkedEnvironmentsEnabled: enabled } });
-
 /** A pairing code from the peer. Nothing logs it. */
 const pairingCode = async (peer: PeerServer) => {
   const { credential } = await peer.client.auth.createPairingCredential({
@@ -47,7 +44,7 @@ const pairingCode = async (peer: PeerServer) => {
 const peerLinkReason = (record: T3RpcError["record"]) =>
   isRpcErrorOfTag(record, "PeerLinkError") ? record.reason : undefined;
 
-// It changes a server setting and expects no links, so that it runs only on the server it owns.
+// The suite links an isolated peer and expects the server to start with no links.
 const ownsServer = hasLiveServer && Boolean(process.env["T3_LIVE_HOME"]);
 
 describe.skipIf(!ownsServer)("live peer links", () => {
@@ -59,13 +56,10 @@ describe.skipIf(!ownsServer)("live peer links", () => {
     client = connect();
     peer = await startPeerServer();
     peerEnvironmentId = (await peer.client.server.environment()).environmentId;
-    // Each side needs the setting: the peer refuses to register an environment without it.
-    await setLinksEnabled(peer.client, true);
   }, 90_000);
 
   afterAll(async () => {
     try {
-      await setLinksEnabled(client, false);
       await client.peerLinks.unlink(peerEnvironmentId);
       await client.close();
     } finally {
@@ -82,20 +76,7 @@ describe.skipIf(!ownsServer)("live peer links", () => {
     });
   });
 
-  it("starts with no links, and refuses a link while the setting is off", async () => {
-    await expect(client.peerLinks.list()).resolves.toEqual([]);
-    const record = await refusal(
-      client.peerLinks.link({
-        url: peer.baseUrl,
-        pairingCode: await pairingCode(peer),
-        access: "read-only",
-      }),
-    );
-    expect(peerLinkReason(record)).toBe("disabled");
-  });
-
   it("refuses bad links and reports a missing link and request", async () => {
-    await setLinksEnabled(client, true);
     const baseUrl = process.env["T3_LIVE_URL"] ?? "";
     const link = (url: string, code: string) =>
       refusal(client.peerLinks.link({ url, pairingCode: code, access: "read-only" }));
@@ -139,8 +120,8 @@ describe.skipIf(!ownsServer)("live peer links", () => {
     await expect(answerReason(id)).resolves.toBe("not_found");
   });
 
-  it("links a peer, lists it as reachable and removes it", async () => {
-    await setLinksEnabled(client, true);
+  it("links a peer by default, lists it as reachable and removes it", async () => {
+    await expect(client.peerLinks.list()).resolves.toEqual([]);
     // A picked machine never links through loopback, where anything may answer as it.
     const picked = await client.peerLinks
       .link({
@@ -204,7 +185,6 @@ describe.skipIf(!ownsServer)("live peer links", () => {
   it.skipIf(!hasAgent)(
     "answers an agent's link request, then sees the link origin in the peer",
     async () => {
-      await setLinksEnabled(client, true);
       const project = await client.projects.createNew({ name: "Sample links" });
       let id = threadId(NodeCrypto.randomUUID());
       const openThread = async () => {

@@ -51,6 +51,7 @@ import {
   LastThreadTitleRegeneration,
   OrchestrationV2ThreadForkedFrom,
   ThreadTitleRegeneration,
+  ThreadGroup,
 } from "./thread.ts";
 import { OrchestrationProjectShell } from "./shellProject.ts";
 export { OrchestrationProjectShell } from "./shellProject.ts";
@@ -96,6 +97,7 @@ export type OrchestrationV2LatestVisibleMessageSummary = z.infer<
 >;
 
 export const OrchestrationV2ThreadShell = z.looseObject({
+  group: ThreadGroup.nullable().optional(),
   ...OrchestrationV2CreationFields,
   id: ThreadId,
   projectId: ProjectId,

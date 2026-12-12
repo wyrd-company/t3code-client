@@ -97,8 +97,10 @@ it("prints the complete environment descriptor and live catalog", async () => {
     expect(text).toContain(`provider\t${provider.instanceId}\t${provider.driver}\t`);
     for (const model of provider.models) expect(text).toContain(`  model\t${model.slug}\t`);
   }
-  expect(text).toMatch(/ {2}model\tgpt-6-astra\tGPT-6-Astra\tdefault/u);
-  expect(text).toContain("    option\treasoningEffort\tlow*|medium|high|xhigh|max|ultra");
+  expect(text).toMatch(/ {2}model\tgpt-6.3-astra\tGPT-6.3-Astra\tdefault/u);
+  expect(text).toContain(
+    "    option\treasoningEffort\tlow*|medium|high|xhigh|max|ultra|persistent",
+  );
 });
 it("renders boolean, free-form, unknown and update-required catalog entries", async () => {
   const { serverInfoText } = await import("./serverInfo.ts");

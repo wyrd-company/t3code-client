@@ -174,6 +174,8 @@ const SupportedSpeechStatus = z
     size: finite,
     supportsStreaming: z.boolean(),
     supportsBufferedStreaming: z.boolean().optional(),
+    supportsStreamPcm16: z.boolean().optional(),
+    supportsConcurrentPreparation: z.boolean().optional(),
     /** The server can use a model file from elsewhere on its disk (`voice.linkModels`). */
     supportsModelLinking: z.boolean().optional(),
     supportsTranslation: z.boolean(),

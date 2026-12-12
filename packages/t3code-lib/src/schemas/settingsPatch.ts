@@ -146,7 +146,6 @@ export const ServerSettingsPatch = z
     hiddenThreadTags: z.array(z.string()),
     hideTaggedThreads: z.boolean(),
     guestSharingEnabled: z.boolean(),
-    linkedEnvironmentsEnabled: z.boolean(),
     /** Beta: run the durable workflows in the T3 home's workflows folder. Older servers drop it. */
     workflowsEnabled: z.boolean(),
     /** Skipped top-level runs kept per workflow; older ones are deleted. */

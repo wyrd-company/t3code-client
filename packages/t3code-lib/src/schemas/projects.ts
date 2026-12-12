@@ -75,7 +75,7 @@ export const ProjectSearchContentsResult = z.looseObject({
 });
 export type ProjectSearchContentsResult = z.infer<typeof ProjectSearchContentsResult>;
 export const ProjectListEntriesInput = z.looseObject({
-  cwd: TrimmedNonEmptyString,
+  cwd: NonBlankString,
   directoryPath: z.string().optional(),
 });
 export type ProjectListEntriesInput = z.infer<typeof ProjectListEntriesInput>;
@@ -174,7 +174,7 @@ export const ProjectMonogramText = TrimmedNonEmptyString.max(32).regex(
   /^[\p{L}\p{N}][\p{L}\p{N}\p{M}\u200c\u200d]*$/u,
 );
 export type ProjectMonogramText = z.infer<typeof ProjectMonogramText>;
-export const ProjectFaviconPath = TrimmedNonEmptyString.max(1024).regex(
+export const ProjectFaviconPath = NonBlankString.max(1024).regex(
   /\.(?:avif|gif|icns|ico|jpe?g|png|svg|webp)$/i,
 );
 export type ProjectFaviconPath = z.infer<typeof ProjectFaviconPath>;
@@ -226,7 +226,7 @@ export const Project = z.looseObject({
   title: TrimmedNonEmptyString,
   workspaceRoot: TrimmedNonEmptyString,
   repositoryIdentity: RepositoryIdentity.nullable().optional(),
-  faviconPath: TrimmedNonEmptyString.nullable().optional(),
+  faviconPath: NonBlankString.nullable().optional(),
   projectIcon: ReceivedProjectIcon.nullable().optional(),
   defaultModelSelection: ModelSelection.nullable(),
   defaultThreadEnvMode: ThreadEnvMode.nullable().optional(),
@@ -264,7 +264,7 @@ export const ProjectUpdatePayload = z.looseObject({
   defaultModelSelection: ModelSelection.nullable().optional(),
   autoPull: z.boolean().optional(),
   projectIcon: ProjectIconOverride.nullable().optional(),
-  faviconPath: TrimmedNonEmptyString.nullable().optional(),
+  faviconPath: NonBlankString.nullable().optional(),
   defaultThreadEnvMode: ThreadEnvMode.nullable().optional(),
   scripts: z.array(ProjectScript).optional(),
   /** Extra folders by absolute path. Replaces the whole list; older servers drop it. */

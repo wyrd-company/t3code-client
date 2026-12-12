@@ -115,7 +115,13 @@ export const LastThreadTitleRegeneration = z.looseObject({
 });
 export type LastThreadTitleRegeneration = z.infer<typeof LastThreadTitleRegeneration>;
 
+export const ThreadGroup = z.looseObject({
+  id: TrimmedNonEmptyString.max(64).regex(/^[a-zA-Z0-9_-]+$/u),
+  name: TrimmedNonEmptyString.max(80).regex(/^[^\p{Cc}]+$/u),
+});
+
 export const OrchestrationV2AppThread = z.looseObject({
+  group: ThreadGroup.nullable().optional(),
   ...OrchestrationV2CreationFields,
   id: ThreadId,
   projectId: ProjectId,
@@ -125,6 +131,7 @@ export const OrchestrationV2AppThread = z.looseObject({
   runtimeMode: RuntimeMode,
   interactionMode: ProviderInteractionMode,
   branch: GitRefName.nullable(),
+  movedSubagentBranches: z.array(GitRefName).optional(),
   worktreePath: TrimmedNonEmptyString.nullable(),
   linkedPullRequest: ThreadLinkedPullRequest.nullable().optional(),
   pullRequests: z.array(ThreadPullRequestLink).optional(),

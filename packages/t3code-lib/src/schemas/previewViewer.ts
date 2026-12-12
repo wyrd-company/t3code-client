@@ -103,6 +103,7 @@ export type PreviewStreamHostSetup = z.infer<typeof PreviewStreamHostSetup>;
 /** What the server sends as JSON text. A frame is a binary message and has no entry here. */
 export const PreviewViewerMessage = taggedUnionWithUnknown("type", [
   PreviewStreamHostSetup.extend({ type: z.literal("hostSetup") }),
+  z.looseObject({ type: z.literal("unavailable"), message: z.string() }),
   z.looseObject({ type: z.literal("viewport"), width: z.number(), height: z.number() }),
   z.looseObject({
     type: z.literal("control"),

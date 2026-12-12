@@ -6,7 +6,7 @@
       "createdBy": "user",
       "creationSource": "web",
       "id": "11111111-2222-4333-8444-555555555555",
-      "projectId": "d51beb5c-f6af-4670-ad5f-77beb74e3c1b",
+      "projectId": "7c2559fc-0632-402b-b5ed-739a46705aac",
       "title": "Example thread",
       "providerInstanceId": "codex",
       "modelSelection": {
@@ -51,8 +51,8 @@
       "goal": null,
       "itemCount": 0,
       "visibleItemCount": 0,
-      "createdAt": "2026-12-08T03:24:30.595Z",
-      "updatedAt": "2026-12-08T03:24:30.595Z",
+      "createdAt": "2026-12-12T12:31:33.848Z",
+      "updatedAt": "2026-12-12T12:31:33.848Z",
       "archivedAt": null,
       "settledOverride": null,
       "settledAt": null,
@@ -73,7 +73,7 @@
   "archivedThreads": [],
   "projects": [
     {
-      "id": "d51beb5c-f6af-4670-ad5f-77beb74e3c1b",
+      "id": "7c2559fc-0632-402b-b5ed-739a46705aac",
       "title": "Example project",
       "hasCustomTitle": false,
       "workspaceRoot": "/srv/sample",
@@ -87,9 +87,9 @@
       "trackedFolders": [],
       "pinnedAt": null,
       "archivedAt": null,
-      "createdAt": "2026-12-08T03:24:30.558Z",
-      "updatedAt": "2026-12-08T03:24:30.558Z"
+      "createdAt": "2026-12-12T12:31:33.809Z",
+      "updatedAt": "2026-12-12T12:31:33.809Z"
     }
   ],
-  "projectIdentities": "moDkyC9YfgJgbbUAb56Ajhl1wdy8oVGazcFZziSXV1A"
+  "projectIdentities": "cbDLkHbBjknlTaOuhl-EiktIzPl5KyCwt2JzHh9Lrto"
 }

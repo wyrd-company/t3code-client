@@ -25,6 +25,8 @@ const ticket = await client.routes.call("auth.webSocketTicketFor", { params: { u
 
 Use `orchestration.threadBoundedSnapshotConditional` to cache a bounded snapshot with its `ETag`. Send the exact validator as `headers["if-none-match"]` on a later request with the same query. A `304` has no body, so keep the cached snapshot. With `assets.readConditional`, the response also reports `206` for a byte range. `assets.head` returns the signed asset's headers without downloading it. Use `headers.get("etag")` and keep validators scoped to the same signed URL and request options. Fetch handles response decompression. Set `ackWindow: 4` when creating a client to advertise batched acknowledgements to a server that supports them. Terminal attach and observe acknowledge each chunk as it drains.
 
+On stock 0.1.16, an HTTP project delete without `force` can return `T3HttpError.reason === "project_not_empty"` when the project owns threads. Get the user's decision before requesting a forced deletion.
+
 ## Files
 
 Upload through a signed URL, and read through another. The token in a signed URL
@@ -51,6 +53,8 @@ const { bytes, contentType } = await client.routes.call("assets.read", {
   params: assetUrlParams(relativeUrl),
 });
 ```
+
+Stock 0.1.16 can return longer signed URLs for deeply nested paths. For files already attached through a direct stock client, read `fullSizeBytes ?? sizeBytes` on a file attachment. The wire keeps `sizeBytes` at 50 MiB for larger files.
 
 `assets.read` holds the whole file in memory. To read part of a large file, fetch
 `relativeUrl` yourself with a `range` header.
@@ -365,7 +369,7 @@ HTTP quota endpoint. Read `usageLimitSources` on the result of
 An HTTP source can report `quotaAccounts` with their usage windows, and entries
 in `accounts` can list the routed `models`.
 
-To cache sparse settings, pass `sparseSettings: true` and `settingsDefaultsDigest` to `subscribeServerConfig`. `schemas.server.SERVER_SETTINGS_DEFAULTS_DIGEST` names the compiled defaults of stock 0.1.15. A matching server sends `compactSnapshot.config.sparseSettings` and `settingsPatched` events. Delete each top-level key listed in `reset`, then replace each whole key in `set` in the cached sparse settings. `server.updateSettings` uses `sparseResult: true` with the same digest and returns a `SparseServerSettings` envelope when it matches. A digest mismatch yields a full settings reply.
+To cache sparse settings, pass `sparseSettings: true` and `settingsDefaultsDigest` to `subscribeServerConfig`. `schemas.server.SERVER_SETTINGS_DEFAULTS_DIGEST` names the compiled defaults of stock 0.1.16. A matching server sends `compactSnapshot.config.sparseSettings` and `settingsPatched` events. Delete each top-level key listed in `reset`, then replace each whole key in `set` in the cached sparse settings. `server.updateSettings` uses `sparseResult: true` with the same digest and returns a `SparseServerSettings` envelope when it matches. A digest mismatch yields a full settings reply. When the 0.1.16 digest matches, an omitted `promptSuggestionsEnabled` in sparse settings means true. In a full reply, omission indicates an older server.
 
 For keybindings, send `keybindingsOverridesOnly: true` on the config stream and `overridesOnly: true` on upsert or remove, with `schemas.server.KEYBINDINGS_DEFAULTS_DIGEST` as `keybindingsDefaultsDigest`. When the result carries its overrides marker, reconcile the returned rules against the same compiled defaults. With `discoveryDeltas`, apply the supplied editor and endpoint fields in `discoveryUpdated`. With `checkStampDeltas`, apply `checkStampsUpdated` by provider instance and usage-limit source IDs. Account check stamps also identify their account index and ID.
 

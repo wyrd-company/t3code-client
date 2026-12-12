@@ -85,6 +85,14 @@ describe("PreviewViewer", () => {
     expect(await viewer.closed).toMatchObject({ hostSetup });
   });
 
+  it("reports why an unavailable browser closed the viewer", async () => {
+    const { viewer, socket } = await opened();
+    const message = "Sample browser is unavailable.";
+    socket.message(JSON.stringify({ type: "unavailable", message }));
+    socket.drop(4500, "Browser unavailable");
+    expect(await viewer.closed).toMatchObject({ code: 4500, unavailable: message });
+  });
+
   it("yields a decode error for text that is not a message", async () => {
     const { viewer, socket } = await opened();
     socket.message("not json");

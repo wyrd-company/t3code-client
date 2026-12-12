@@ -122,7 +122,7 @@ const moved = await client.rpc.call("threads.moveWorkspace", { threadId, target 
 console.log(moved.projectId, moved.cwd);
 ```
 
-Use `{ type: "scratch" }` to move into Scratch, which can create a project and folder on the server. Use `{ type: "directory", path }` with an absolute path on the server to change the working directory within the current project. Use `{ type: "project-directory", path }` to repair a missing project root for its threads. Stock 0.1.14 includes archived checkout owners in `client.shell.worktreeThreadIds(path)`. Older servers may omit them.
+Use `{ type: "scratch" }` to move into Scratch, which can create a project and folder on the server. Use `{ type: "directory", path }` with an absolute path on the server to change the working directory within the current project. Use `{ type: "project-directory", path }` to repair a missing project root for its threads. Stock 0.1.14 includes archived checkout owners in `client.shell.worktreeThreadIds(path)`. Stock 0.1.16 also includes threads whose worktree path is inside the requested folder, including a path reached through a symlink.
 
 To continue on a linked server, use [thread handoff](guide-remote-access.md#move-a-thread-to-a-linked-environment).
 

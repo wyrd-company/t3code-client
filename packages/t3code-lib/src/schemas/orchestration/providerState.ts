@@ -90,6 +90,8 @@ const pendingBackgroundTask = z.looseObject({
   runId: RunId.optional(),
   /** The agent declared that it resumes when this work ends, so the thread holds for it. */
   awaited: z.literal(true).optional(),
+  needsUserAction: z.literal(true).optional(),
+  needsUserActionAt: IsoDateTime.optional(),
   kind: z.string().optional(),
   childThreadId: ThreadId.optional(),
 });

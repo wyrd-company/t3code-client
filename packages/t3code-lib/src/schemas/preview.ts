@@ -242,7 +242,13 @@ export const PreviewEvent = taggedUnionWithUnknown("type", [
       })
       .optional(),
   }),
-  z.looseObject({ ...eventFields, type: z.literal("failed"), ...loadFailureFields }),
+  z.looseObject({
+    ...eventFields,
+    type: z.literal("failed"),
+    ...loadFailureFields,
+    canGoBack: z.boolean().optional(),
+    canGoForward: z.boolean().optional(),
+  }),
   z.looseObject({ ...eventFields, type: z.literal("closed") }),
 ]);
 export type PreviewEvent = z.infer<typeof PreviewEvent>;

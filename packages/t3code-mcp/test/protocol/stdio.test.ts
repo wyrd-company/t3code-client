@@ -13,7 +13,7 @@ import stock from "../fixtures/stockTools.json" with { type: "json" };
 
 it("has no tool-name collisions with the complete pinned stock MCP inventory", () => {
   expect(stock.reference).toMatch(`t3code v${TARGET_T3_CODE_VERSION},`);
-  expect(stock.tools).toHaveLength(99);
+  expect(stock.tools).toHaveLength(101);
   const stockNames = [...stock.tools, ...stock.deferredProxy];
   expect(new Set(stockNames).size).toBe(stockNames.length);
   expect(toolNames.filter((name) => stockNames.includes(name))).toEqual([]);

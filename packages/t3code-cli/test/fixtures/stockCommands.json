@@ -1,5 +1,5 @@
 {
-  "reference": "t3code v0.1.15, 4a68c84103da3859d8b363a009216590b1b795ed, t3 --completions fish",
+  "reference": "t3code v0.1.16, 64fe9a63cd58b36bf61ef950796c1a2f7fcfcbff, t3 --completions fish",
   "commands": [
     "app",
     "auth",
@@ -60,6 +60,7 @@
     "theme set",
     "theme show",
     "thread",
+    "thread configure",
     "thread list",
     "thread send",
     "thread show",

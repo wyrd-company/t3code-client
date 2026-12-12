@@ -5,6 +5,7 @@
 import { z } from "zod";
 import {
   EnvironmentId,
+  GitRefName,
   ProjectId,
   ThreadId,
   TrimmedNonEmptyString,
@@ -37,6 +38,14 @@ export const OrchestrationV2ThreadHandoff = taggedUnionWithUnknown("state", [
     ...handoff,
     ...destination,
     confirmingImport: z.literal(true).optional(),
+    sentBundle: z
+      .looseObject({
+        attachmentId: TrimmedNonEmptyString.max(256),
+        branch: GitRefName.nullable(),
+        tip: TrimmedNonEmptyString.max(64),
+        snapshot: TrimmedNonEmptyString.max(64),
+      })
+      .optional(),
   }),
   z.looseObject({ state: z.literal("departed"), ...handoff, threadId: ThreadId }),
   z.looseObject({ state: z.literal("failed"), ...handoff, lastError: z.string() }),
@@ -62,6 +71,8 @@ export const OrchestrationV2HandoffRequestFields = {
   handoffStatus: OrchestrationV2HandoffRequestStatus,
   acceptedEnvironmentId: EnvironmentId.optional(),
   acceptedLabel: z.string().optional(),
+  acceptedHandoffId: TrimmedNonEmptyString.optional(),
+  failure: z.string().optional(),
 } as const;
 
 export const ThreadHandoffProjectChoice = Project.pick({

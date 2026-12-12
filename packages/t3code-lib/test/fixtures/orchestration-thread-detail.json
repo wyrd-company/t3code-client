@@ -5,7 +5,7 @@
       "createdBy": "user",
       "creationSource": "web",
       "id": "11111111-2222-4333-8444-555555555555",
-      "projectId": "d51beb5c-f6af-4670-ad5f-77beb74e3c1b",
+      "projectId": "7c2559fc-0632-402b-b5ed-739a46705aac",
       "title": "Example thread",
       "providerInstanceId": "codex",
       "modelSelection": {
@@ -24,8 +24,8 @@
         "rootThreadId": "11111111-2222-4333-8444-555555555555"
       },
       "forkedFrom": null,
-      "createdAt": "2026-12-08T03:24:30.595Z",
-      "updatedAt": "2026-12-08T03:24:30.595Z",
+      "createdAt": "2026-12-12T12:31:33.848Z",
+      "updatedAt": "2026-12-12T12:31:33.848Z",
       "archivedAt": null,
       "settledOverride": null,
       "settledAt": null,
@@ -50,6 +50,6 @@
     "contextHandoffs": [],
     "contextTransfers": [],
     "visibleTurnItems": [],
-    "updatedAt": "2026-12-08T03:24:30.595Z"
+    "updatedAt": "2026-12-12T12:31:33.848Z"
   }
 }

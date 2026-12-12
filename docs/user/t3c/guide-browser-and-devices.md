@@ -53,7 +53,7 @@ control can answer a file picker.
 
 Open the viewer with `paused: true` to receive its control messages before it sends JPEGs. Use `viewer.send({ type: "resume" })` to receive frames, and send `{ type: "pause" }` to suspend them while keeping the viewer open. Pause and resume apply to this viewer and work with `orchestration:read`. Sending input to the tab needs `preview:operate`.
 
-On 0.1.14, a `hostSetup` message carries the full command. The same details are available on `viewer.closed`, including when the socket’s close reason carries a shorter command.
+On 0.1.14, a `hostSetup` message carries the full command. The same details are available on `viewer.closed`, including when the socket’s close reason carries a shorter command. Stock 0.1.16 sends an `unavailable` message before closing with code 4500 when the server browser cannot start. `viewer.closed.unavailable` carries that message.
 
 `subscribePreviewEvents` follows every tab, and `subscribeDiscoveredLocalServers` the
 listeners that the environment finds, which include other processes on that host. The

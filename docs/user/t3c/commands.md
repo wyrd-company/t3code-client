@@ -18,7 +18,7 @@ The [native command surface](https://github.com/wyrd-company/t3code-client/blob/
 commands, positional arguments, options and input relationships. This guide
 explains their use. `t3c` runs on Node >=22.16. Startup checks the Node minimum
 and prints a clear error when it is unmet. Argument parsing uses commander.
-The target server is stock T3 Code 0.1.15 with orchestration protocol 2.
+The target server is stock T3 Code 0.1.16 with orchestration protocol 2.
 
 ## Connection and profiles
 
@@ -148,7 +148,7 @@ returns them.
 The first `server` line and JSON `data.environment.label` show the paired server's current environment name. Renaming the environment leaves its ID unchanged. Resetting the name restores the host name.
 
 ```text
-server	sample-environment	0.1.15	protocol 2
+server	sample-environment	0.1.16	protocol 2
 environment	00000000-0000-4000-8000-000000000000
 platform	linux	x64	desktop
 database	migration 133

@@ -62,6 +62,8 @@ export const ManagedPolicySummaryLimits = z.looseObject({
   previewTunnel: z.boolean().optional(),
   /** `false`: no project `worktreeLayout` command runs, approved or not. */
   worktreeLayoutCommands: z.boolean().optional(),
+  /** False disables peer links, including existing links. */
+  linkedEnvironments: z.boolean().optional(),
   providers: ManagedPolicySummaryProviderLimits.optional(),
   updates: ManagedPolicySummaryUpdates.optional(),
 });

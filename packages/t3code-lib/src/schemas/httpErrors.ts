@@ -10,6 +10,8 @@ export const EnvironmentRequestInvalidError = z.looseObject({
     "invalid_scope",
     "scope_not_granted",
     "invalid_command",
+    "project_not_empty",
+    "session_key_required",
     "invalid_history_cursor",
     "thread_transcript_too_large",
     "invalid_audio",
@@ -24,6 +26,10 @@ export const EnvironmentAuthInvalidError = z.looseObject({
   _tag: z.literal("EnvironmentAuthInvalidError"),
   code: z.literal("auth_invalid"),
   reason: z.enum(["missing_credential", "invalid_credential"]),
+  credentialFailureReason: forwardCompatibleLiteral([
+    "session_expired",
+    "session_revoked",
+  ]).optional(),
   dpopFailureReason: z
     .enum([
       "time_window",

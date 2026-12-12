@@ -45,6 +45,21 @@ export const GitCommandError = taggedError("GitCommandError", {
 export const GitManagerError = taggedError("GitManagerError", {
   operation: z.string(),
   cwd: z.string(),
+  reason: forwardCompatibleLiteral([
+    "branch-missing",
+    "branch-not-checked-out",
+    "worktree-stale",
+    "head-moved",
+    "detached-head",
+    "head-is-base",
+    "not-pushed",
+    "unpushed-commits",
+    "push-failed",
+    "upstream-not-recorded",
+    "push-hooks-unreadable",
+    "private-unsupported",
+    "body-not-written",
+  ]).optional(),
   detail: z.string(),
   cause: Defect.optional(),
 });

@@ -1,5 +1,5 @@
 {
-  "reference": "t3code v0.1.15, 4a68c84103da3859d8b363a009216590b1b795ed, apps/server/src/mcp/toolkits/**/tools.ts",
+  "reference": "t3code v0.1.16, 64fe9a63cd58b36bf61ef950796c1a2f7fcfcbff, apps/server/src/mcp/toolkits/**/tools.ts",
   "deferredProxy": ["tool_call"],
   "tools": [
     "ci_logs",
@@ -74,6 +74,8 @@
     "t3_theme_read",
     "t3_theme_set",
     "t3_thread_configure",
+    "t3_thread_force_stop",
+    "t3_thread_group",
     "t3_thread_handoff",
     "t3_thread_import",
     "t3_thread_interrupt",

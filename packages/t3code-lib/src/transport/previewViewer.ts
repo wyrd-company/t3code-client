@@ -24,6 +24,7 @@ import { binaryBytes, connectMediaSocket, parseText } from "./mediaSocket.ts";
 
 const CLOSE_TAB_GONE = 4404;
 const CLOSE_HOST_SETUP = 4503;
+const CLOSE_BROWSER_UNAVAILABLE = 4500;
 const CLOSE_RECONNECT = 1012;
 const DECODE_SOURCE = "/api/preview-stream/ws";
 
@@ -45,6 +46,8 @@ export interface PreviewViewerClose {
   readonly reconnect: boolean;
   /** What the host needs before its browser can start. */
   readonly hostSetup?: PreviewStreamHostSetup;
+  /** Why the server browser could not start, when stock sends an unavailable message. */
+  readonly unavailable?: string;
 }
 
 type Item = StreamItem<PreviewViewerOutput>;
@@ -65,6 +68,7 @@ class ViewerSession
 {
   #frameToAck = false;
   #hostSetup: PreviewStreamHostSetup | undefined;
+  #unavailable: string | undefined;
 
   constructor(socket: () => WebSocketLike) {
     super(socket, "preview viewer", "viewer closed");
@@ -83,9 +87,13 @@ class ViewerSession
     }
     const raw = parseText(data);
     const decoded = PreviewViewerMessage.safeParse(raw);
-    if (decoded.success && "type" in decoded.data && decoded.data.type === "hostSetup") {
-      const { need, command } = decoded.data;
-      this.#hostSetup = { need, command };
+    if (decoded.success && "type" in decoded.data) {
+      if (decoded.data.type === "hostSetup") {
+        const { need, command } = decoded.data;
+        this.#hostSetup = { need, command };
+      } else if (decoded.data.type === "unavailable") {
+        this.#unavailable = decoded.data.message;
+      }
     }
     this.push(
       decoded.success
@@ -114,6 +122,9 @@ class ViewerSession
       tabGone: info.code === CLOSE_TAB_GONE,
       reconnect: info.code === CLOSE_RECONNECT,
       ...(hostSetup === undefined ? {} : { hostSetup }),
+      ...(info.code === CLOSE_BROWSER_UNAVAILABLE && this.#unavailable !== undefined
+        ? { unavailable: this.#unavailable }
+        : {}),
     };
   }
 
