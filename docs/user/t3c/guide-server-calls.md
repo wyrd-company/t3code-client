@@ -124,10 +124,13 @@ const status = await client.routes.call("voice.status");
 const { capabilities } = await client.server.environment();
 if (capabilities.voicePcm16 && status.supported && status.state === "ready") {
   const { text } = await client.routes.call("voice.transcribe", {
-    body: encodeSpeechPcmRequest({ s16le: samples }, {
-      ...DEFAULT_SPEECH_TRANSCRIPTION_OPTIONS,
-      speechLanguage: "en",
-    }),
+    body: encodeSpeechPcmRequest(
+      { s16le: samples },
+      {
+        ...DEFAULT_SPEECH_TRANSCRIPTION_OPTIONS,
+        speechLanguage: "en",
+      },
+    ),
   });
 }
 ```
