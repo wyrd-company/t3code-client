@@ -7,19 +7,33 @@ import { EnvironmentAuthInvalidError, EnvironmentRequestInvalidError } from "./h
 import { KeybindingCommand, KeybindingCommandInput } from "./keybindings.ts";
 import { ManagedPolicySummaryLimits } from "./managedPolicy.ts";
 import { ChatFileAttachment } from "./orchestration/attachments.ts";
+import { OrchestrationV2DomainEvent } from "./orchestration/events.ts";
 import { ReviewCommentContextRecord } from "./orchestration/messageContext.ts";
 import { OrchestrationV2Notification } from "./orchestration/messages.ts";
 import { OrchestrationV2PendingBackgroundTask } from "./orchestration/providerState.ts";
 import { OrchestrationV2ThreadShellPatch } from "./orchestration/shell.ts";
+import { OrchestrationProjectShell } from "./orchestration/shellProject.ts";
 import { OrchestrationV2AppThread } from "./orchestration/thread.ts";
-import { OrchestrationV2ThreadHandoff } from "./orchestration/threadHandoff.ts";
+import {
+  OrchestrationV2HandoffRequestFields,
+  OrchestrationV2ThreadHandoff,
+} from "./orchestration/threadHandoff.ts";
+import { PreviewEvent } from "./preview.ts";
 import { PreviewViewerMessage } from "./previewViewer.ts";
-import { ProjectFaviconPath, ProjectListEntriesInput, ProjectUpdatePayload } from "./projects.ts";
+import {
+  Project,
+  ProjectFaviconPath,
+  ProjectListEntriesInput,
+  ProjectUpdatePayload,
+} from "./projects.ts";
 import { ServerProviderModel } from "./provider.ts";
 import { PullRequestDetail, PullRequestSummary } from "./pullRequestDetail.ts";
 import { ProjectListEntriesError } from "./rpcErrors/projects.ts";
 import { GitManagerError } from "./rpcErrors/vcs.ts";
 import { ServerSettings } from "./server.ts";
+import { EnvironmentSpeechStatus } from "./speech.ts";
+
+const at = "2030-01-01T00:00:00.000Z";
 
 describe("existing calls on stock 0.1.16", () => {
   it("preserves whitespace in project paths and accepts longer asset paths and URLs", () => {
@@ -58,6 +72,85 @@ describe("existing calls on stock 0.1.16", () => {
         .success,
     ).toBe(false);
   });
+
+  it.each([
+    ["project", Project.shape.faviconPath],
+    ["shell project", OrchestrationProjectShell.shape.faviconPath],
+  ])("preserves a %s favicon path without imposing an image extension", (_, schema) => {
+    const path = " sample-icon ";
+    expect(schema.parse(path)).toBe(path);
+    expect(schema.safeParse("  ").success).toBe(false);
+  });
+
+  it("preserves the normalized directory from a project list failure", () => {
+    const path = "/srv/sample ";
+    expect(ProjectListEntriesError.shape.normalizedCwd.parse(path)).toBe(path);
+    expect(ProjectListEntriesError.shape.normalizedCwd.safeParse("  ").success).toBe(false);
+  });
+
+  it("recognizes cleanup events and rejects a false marker", () => {
+    const thread = makeAppThread();
+    const event = {
+      id: "event-sample",
+      threadId: thread.id,
+      occurredAt: at,
+      type: "thread.settled",
+      payload: thread,
+    };
+    expect(OrchestrationV2DomainEvent.parse({ ...event, cleanup: true })).toMatchObject({
+      type: "thread.settled",
+      cleanup: true,
+    });
+    expect(OrchestrationV2DomainEvent.safeParse({ ...event, cleanup: false }).success).toBe(false);
+  });
+
+  it("reads the accepted handoff ID and failure on a handoff request", () => {
+    const { acceptedHandoffId, failure } = OrchestrationV2HandoffRequestFields;
+    expect(acceptedHandoffId.parse("sample-handoff")).toBe("sample-handoff");
+    expect(acceptedHandoffId.safeParse("  ").success).toBe(false);
+    expect(failure.parse("Sample move failed.")).toBe("Sample move failed.");
+    expect(failure.safeParse(false).success).toBe(false);
+  });
+
+  it.each(["canGoBack", "canGoForward"])("validates %s on a failed preview event", (field) => {
+    const event = {
+      type: "failed",
+      threadId: "thread-sample",
+      tabId: "tab-sample",
+      createdAt: at,
+      serverEpoch: "epoch-sample",
+      revision: 1,
+      url: "http://127.0.0.1:1/",
+      title: "",
+      code: -2,
+      description: "Sample navigation failed.",
+    };
+    expect(PreviewEvent.parse({ ...event, [field]: false })).toMatchObject({ [field]: false });
+    expect(PreviewEvent.safeParse({ ...event, [field]: "false" }).success).toBe(false);
+  });
+
+  it.each(["supportsStreamPcm16", "supportsConcurrentPreparation"])(
+    "validates %s on speech status",
+    (field) => {
+      const status = {
+        supported: true,
+        state: "ready",
+        modelId: "sample-model",
+        model: "Sample model",
+        size: 1,
+        supportsStreaming: true,
+        supportsTranslation: false,
+        supportsLanguageDetection: false,
+        acceleration: "cpu",
+        modelUnloadTimeout: "never",
+        gpuDevices: [],
+      };
+      expect(EnvironmentSpeechStatus.parse({ ...status, [field]: true })).toMatchObject({
+        [field]: true,
+      });
+      expect(EnvironmentSpeechStatus.safeParse({ ...status, [field]: 1 }).success).toBe(false);
+    },
+  );
 
   it("reads changes to environment, config and session metadata", () => {
     const capabilityFields = {
@@ -148,7 +241,6 @@ describe("existing calls on stock 0.1.16", () => {
       OrchestrationV2ThreadShellPatch.safeParse({ group: { id: "bad space", name: "Sample" } })
         .success,
     ).toBe(false);
-    const at = "2030-01-01T00:00:00.000Z";
     expect(
       OrchestrationV2PendingBackgroundTask.parse({
         taskId: "sample-task",
