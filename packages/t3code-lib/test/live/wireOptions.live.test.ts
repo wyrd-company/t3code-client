@@ -9,6 +9,7 @@ import {
 } from "../../src/schemas/settingsWire.ts";
 import { usageDay } from "../../src/schemas/usage.ts";
 import { connect, firstItem, hasLiveServer, modelSelection, waitFor } from "./liveClient.ts";
+import { startPeerServer } from "./peerServer.ts";
 
 describe.skipIf(!hasLiveServer)("stock 0.1.16 wire negotiation", () => {
   it("decodes compact shell and thread reads and revalidates a bounded snapshot", async () => {
@@ -180,7 +181,10 @@ describe.skipIf(!hasLiveServer)("stock 0.1.16 wire negotiation", () => {
   });
 
   it("reads conditional usage and incremental telemetry", async () => {
-    const client = connect();
+    // Incremental history requires continuous samples. Use an owned server
+    // so this assertion has its own sample window.
+    const server = await startPeerServer();
+    const { client } = server;
     const telemetry = client.rpc.stream(
       "subscribeResourceTelemetry",
       {},
@@ -224,8 +228,11 @@ describe.skipIf(!hasLiveServer)("stock 0.1.16 wire negotiation", () => {
         expect(update.buckets.length).toBeLessThan(initial.buckets.length);
       }
     } finally {
-      await samples.return?.();
-      await client.close();
+      try {
+        await samples.return?.();
+      } finally {
+        await server.stop();
+      }
     }
   });
 

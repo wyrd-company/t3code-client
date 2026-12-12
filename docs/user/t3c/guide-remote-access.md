@@ -152,7 +152,7 @@ Call `threadHandoff.cancel` with `turnItemId` to decline an agent request. Omit 
 ## MCP OAuth
 
 `mcpOAuth.*` are the routes of an MCP client that gets a token for the server's `/mcp` endpoint.
-They send no session token. `schemas.authMcp` holds their shapes. The library does not make the
+They send no session token. Stock 0.1.16 requires any supplied OAuth `resource` to identify the server’s `/mcp` endpoint without a query, fragment or user info. `schemas.authMcp` holds the route shapes. The library does not make the
 PKCE values and does not open a browser: the caller owns both.
 
 ```ts
