@@ -82,7 +82,7 @@ for (const { projectId, repository, number } of entries) {
 Pass `nextCursors` back as `cursors` for the next page. A row has zero line counts until
 `pullRequests.listStats` reads them. `pullRequests.detail` has `capabilities`, which say
 what the host can do, and `viewerPermissions`, which say what the viewer can do.
-The diff is a route, not an RPC method, and it pages with `cursor`.
+Page the diff route with `cursor`. Stock 0.1.16 can include `mergeQueue` on pull-request summaries and details. Its state and position distinguish a queued GitHub pull request from ordinary auto-merge.
 
 `pullRequests.summary`, `preview`, `checks`, `activity`, `stack`, `filesViewed` and
 `changeBreakdown` read one part of a pull request. `threadComments` reads the next

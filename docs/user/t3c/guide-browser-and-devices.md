@@ -89,6 +89,8 @@ if (device) {
 }
 ```
 
+Stock 0.1.16 can include `openedAs` on a device session when booting supplied a different running `deviceId`. Use it to match the session to the ID that opened it.
+
 `subscribeDeviceState` sends the state, then each change. A reader can read it, and
 `device.list` with `inspectOnly` reads what each host has installed. `retryHostId` and
 `updateTool` can start or install tools, so they need `orchestration:operate`.
