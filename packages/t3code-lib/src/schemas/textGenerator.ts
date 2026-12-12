@@ -49,6 +49,10 @@ export const TextGeneratorConfig = z.looseObject({
 });
 export type TextGeneratorConfig = z.infer<typeof TextGeneratorConfig>;
 
+/** Replace this generator only while the id still exists. */
+export const TextGeneratorUpdate = z.looseObject({ update: TextGeneratorConfig });
+export type TextGeneratorUpdate = z.infer<typeof TextGeneratorUpdate>;
+
 export const TextGeneratorModel = z.looseObject({
   id: TrimmedNonEmptyString,
   name: TrimmedNonEmptyString,

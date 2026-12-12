@@ -53,6 +53,7 @@ const eventBase = {
   providerInstanceId: ProviderInstanceId.optional(),
   rawEventId: RawEventId.optional(),
   occurredAt: IsoDateTime,
+  cleanup: z.literal(true).optional(),
 } as const;
 
 /** Thread events whose payload is the whole thread record. */

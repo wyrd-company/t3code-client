@@ -290,6 +290,7 @@ older server. The library does not render terminal output.
   - [.settle()](https://wyrd.foo/docs/t3c/library-thread-lifecycle#ThreadsApi+settle)
   - [.unsettle()](https://wyrd.foo/docs/t3c/library-thread-lifecycle#ThreadsApi+unsettle)
   - [.setTag()](https://wyrd.foo/docs/t3c/library-thread-lifecycle#ThreadsApi+setTag)
+  - [.setGroup()](https://wyrd.foo/docs/t3c/library-thread-lifecycle#ThreadsApi+setGroup)
   - [.delete()](https://wyrd.foo/docs/t3c/library-thread-lifecycle#ThreadsApi+delete)
   - [.setRuntimeMode()](https://wyrd.foo/docs/t3c/library-thread-lifecycle#ThreadsApi+setRuntimeMode)
   - [.setInteractionMode()](https://wyrd.foo/docs/t3c/library-thread-lifecycle#ThreadsApi+setInteractionMode)

@@ -9,10 +9,10 @@ import {
 
 export { canonicalJsonDigest } from "./canonicalDigest.ts";
 
-/** Stock 0.1.15 defaults digest for sparse settings negotiation. */
-export const SERVER_SETTINGS_DEFAULTS_DIGEST = "c17a24d371174271";
-/** Stock 0.1.15 defaults digest for keybinding override negotiation. */
-export const KEYBINDINGS_DEFAULTS_DIGEST = "2eec002a830f0194";
+/** Stock 0.1.16 defaults digest for sparse settings negotiation. */
+export const SERVER_SETTINGS_DEFAULTS_DIGEST = "c2cc792785c64e5b";
+/** Stock 0.1.16 defaults digest for keybinding override negotiation. */
+export const KEYBINDINGS_DEFAULTS_DIGEST = "4bc578722571ab86";
 
 /** Default-stripped settings keyed by their upstream setting names. */
 export const SparseServerSettings = z.record(z.string(), z.unknown());

@@ -87,6 +87,7 @@ export async function resolveCreate(
     modelSelection: withOptions(config.providers, base, draft),
     runtimeMode,
     interactionMode: fields.interactionMode ?? "default",
+    ...(fields.gateScript === undefined ? {} : { gateScript: fields.gateScript }),
   };
   if (!schemas.scheduledTask.ScheduledTaskUpsertInput.safeParse(input).success)
     throw new T3PreconditionError("The resolved schedule is invalid.");

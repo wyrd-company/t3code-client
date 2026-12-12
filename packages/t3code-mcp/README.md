@@ -5,7 +5,7 @@ relationships:
 
 # @wyrd-company/t3code-mcp
 
-Complementary stdio MCP tools for stock T3 Code 0.1.15, orchestration protocol 2.
+Complementary stdio MCP tools for stock T3 Code 0.1.16, orchestration protocol 2.
 Node >=22.16 is required. The library owns server integration; the official MCP
 SDK owns protocol transport.
 
@@ -30,7 +30,7 @@ until a tool is called. `t3code-mcp tools` lists names without connecting.
 | `scheduled_task_endpoint`                                  | Token-bearing path, direct server URL and optional Connect URL                   |
 | `scheduled_task_deliveries`, `scheduled_task_delivery`     | Webhook outcomes, request details and errors                                     |
 | `rotate_scheduled_task_webhook`                            | Replace the URL token; the previous URL stops working                            |
-| `scheduled_task_configuration`, `configure_scheduled_task` | Full read and execution-only updates                                             |
+| `scheduled_task_configuration`, `configure_scheduled_task` | Full read with configured timed gate and execution-only updates                  |
 | `thread_move_workspace`                                    | Move an idle thread to another workspace on the selected server                  |
 | `agent_tools`                                              | Effective MCP server and skill switches for a project or thread                  |
 | `thread_stop`, `thread_queue_resume`, `thread_queue_start` | Native Stop, queue Resume and selected queued-message Start                      |
@@ -90,7 +90,7 @@ those threads, so only this thread's turn ended. With `runId`, the tool fails
 with code `superseded` and stops nothing when another run is the latest. It
 requires `orchestration:operate`.
 
-`thread_family` accepts `{threadId}` and returns `{snapshotSequence, threads}`: every active thread with the same root, in any run state, including forks and idle subagent children. An unknown thread has an empty family. `worktree_threads` accepts `{worktreePath}` and returns the `threadIds` on the stored worktree path. Stock T3 Code includes archived threads that still own the checkout, as well as subagent children. Check it before you remove a worktree. Both tools require `orchestration:read`.
+`thread_family` accepts `{threadId}` and returns `{snapshotSequence, threads}`: every active thread with the same root, in any run state, including forks and idle subagent children. An unknown thread has an empty family. `worktree_threads` accepts `{worktreePath}` and returns the `threadIds` with stored worktree paths at or under the supplied path. Stock T3 Code resolves local aliases where available and includes archived owners and subagent children. Check it before you remove a worktree. Both tools require `orchestration:read`.
 
 `thread_tag` accepts `{threadId, tag, tagged}`: `true` adds the tag and `false`
 removes it. It returns `{threadId, tags}` after the change and requires

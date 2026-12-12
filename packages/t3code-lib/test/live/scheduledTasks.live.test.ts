@@ -19,6 +19,7 @@ import {
   type ScheduledTaskUpsertInput,
 } from "../../src/index.ts";
 import type { WebSocketConstructor } from "../../src/internal/websocket.ts";
+import { waitFor } from "./liveClient.ts";
 
 const baseUrl = process.env["T3_LIVE_URL"];
 const token = process.env["T3_LIVE_TOKEN"];
@@ -102,6 +103,51 @@ describe.skipIf(!baseUrl || !token)("live scheduled tasks", () => {
       await expect(
         client.scheduledTasks.setEnabled(scheduledTaskId("scheduled-task:absent"), false),
       ).rejects.toMatchObject({ tag: "ScheduledTaskError" });
+    } finally {
+      await client.close();
+    }
+  });
+
+  it("stores, preserves and clears gates, and skips a timed run when its gate fails", async () => {
+    const client = T3Client.create({ baseUrl: baseUrl!, accessToken: token!, webSocket });
+    try {
+      const task = await client.scheduledTasks.upsert({
+        ...(await baseInput(client)),
+        title: "Sample gated task",
+        schedule: { type: "once", runAt: new Date(Date.now() + 3_000).toISOString() },
+        enabled: true,
+        gateScript: "exit 1",
+      });
+      try {
+        expect(task.nextRunAt).not.toBeNull();
+        expect(task.gateScript).toBe("exit 1");
+        const skipped = await waitFor(
+          async () => {
+            const stored = await client.scheduledTasks.get(task.id);
+            return stored?.nextRunAt === null ? stored : undefined;
+          },
+          "the gate to skip the scheduled occurrence",
+          { timeoutMs: 45_000, intervalMs: 250 },
+        );
+        expect(skipped).toMatchObject({
+          runCount: 0,
+          lastRunAt: null,
+          lastRunStatus: "never",
+          lastRunError: null,
+          gateScript: "exit 1",
+        });
+        await expect(
+          client.scheduledTasks.update(task.id, { enabled: false }),
+        ).resolves.toMatchObject({
+          gateScript: "exit 1",
+        });
+        await expect(
+          client.scheduledTasks.update(task.id, { gateScript: null }),
+        ).resolves.not.toHaveProperty("gateScript");
+        await expect(client.scheduledTasks.get(task.id)).resolves.not.toHaveProperty("gateScript");
+      } finally {
+        await client.scheduledTasks.delete(task.id);
+      }
     } finally {
       await client.close();
     }

@@ -4,7 +4,8 @@
 // ---
 /** The scopes a settings update asks for, on an isolated stock server. */
 import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
-import { T3AuthError, type T3Client } from "../../src/index.ts";
+import { T3AuthError, providerInstanceId, type T3Client } from "../../src/index.ts";
+import type { ServerSettingsPatch } from "../../src/schemas/settingsPatch.ts";
 import { connect, connectWithScopes, hasLiveServer } from "./liveClient.ts";
 
 describe.skipIf(!hasLiveServer)("settings scopes", () => {
@@ -32,6 +33,49 @@ describe.skipIf(!hasLiveServer)("settings scopes", () => {
         patch: providerPatch,
       }),
     ).resolves.toBeDefined();
+  });
+
+  it("writes the Labs and MCP settings and updates text generators only while present", async () => {
+    const patch = {
+      threadGroupsEnabled: true,
+      backgroundCompactionEnabled: true,
+      dismissedMcpSignIns: ["sample-sign-in"],
+      disabledAgentMcpServers: ["sample-disabled"],
+    };
+    const updateSettings = (client: T3Client, input: { patch: ServerSettingsPatch }) =>
+      client.rpc.call("server.updateSettings", input);
+    await expect(updateSettings(settingsWriter, { patch })).resolves.toMatchObject(patch);
+    await expect(updateSettings(providerManager, { patch })).rejects.toMatchObject({
+      requiredScope: "settings:write",
+    });
+    const generator = {
+      kind: "openaiCompatible",
+      baseUrl: "http://sample.invalid:9/v1",
+      enabled: false,
+    } as const;
+    const id = providerInstanceId("sample");
+    const edit = { [id]: { update: { ...generator, label: "Sample edit" } } };
+    const updateGenerator = (textGenerators: NonNullable<ServerSettingsPatch["textGenerators"]>) =>
+      providerManager.rpc.call("server.updateSettings", { patch: { textGenerators } });
+    try {
+      await updateGenerator({ [id]: generator });
+      await expect(updateGenerator(edit)).resolves.toMatchObject({
+        textGenerators: { sample: { label: "Sample edit" } },
+      });
+      await updateGenerator({ [id]: null });
+      const keptRemoved = await updateGenerator(edit);
+      expect(keptRemoved["textGenerators"]).not.toHaveProperty("sample");
+    } finally {
+      await updateGenerator({ [id]: null });
+      await updateSettings(settingsWriter, {
+        patch: {
+          threadGroupsEnabled: false,
+          backgroundCompactionEnabled: false,
+          dismissedMcpSignIns: [],
+          disabledAgentMcpServers: [],
+        },
+      });
+    }
   });
 
   it("refuses locally what the server refuses", async () => {

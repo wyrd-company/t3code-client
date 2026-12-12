@@ -135,6 +135,12 @@ export type AgentFeedbackMode = z.infer<typeof AgentFeedbackMode>;
 export const DEFAULT_WORKFLOW_SKIPPED_RUNS_KEPT = 500;
 export const MAX_WORKFLOW_SKIPPED_RUNS_KEPT = 10_000;
 export const ServerSettings = z.looseObject({
+  /** Stock 0.1.16 enables suggestions by default. Full replies from older servers may omit this field. */
+  promptSuggestionsEnabled: z.boolean().optional(),
+  threadGroupsEnabled: z.boolean().optional(),
+  backgroundCompactionEnabled: z.boolean().optional(),
+  dismissedMcpSignIns: z.array(z.string()).optional(),
+  disabledAgentMcpServers: z.array(z.string()).optional(),
   mcpGatewayEnabled: z.boolean().optional(),
   mcpServers: McpServers.optional(),
   disabledSkills: DisabledSkills.optional(),

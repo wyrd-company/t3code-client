@@ -20,7 +20,7 @@ error code and message.
 | `scheduled_task_deliveries`     | `id`                                                             | Webhook delivery outcomes and diagnostic rows.                                      |
 | `scheduled_task_delivery`       | `id`, `deliveryId`                                               | Request body, headers, rendered prompt and errors for one delivery.                 |
 | `rotate_scheduled_task_webhook` | `id`                                                             | Replaces the URL token; the previous endpoint stops working.                        |
-| `scheduled_task_configuration`  | `id`                                                             | Complete task configuration and run diagnostics.                                    |
+| `scheduled_task_configuration`  | `id`                                                             | Complete task configuration, configured timed gate and run diagnostics.             |
 | `configure_scheduled_task`      | `id`, `configuration`                                            | Updates execution selections: model/options, workspace, thread target and modes.    |
 | `thread_status`                 | `threadId`                                                       | Active/latest runs, queued runs and hold state, request counts and background work. |
 | `thread_approvals`              | `threadId`                                                       | Pending approval requests for human review.                                         |
@@ -28,7 +28,7 @@ error code and message.
 | `thread_diff`                   | `threadId`, optional `range`                                     | Full-thread or explicit checkpoint-range diff.                                      |
 | `thread_search_content`         | `threadId`, `query`                                              | Native within-thread match count and selected match.                                |
 | `thread_family`                 | `threadId`                                                       | The root, forks and subagent trees of the thread's family, in any run state.        |
-| `worktree_threads`              | `worktreePath`                                                   | IDs of the threads that own the worktree, including archived threads.               |
+| `worktree_threads`              | `worktreePath`                                                   | Thread IDs at or under the path, including archived owners.                         |
 | `tagged_threads`                | `tag`, optional `includeArchived`, `limit`                       | Summaries of the threads that carry the tag, with the total.                        |
 | `thread_terminals`              | `threadId`                                                       | The thread's server terminals: id, label, cwd, status, pid, exit and running state. |
 | `terminal_output`               | `threadId`, `terminalId`, optional `maxChars`                    | Plain-text tail of one terminal's retained history, with status and exit details.   |
@@ -62,12 +62,9 @@ Save the `revision` with its buckets and pass it as `ifRevision` on the same que
 
 ## Queue recovery
 
-Stop, resume and selected start return dispatch acknowledgement. Inspect
-`thread_status` for subsequent state. Get `runId` from its `queuedRuns` or the
-stock queue tools. Resume and selected start release holds on all queued runs;
-other messages can follow the selected one. Invalid selections preserve the
-server dispatch error. The optional Stop reason passes unchanged, including
-empty or padded strings.
+Stop, resume and selected start return dispatch acknowledgement. Inspect `thread_status` for subsequent state. Get `runId` from its `queuedRuns` or the stock queue tools. Resume and selected start release holds on all queued runs; other messages can follow the selected one. Invalid selections preserve the server dispatch error. The optional Stop reason passes unchanged, including empty or padded strings.
+
+`thread_status` reports a wait that needs a person in `backgroundWork` with `needsUserAction: true` and `needsUserActionAt` when the server provides them. A null `backgroundWork` means the shell snapshot does not list the thread.
 
 `queuedRuns[].explicitQueue: true` means the caller explicitly queued that run. Later automatic input can steer the active run while the explicitly queued run stays queued.
 
@@ -92,7 +89,7 @@ latest.
 
 ### Related threads
 
-`thread_family` returns `snapshotSequence` and `threads`: every active thread with the same root as the given thread, in any run state, including forks and idle subagent children. An unknown thread has an empty family. `worktree_threads` returns the `threadIds` on the stored worktree path. Stock T3 Code includes archived threads that still own the checkout, as well as subagent children. Check it before you remove a worktree. Both tools need `orchestration:read`.
+`thread_family` returns `snapshotSequence` and `threads`: every active thread with the same root as the given thread, in any run state, including forks and idle subagent children. An unknown thread has an empty family. `worktree_threads` returns the `threadIds` with stored worktree paths at or under the supplied path. Stock T3 Code resolves local filesystem aliases where available and includes archived owners and subagent children. Check it before you remove a worktree. Both tools need `orchestration:read`.
 
 ## Thread tags
 
@@ -150,6 +147,8 @@ after the scan. The server scans again before it signals and accepts a listener
 with that pid and port that any thread or terminal owns.
 
 ## Configuration and permissions
+
+`scheduled_task_configuration` returns the stored `gateScript` when a timed gate is configured and omits the field after an operator clears it. Timed occurrences use the gate. Manual runs and webhook deliveries bypass it.
 
 `configure_scheduled_task` accepts execution fields only. Trigger configuration
 and ordinary schedule CRUD/run-now remain in stock tools. Omitted update values

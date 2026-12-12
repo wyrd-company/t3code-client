@@ -18,7 +18,8 @@ const providers = new Map([
 
 const results = {
   initialize: () => ({
-    protocolVersion: 2,
+    // The approval demo ends prompts with a reply, using ACP v1 completion semantics.
+    protocolVersion: watchExample ? 1 : 2,
     agentInfo: { name: "sample-agent", version: "1.0.0" },
     agentCapabilities: {
       loadSession: false,
@@ -74,6 +75,7 @@ for (const line of NodeFS.readFileSync(log, "utf8").split("\n").filter(Boolean))
 const send = (message) =>
   process.stdout.write(`${JSON.stringify({ jsonrpc: "2.0", ...message })}\n`);
 const permissionId = "sample-permission";
+const questionId = "sample-question";
 let prompt;
 
 /** Runs a sample tool call that needs permission; the prompt's answer waits for it. */
@@ -90,6 +92,24 @@ function startPrompt(id, { sessionId, prompt: parts }) {
     const approved = request.request.kind === "command" && request.item?.prompt === "echo sample";
     replyWithText(sessionId, approved ? "APPROVE" : "DECLINE");
     send({ id, result: { stopReason: "end_turn" } });
+    return;
+  }
+  if (text.startsWith("Ask a sample question.")) {
+    prompt = { id, sessionId };
+    send({
+      id: questionId,
+      method: "elicitation/create",
+      params: {
+        sessionId,
+        mode: "form",
+        message: "Sample question",
+        requestedSchema: {
+          type: "object",
+          properties: { color: { type: "string", title: "Color", description: "Choose a color." } },
+          required: ["color"],
+        },
+      },
+    });
     return;
   }
   const command = watchExample && text === "Request a held approval." ? "echo held" : "echo sample";
@@ -138,6 +158,7 @@ function endPrompt(stopReason) {
 NodeReadline.createInterface({ input: process.stdin }).on("line", (line) => {
   const { id, method, params, result } = JSON.parse(line);
   if (method === undefined) {
+    if (id === questionId) endPrompt("end_turn");
     if (id === permissionId) {
       if (watchExample && prompt && result?.outcome?.optionId === "allow") {
         // Only commands chosen by the fixture above can reach this shell.

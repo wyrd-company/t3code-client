@@ -116,6 +116,7 @@ export const OrchestrationV2NotificationSource: z.ZodType<
 /** A notification records an observed event; whether the agent has it is the server's concern. */
 export const OrchestrationV2Notification = z.looseObject({
   source: OrchestrationV2NotificationSource,
+  sourceRunId: RunId.optional(),
   outcome: forwardCompatibleLiteral(notificationOutcomes),
   summary: TrimmedNonEmptyString,
   detail: z.string().optional(),

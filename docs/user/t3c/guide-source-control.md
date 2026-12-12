@@ -29,6 +29,7 @@ await client.rpc.call("projectClone.start", {
   provider: "gitlab",
   repository: "sample/repository",
   destinationPath: "/srv/sample",
+  subdirectory: "packages/sample",
 });
 
 for await (const item of client.rpc.stream("subscribeProjectClones", {})) {
@@ -38,7 +39,7 @@ for await (const item of client.rpc.stream("subscribeProjectClones", {})) {
 }
 ```
 
-Each stream item lists every clone that the server tracks. `projectClone.cancel` and
+`projectClone.start` needs `source-control:write`. On stock 0.1.16, set `subdirectory` to a slash-separated folder under the repository root. The initial reply reports the clone destination. Once cloning finishes, the project opens at the nested folder if it exists. Each stream item lists every clone that the server tracks. `projectClone.cancel` and
 `projectClone.retry` answer `applied: false` when the clone is not in a phase that they
 can change. A clone source is `provider` with `repository`, or `remoteUrl`. A credential
 in a URL reaches Git. The server removes it from what it reports, and an error of this
@@ -82,7 +83,7 @@ for (const { projectId, repository, number } of entries) {
 Pass `nextCursors` back as `cursors` for the next page. A row has zero line counts until
 `pullRequests.listStats` reads them. `pullRequests.detail` has `capabilities`, which say
 what the host can do, and `viewerPermissions`, which say what the viewer can do.
-The diff is a route, not an RPC method, and it pages with `cursor`.
+Page the diff route with `cursor`. Stock 0.1.16 can include `mergeQueue` on pull-request summaries and details. Its state and position distinguish a queued GitHub pull request from ordinary auto-merge.
 
 `pullRequests.summary`, `preview`, `checks`, `activity`, `stack`, `filesViewed` and
 `changeBreakdown` read one part of a pull request. `threadComments` reads the next

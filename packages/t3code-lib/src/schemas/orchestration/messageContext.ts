@@ -127,7 +127,7 @@ export const ReviewCommentContextRecord = z
   .looseObject({
     ...recordBase,
     kind: z.literal("review-comment"),
-    sectionId: z.string().min(1).max(255),
+    sectionId: z.string().min(1).max(4_096),
     sectionTitle: ShortString,
     filePath: z.string().min(1).max(2048),
     startIndex: NonNegativeInt,

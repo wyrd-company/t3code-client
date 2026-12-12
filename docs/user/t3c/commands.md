@@ -18,7 +18,7 @@ The [native command surface](https://github.com/wyrd-company/t3code-client/blob/
 commands, positional arguments, options and input relationships. This guide
 explains their use. `t3c` runs on Node >=22.16. Startup checks the Node minimum
 and prints a clear error when it is unmet. Argument parsing uses commander.
-The target server is stock T3 Code 0.1.15 with orchestration protocol 2.
+The target server is stock T3 Code 0.1.16 with orchestration protocol 2.
 
 ## Connection and profiles
 
@@ -148,10 +148,10 @@ returns them.
 The first `server` line and JSON `data.environment.label` show the paired server's current environment name. Renaming the environment leaves its ID unchanged. Resetting the name restores the host name.
 
 ```text
-server	sample-environment	0.1.15	protocol 2
+server	sample-environment	0.1.16	protocol 2
 environment	00000000-0000-4000-8000-000000000000
 platform	linux	x64	desktop
-database	migration 133
+database	migration 135
 capabilities	85 of 86 enabled	disabled agentActivityPublishing
 provider	codex	codex	ready enabled	0.167.0	Codex
   auth	authenticated
@@ -287,7 +287,7 @@ release prints `t3c 0.1.0`. Library and CLI version independently.
 ## Structured thread inspection
 
 `thread status <id>` reports active/latest runs, queue position and held state,
-request counts and server-derived background work. `thread requests <id>` reads
+request counts and server-derived background work. JSON preserves `needsUserAction` and `needsUserActionAt` when reported. Text includes the background count or `unavailable` and a `backgroundUserAction` row when a person needs to act. `thread requests <id>` reads
 pending approvals and questions with their prompt details. It does not answer
 requests. `thread usage <id>` reads context and provider-turn token/cost records
 with their owning ids. Missing usage remains absent or null; it is not zero.

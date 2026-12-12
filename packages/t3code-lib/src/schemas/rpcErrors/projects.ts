@@ -2,6 +2,7 @@
 import { z } from "zod";
 import {
   CommandId,
+  NonBlankString,
   NonNegativeInt,
   PositiveInt,
   TrimmedNonEmptyString,
@@ -62,7 +63,11 @@ const projectFileFields = {
   operationPath: z.string().min(1).optional(),
   ...messageAndCause,
 };
-export const ProjectListEntriesError = taggedError("ProjectListEntriesError", projectEntriesFields);
+export const ProjectListEntriesError = taggedError("ProjectListEntriesError", {
+  ...projectEntriesFields,
+  cwd: NonBlankString.optional(),
+  normalizedCwd: NonBlankString.optional(),
+});
 export const ProjectSearchEntriesError = taggedError(
   "ProjectSearchEntriesError",
   projectSearchFields,

@@ -4,7 +4,7 @@
 // ---
 /**
  * The body of `voice.transcribe` and `voice.transcribeCloud`: a four-byte little-endian length,
- * the UTF-8 JSON of the transcription options, then 16 kHz mono Float32 PCM. Mirrors
+ * the UTF-8 JSON of the transcription options, then 16 kHz mono PCM. The header high bit marks PCM16. Mirrors
  * `encodeSpeechPcmRequest` in upstream `packages/shared/src/speech.ts`.
  */
 import { T3PreconditionError } from "../errors.ts";
@@ -22,26 +22,37 @@ export const DEFAULT_SPEECH_TRANSCRIPTION_OPTIONS = {
   speechSilenceFiltering: true,
 } as const satisfies SpeechTranscriptionOptions;
 
+/** 16 kHz mono Float32 bytes, or signed 16-bit little-endian bytes for a voicePcm16 server. */
+export type SpeechPcm = Uint8Array | { readonly s16le: Uint8Array };
+
+const PCM16_FLAG = 0x8000_0000;
+
 /**
- * Frames 16 kHz mono Float32 `pcm` with its recognition options as the body of `voice.transcribe`
+ * Frames 16 kHz mono PCM with its recognition options as the body of `voice.transcribe`
  * or `voice.transcribeCloud`. Raises `T3PreconditionError` for invalid options, for audio that is
  * not whole samples and for options over `SPEECH_MAX_OPTIONS_BYTES`.
  */
 export function encodeSpeechPcmRequest(
-  pcm: Uint8Array,
+  pcm: SpeechPcm,
   options: SpeechTranscriptionOptions = DEFAULT_SPEECH_TRANSCRIPTION_OPTIONS,
 ): Uint8Array<ArrayBuffer> {
   const parsed = SpeechTranscriptionOptions.safeParse(options);
   if (!parsed.success)
     throw new T3PreconditionError(`Speech options are invalid: ${parsed.error.message}`);
-  if (pcm.byteLength === 0 || pcm.byteLength % Float32Array.BYTES_PER_ELEMENT !== 0)
-    throw new T3PreconditionError("Speech audio must be one or more Float32 samples.");
+  const pcm16 = "s16le" in pcm;
+  const audio = pcm16 ? pcm.s16le : pcm;
+  const sampleBytes = pcm16 ? Int16Array.BYTES_PER_ELEMENT : Float32Array.BYTES_PER_ELEMENT;
+  if (audio.byteLength === 0 || audio.byteLength % sampleBytes !== 0) {
+    throw new T3PreconditionError(
+      `Speech audio must be one or more ${pcm16 ? "PCM16" : "Float32"} samples.`,
+    );
+  }
   const metadata = new TextEncoder().encode(JSON.stringify(parsed.data));
   if (metadata.byteLength > SPEECH_MAX_OPTIONS_BYTES)
     throw new T3PreconditionError("Speech options are too large.");
-  const body = new Uint8Array(4 + metadata.byteLength + pcm.byteLength);
-  new DataView(body.buffer).setUint32(0, metadata.byteLength, true);
+  const body = new Uint8Array(4 + metadata.byteLength + audio.byteLength);
+  new DataView(body.buffer).setUint32(0, metadata.byteLength + (pcm16 ? PCM16_FLAG : 0), true);
   body.set(metadata, 4);
-  body.set(pcm, 4 + metadata.byteLength);
+  body.set(audio, 4 + metadata.byteLength);
   return body;
 }

@@ -53,6 +53,9 @@ which can have no owner. Process names are text that other programs chose.</p>
 <dt><a href="#SPEECH_STREAM_MAX_CHUNK_BYTES">SPEECH_STREAM_MAX_CHUNK_BYTES</a></dt>
 <dd><p>The largest binary audio message the server reads: one second of 16 kHz mono Float32 PCM.</p>
 </dd>
+<dt><a href="#SpeechAudioEncoding">SpeechAudioEncoding</a></dt>
+<dd><p>Audio sample formats for the live voice socket.</p>
+</dd>
 <dt><a href="#SpeechStreamText">SpeechStreamText</a></dt>
 <dd><p>The text so far: <code>committed</code> does not change again, <code>tentative</code> can.</p>
 </dd>
@@ -91,7 +94,7 @@ message, <code>finished</code> answers <code>finish</code>, and <code>error</cod
 <dd><p>Secret settings fields may hold a secret provider reference in place of a
 string. A client that omits it sees a reference as a saved, redacted secret.</p>
 </dd>
-<dt><a href="#HTTP_USAGE_LIMIT_SOURCES_CAPABILITY">HTTP_USAGE_LIMIT_SOURCES_CAPABILITY</a></dt>
+<dt><a href="https://wyrd.foo/docs/t3c/library-types-2#HTTP_USAGE_LIMIT_SOURCES_CAPABILITY">HTTP_USAGE_LIMIT_SOURCES_CAPABILITY</a></dt>
 <dd><p>Usage limit sources may be of kind <code>http</code>, not only <code>cliproxy</code>; without it they are left out.</p>
 </dd>
 <dt><a href="https://wyrd.foo/docs/t3c/library-types-2#OrchestrationProjectShell">OrchestrationProjectShell</a></dt>
@@ -141,11 +144,11 @@ tokens. <code>reasoningTokens</code> is a subset of <code>outputTokens</code>; n
 </code></pre>
 </dd>
 <dt><a href="https://wyrd.foo/docs/t3c/library-types-2#encodeSpeechPcmRequest">encodeSpeechPcmRequest()</a></dt>
-<dd><p>Frames 16 kHz mono Float32 <code>pcm</code> with its recognition options as the body of <code>voice.transcribe</code>
+<dd><p>Frames 16 kHz mono PCM with its recognition options as the body of <code>voice.transcribe</code>
 or <code>voice.transcribeCloud</code>. Raises <code>T3PreconditionError</code> for invalid options, for audio that is
 not whole samples and for options over <code>SPEECH_MAX_OPTIONS_BYTES</code>.</p>
 <pre><code class="language-ts">export function encodeSpeechPcmRequest(
-  pcm: Uint8Array,
+  pcm: SpeechPcm,
   options: SpeechTranscriptionOptions = DEFAULT_SPEECH_TRANSCRIPTION_OPTIONS,
 ): Uint8Array&lt;ArrayBuffer&gt;;
 </code></pre>
@@ -391,6 +394,13 @@ The socket path.
 The largest binary audio message the server reads: one second of 16 kHz mono Float32 PCM.
 
 **Kind**: global constant  
+<a name="SpeechAudioEncoding"></a>
+
+## SpeechAudioEncoding
+
+Audio sample formats for the live voice socket.
+
+**Kind**: global constant  
 <a name="SpeechStreamText"></a>
 
 ## SpeechStreamText
@@ -475,12 +485,5 @@ Query parameter on the `/ws` upgrade that lists the wire shapes a client underst
 
 Secret settings fields may hold a secret provider reference in place of a
 string. A client that omits it sees a reference as a saved, redacted secret.
-
-**Kind**: global constant  
-<a name="HTTP_USAGE_LIMIT_SOURCES_CAPABILITY"></a>
-
-## HTTP\_USAGE\_LIMIT\_SOURCES\_CAPABILITY
-
-Usage limit sources may be of kind `http`, not only `cliproxy`; without it they are left out.
 
 **Kind**: global constant

@@ -63,7 +63,7 @@ export const threadTools = [
   ),
   defineTool(
     "thread_status",
-    "Read structured active/latest runs, queued runs, held state, pending request counts and server-derived background work. Queued runs can report explicitQueue: true.",
+    "Read structured active/latest runs, queued runs, held state, pending request counts and server-derived background work. A background task can report needsUserAction and needsUserActionAt. Queued runs can report explicitQueue: true.",
     threadInput,
     ({ threadId }, client, signal) => client.threads.status(threadId, signal),
   ),
@@ -75,7 +75,7 @@ export const threadTools = [
   ),
   defineTool(
     "worktree_threads",
-    "List the ids of the threads on a worktree path, including subagent children and archived threads. Check it before you remove a worktree. The path must equal the thread's stored worktree path.",
+    "List thread IDs with stored worktree paths at or under the supplied path, including subagent children and archived threads. The server resolves local filesystem aliases where available. Check it before you remove a worktree.",
     z.strictObject({ worktreePath: schemas.common.TrimmedNonEmptyString }),
     async ({ worktreePath }, client, signal) => ({
       threadIds: await client.shell.worktreeThreadIds(worktreePath, signal),
@@ -113,8 +113,14 @@ export const threadTools = [
       theme: true,
       index: true,
       offset: true,
-      start: true,
-    }).strict(),
+    })
+      .extend({
+        start: schemas.orchestrationThreadFind.OrchestrationV2SearchThreadInput.shape.start
+          .unwrap()
+          .pick({ entryId: true, occurrence: true })
+          .optional(),
+      })
+      .strict(),
     (input, client, signal) => client.threads.searchContent(input, signal),
   ),
 ] as const;

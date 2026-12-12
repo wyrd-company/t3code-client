@@ -53,7 +53,7 @@ import {
   WritingStylePatch,
 } from "./settingsPatchFields.ts";
 import { SpeechAcceleration, SpeechCustomWords, SpeechModelUnloadTimeout } from "./speech.ts";
-import { TextGeneratorConfig } from "./textGenerator.ts";
+import { TextGeneratorConfig, TextGeneratorUpdate } from "./textGenerator.ts";
 import { MAX_WORKFLOW_SKIPPED_RUNS_KEPT } from "./server.ts";
 
 /** Keys that the server treats as provider management in place of a settings write. */
@@ -69,6 +69,10 @@ export const ServerSettingsPatch = z
   .looseObject({
     githubStarPromptDismissed: z.boolean(),
     mcpGatewayEnabled: z.boolean(),
+    /** Suppress notices for these MCP sign-ins in new threads. */
+    dismissedMcpSignIns: z.array(z.string()),
+    /** Skip these MCP servers from agent configurations. */
+    disabledAgentMcpServers: z.array(z.string()),
     /** Each entry replaces one server. Null removes it. */
     mcpServers: z.record(McpServerName, McpServerConfig.nullable()),
     disabledSkills: DisabledSkills,
@@ -146,7 +150,8 @@ export const ServerSettingsPatch = z
     hiddenThreadTags: z.array(z.string()),
     hideTaggedThreads: z.boolean(),
     guestSharingEnabled: z.boolean(),
-    linkedEnvironmentsEnabled: z.boolean(),
+    /** Beta: enable thread groups across clients on this server. */
+    threadGroupsEnabled: z.boolean(),
     /** Beta: run the durable workflows in the T3 home's workflows folder. Older servers drop it. */
     workflowsEnabled: z.boolean(),
     /** Skipped top-level runs kept per workflow; older ones are deleted. */
@@ -155,6 +160,8 @@ export const ServerSettingsPatch = z
     agentFeedback: z.looseObject({ mode: z.enum(["off", "on-request", "auto"]) }),
     /** Agents predict the next prompt after completed turns. */
     promptSuggestionsEnabled: z.boolean(),
+    /** Beta: allow supported harnesses to compact thread context beside a turn. */
+    backgroundCompactionEnabled: z.boolean(),
     backgroundActivity: z
       .looseObject({
         schemaVersion: z.literal(1),
@@ -207,7 +214,10 @@ export const ServerSettingsPatch = z
     usageLimitSources: z.record(z.string(), UsageLimitSourceConfig.nullable()),
     secretProviders: z.record(SecretProviderSlug, SecretProviderConfig.nullable()),
     /** Merges per generator; null removes one. Ids share the provider instance namespace. */
-    textGenerators: z.record(ProviderInstanceId, TextGeneratorConfig.nullable()),
+    textGenerators: z.record(
+      ProviderInstanceId,
+      z.union([TextGeneratorConfig, TextGeneratorUpdate]).nullable(),
+    ),
     usagePriceOverrides: z.record(TrimmedNonEmptyString, UsageModelPriceOverride.nullable()),
     usageModelAliases: z.record(TrimmedNonEmptyString, TrimmedNonEmptyString.nullable()),
     usageHistoryRetentionDays: z.union([z.number().int().positive(), z.literal("unlimited")]),

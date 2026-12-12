@@ -12,7 +12,7 @@ import {
   taggedUnionWithUnknown,
 } from "./common.ts";
 import {
-  PROVIDER_SEND_TURN_MAX_FILE_BYTES,
+  PROVIDER_SEND_TURN_MAX_DIRECT_FILE_BYTES,
   PROVIDER_SEND_TURN_MAX_IMAGE_BYTES,
   PROVIDER_SEND_TURN_SUPPORTED_IMAGE_MIME_TYPES,
 } from "./orchestration/attachments.ts";
@@ -22,7 +22,7 @@ import {
 } from "./orchestration/providerRuntime.ts";
 import { ProjectFaviconPath } from "./projects.ts";
 
-const AssetPath = TrimmedNonEmptyString.max(1024);
+const AssetPath = TrimmedNonEmptyString.max(4096);
 
 /** A native app named as a tool activity names it, or an app bundle path on the host's disk. */
 export const NativeAppIconReference = taggedUnionWithUnknown("_tag", [
@@ -98,7 +98,7 @@ export const AssetImageDimensions = z.looseObject({
 export type AssetImageDimensions = z.infer<typeof AssetImageDimensions>;
 
 export const AssetCreateUrlResult = z.looseObject({
-  relativeUrl: TrimmedNonEmptyString.max(4096).regex(
+  relativeUrl: TrimmedNonEmptyString.max(16_384).regex(
     /^\/api\/assets\/(?!\.{1,2}\/)[\w.-]+\/(?!(?:\.|%2[eE]){1,2}$)[^/\\?#\s]+$/u,
   ),
   expiresAt: z.number(),
@@ -123,7 +123,7 @@ export const AttachmentCreateUploadUrlInput = z.union([
     type: z.literal("file"),
     name: TrimmedNonEmptyString.max(255),
     mimeType: TrimmedNonEmptyString.max(100),
-    sizeBytes: NonNegativeInt.min(1).max(PROVIDER_SEND_TURN_MAX_FILE_BYTES),
+    sizeBytes: NonNegativeInt.min(1).max(PROVIDER_SEND_TURN_MAX_DIRECT_FILE_BYTES),
   }),
 ]);
 export type AttachmentCreateUploadUrlInput = z.infer<typeof AttachmentCreateUploadUrlInput>;

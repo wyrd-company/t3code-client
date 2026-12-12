@@ -111,6 +111,12 @@ try {
   await client.server.refreshProviders();
   const config = (await client.rpc.callRaw("server.getConfig", {})) as { [key: string]: Json };
   sanitizeProviders(config);
+  // A machine-wide managed policy can inject company names and provider environment
+  // values into an otherwise isolated server's settings.
+  if ("managedPolicy" in config && isRecord(config["settings"])) {
+    config["settings"]["providerInstances"] = {};
+    delete config["managedPolicy"];
+  }
   const captured: Record<string, Json> = {
     environment: await read("/.well-known/t3/environment"),
     "server-config": config,

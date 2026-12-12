@@ -116,6 +116,9 @@ async get(id: ScheduledTaskId, signal?: AbortSignal): Promise<ScheduledTask | un
 ### scheduledTasksApi.upsert()
 
 Create a task, or replace one by `id`, with the server's upsert semantics.
+Requires `orchestration:operate`. A `gateScript` runs before each timed occurrence and must exit zero for it to proceed.
+Check `environment.capabilities.scheduledTaskGateScripts` first. Older servers without this capability ignore the gate and proceed with timed runs.
+Omit the script to keep the stored one, or pass null to clear it. Manual runs and webhook deliveries bypass the gate.
 
 ```ts
 async upsert(input: ScheduledTaskUpsertInput, signal?: AbortSignal): Promise<ScheduledTask>;
@@ -128,7 +131,7 @@ async upsert(input: ScheduledTaskUpsertInput, signal?: AbortSignal): Promise<Sch
 
 Change the given properties of an existing task and keep the rest. This
 reads the task and then saves it with `requireExisting: true`; a task
-deleted in between fails, and a concurrent edit is overwritten.
+deleted in between fails, and a concurrent edit can be overwritten. Pass null to clear a gate.
 
 ```ts
 async update(

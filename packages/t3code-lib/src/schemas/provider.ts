@@ -155,6 +155,7 @@ export const ServerProviderModel = z.looseObject({
   isLegacy: z.boolean().optional(),
   /** False when sessions can run the model but application text generation cannot. */
   supportsTextGeneration: z.boolean().optional(),
+  supportsAudioInput: z.boolean().optional(),
   capabilities: ModelCapabilities.nullable(),
 });
 export type ServerProviderModel = z.infer<typeof ServerProviderModel>;

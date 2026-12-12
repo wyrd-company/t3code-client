@@ -25,6 +25,8 @@ const ticket = await client.routes.call("auth.webSocketTicketFor", { params: { u
 
 Use `orchestration.threadBoundedSnapshotConditional` to cache a bounded snapshot with its `ETag`. Send the exact validator as `headers["if-none-match"]` on a later request with the same query. A `304` has no body, so keep the cached snapshot. With `assets.readConditional`, the response also reports `206` for a byte range. `assets.head` returns the signed asset's headers without downloading it. Use `headers.get("etag")` and keep validators scoped to the same signed URL and request options. Fetch handles response decompression. Set `ackWindow: 4` when creating a client to advertise batched acknowledgements to a server that supports them. Terminal attach and observe acknowledge each chunk as it drains.
 
+On stock 0.1.16, an HTTP project delete without `force` can return `T3HttpError.reason === "project_not_empty"` when the project owns threads. Get the user's decision before requesting a forced deletion.
+
 ## Files
 
 Upload through a signed URL, and read through another. The token in a signed URL
@@ -51,6 +53,10 @@ const { bytes, contentType } = await client.routes.call("assets.read", {
   params: assetUrlParams(relativeUrl),
 });
 ```
+
+Stock 0.1.16 can return longer signed URLs for deeply nested paths. Signing an upload requires `orchestration:operate`. For files, read `(await client.server.getConfig()).environment.capabilities.fileAttachments?.maxUploadBytes` on the RPC connection for the advertised limit. Stock advertises up to 2 GiB for a direct loopback or Tailscale connection and 50 MiB on other connections. A large signed upload sent over a tunnel or proxy receives HTTP 413. Stock agent-tool uploads keep their 50 MiB limit.
+
+To attach a signed upload to a message, pass a file record with the returned `attachmentId` as `id` and the original byte count as `sizeBytes`. The server assigns a stored attachment ID on message intake. Use the ID from the returned message for later reads. The library encodes files over 50 MiB with a compatibility `sizeBytes` of 50 MiB and the actual count in `fullSizeBytes`. On reads, the library preserves those wire fields. Use `fullSizeBytes ?? sizeBytes` to display the actual size.
 
 `assets.read` holds the whole file in memory. To read part of a large file, fetch
 `relativeUrl` yourself with a `range` header.
@@ -106,8 +112,7 @@ Call `await client.routes.call("voice.unloadModel")` with `settings:write` to re
 On 0.1.14, `modelLoadState` can report `unloaded`, `loaded` or `busy`. The HTTP options JSON and the WebSocket start frame each have a 300,000-byte UTF-8 limit. A 0.1.13 server still applies its 128,000-byte limit.
 Stock 0.1.15 also accepts `elevenlabs` on `voice.setCloudKey` and `voice.transcribeCloud`. `voice.cloudKeys` reports whether that provider has a key when the server supports it.
 
-A transcription body is up to five minutes of 16 kHz mono Float32 PCM, framed
-with its recognition options:
+A transcription body carries 16 kHz mono little-endian PCM framed with its recognition options. Local transcription on stock 0.1.16 accepts bodies up to 1 GiB. Both transcription routes require `orchestration:operate`. Float32 bytes remain the default. When the environment descriptor advertises `voicePcm16`, pass `{ s16le: samples }` with signed 16-bit sample bytes to `encodeSpeechPcmRequest`:
 
 ```ts
 import {
@@ -116,12 +121,16 @@ import {
 } from "@wyrd-company/t3code-lib";
 
 const status = await client.routes.call("voice.status");
-if (status.supported && status.state === "ready") {
+const { capabilities } = await client.server.environment();
+if (capabilities.voicePcm16 && status.supported && status.state === "ready") {
   const { text } = await client.routes.call("voice.transcribe", {
-    body: encodeSpeechPcmRequest(new Uint8Array(samples.buffer), {
-      ...DEFAULT_SPEECH_TRANSCRIPTION_OPTIONS,
-      speechLanguage: "en",
-    }),
+    body: encodeSpeechPcmRequest(
+      { s16le: samples },
+      {
+        ...DEFAULT_SPEECH_TRANSCRIPTION_OPTIONS,
+        speechLanguage: "en",
+      },
+    ),
   });
 }
 ```
@@ -136,13 +145,10 @@ its `body`. A local failure has reason `invalid_audio`, `speech_unavailable` or
 `speech_busy`.
 
 `T3Client.openSpeechStream` transcribes while the audio arrives, over its own
-socket. It needs `orchestration:operate`. Send at most one second of PCM in each
-`sendAudio` call; each call gets an `update` with the text so far. `finish` asks
-for the final text. An event type that this library does not know is an unknown
-variant:
+socket. It needs `orchestration:operate`. Send at most 64,000 bytes in each `sendAudio` call. The server defaults to Float32. When `voice.status` reports `supported: true` and `supportsStreamPcm16: true`, set `audioEncoding: "pcm16"` and send signed 16-bit little-endian samples. Set `partialText: false` to keep the acknowledgement for each chunk with `text: null`. `finish` asks for the final text. Unknown events arrive as unknown variants:
 
 ```ts
-import { schemas } from "@wyrd-company/t3code-lib";
+import { DEFAULT_SPEECH_TRANSCRIPTION_OPTIONS, schemas } from "@wyrd-company/t3code-lib";
 
 const stream = await client.openSpeechStream({
   ...DEFAULT_SPEECH_TRANSCRIPTION_OPTIONS,
@@ -312,6 +318,10 @@ const { keybindings, issues } = await client.rpc.call("server.upsertKeybinding",
 });
 ```
 
+With `settings:write`, set `threadGroupsEnabled` for every client on the server, `backgroundCompactionEnabled` to let supported harnesses compact context in the background, `dismissedMcpSignIns` to suppress sign-in notices for those names in new threads, and `disabledAgentMcpServers` to skip those named servers from agent configurations. Each names list replaces the stored list.
+
+Check `environment.capabilities.textGeneratorUpdates` before sending a guarded generator edit. Older servers reject the `{ update }` form. With `providers:manage`, write `textGenerators[id]: { update: config }` to replace a generator's configuration only while that ID exists. Use the plain config to create or replace an entry, or `null` to remove it. A secret reference keeps its existing scope checks.
+
 If the descriptor advertises `capabilities.environmentName`, patch `environmentName` with up to 64 characters to change the descriptor's label. Send an empty string to restore the machine name. The settings mutation returns the full redacted settings for this request.
 
 A patch's lists are closed, so a mistyped value fails before the call. The answer
@@ -365,7 +375,7 @@ HTTP quota endpoint. Read `usageLimitSources` on the result of
 An HTTP source can report `quotaAccounts` with their usage windows, and entries
 in `accounts` can list the routed `models`.
 
-To cache sparse settings, pass `sparseSettings: true` and `settingsDefaultsDigest` to `subscribeServerConfig`. `schemas.server.SERVER_SETTINGS_DEFAULTS_DIGEST` names the compiled defaults of stock 0.1.15. A matching server sends `compactSnapshot.config.sparseSettings` and `settingsPatched` events. Delete each top-level key listed in `reset`, then replace each whole key in `set` in the cached sparse settings. `server.updateSettings` uses `sparseResult: true` with the same digest and returns a `SparseServerSettings` envelope when it matches. A digest mismatch yields a full settings reply.
+To cache sparse settings, pass `sparseSettings: true` and `settingsDefaultsDigest` to `subscribeServerConfig`. `schemas.server.SERVER_SETTINGS_DEFAULTS_DIGEST` names the compiled defaults of stock 0.1.16. A matching server sends `compactSnapshot.config.sparseSettings` and `settingsPatched` events. Delete each top-level key listed in `reset`, then replace each whole key in `set` in the cached sparse settings. `server.updateSettings` uses `sparseResult: true` with the same digest and returns a `SparseServerSettings` envelope when it matches. A digest mismatch yields a full settings reply. When the 0.1.16 digest matches, an omitted `promptSuggestionsEnabled` in sparse settings means true. In a full reply, omission indicates an older server. Use the exported `KEYBINDINGS_DEFAULTS_DIGEST` for 0.1.16 override-only keybinding reads and writes.
 
 For keybindings, send `keybindingsOverridesOnly: true` on the config stream and `overridesOnly: true` on upsert or remove, with `schemas.server.KEYBINDINGS_DEFAULTS_DIGEST` as `keybindingsDefaultsDigest`. When the result carries its overrides marker, reconcile the returned rules against the same compiled defaults. With `discoveryDeltas`, apply the supplied editor and endpoint fields in `discoveryUpdated`. With `checkStampDeltas`, apply `checkStampsUpdated` by provider instance and usage-limit source IDs. Account check stamps also identify their account index and ID.
 

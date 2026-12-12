@@ -31,7 +31,7 @@ proposed-design:
     establish absence. The lookup does not import, resume or
     launch provider sessions. No upstream reverse-lookup route is used.
   high-level-overview: >-
-    The library implements stock T3 Code 0.1.15 and orchestration protocol 2.
+    The library implements stock T3 Code 0.1.16 and orchestration protocol 2.
     Related library designs carry the wire, transport, auth, usage and facade
     contracts. The library architecture links the canonical design family.
   api-facades: |
@@ -70,6 +70,7 @@ proposed-design:
       diff(threadId, range?, signal?): Promise<ThreadDiff>  // latest completed run checkpoint or explicit turn-count range
       search({ query, limit?, olderSettledBefore?, projectIds?, environmentLabel?, titlesOnly? }, signal?): Promise<ThreadSearchResult>  // bounded matches plus applied limit
       searchContent(input, signal?): Promise<ThreadContentSearchResult>  // within-thread count and selected match
+      setGroup(id, group, options?, signal?): Promise<void>  // join or leave with an optional expected membership
       historyPage(threadId, cursor, options?: { throughEntryId?; view?: "conversation" | "activity" }): Promise<OrchestrationV2ThreadHistoryPage>
       transcript(threadId): Promise<OrchestrationV2ThreadTranscript>  // HTTP, the visible timeline; T3NotFoundError, T3HttpError thread_transcript_too_large
       create(input: ThreadCreateInput): Promise<OrchestrationV2ThreadShell>   // caller may pass threadId; else generated
@@ -432,10 +433,7 @@ proposed-design:
     False and omission are preserved, supplied non-boolean values fail decoding, and
     the library does not check them before a call.
 
-    The server setting `linkedEnvironmentsEnabled` is off by default and is needed
-    on both sides. Off on this side, `link` rejects with reason `disabled`; off on
-    the peer, it rejects with `pairing_rejected`. The library reads the setting
-    through `server.getSettings` and writes it through `server.updateSettings`.
+    Stock 0.1.16 enables links by default. Managed policy can turn off new and existing links through `limits.linkedEnvironments`. The earlier `linkedEnvironmentsEnabled` beta setting applied to 0.1.15.
 
     A pairing code must carry the scopes of the chosen `access`; `link` otherwise
     rejects with `pairing_rejected`. The library sends the code

@@ -62,6 +62,8 @@ export const ProjectCloneStartInput = z.looseObject({
   title: TrimmedNonEmptyString,
   createdAt: IsoDateTime,
   ...SourceControlCloneSourceFields,
+  /** Slash-separated folder below the cloned repository root to open as the project. */
+  subdirectory: TrimmedNonEmptyString.optional(),
 });
 export type ProjectCloneStartInput = z.infer<typeof ProjectCloneStartInput>;
 

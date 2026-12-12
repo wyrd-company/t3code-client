@@ -89,10 +89,17 @@ export function isT3LauncherInstallation(
 export const ExecutionEnvironmentCapabilities = z.looseObject({
   repositoryIdentity: z.boolean().default(false),
   accessTokenRenewal: z.boolean().optional(),
+  sessionKeyPairing: z.boolean().optional(),
   connectionProbe: z.boolean().optional(),
+  textGeneratorUpdates: z.boolean().optional(),
   attachmentUploads: z.boolean().optional(),
   questionAttachments: z.boolean().optional(),
-  fileAttachments: z.looseObject({ maxUploadBytes: z.number().int().min(1) }).optional(),
+  fileAttachments: z
+    .looseObject({
+      maxUploadBytes: z.number().int().min(1),
+      tailscalePeer: z.literal(true).optional(),
+    })
+    .optional(),
   inlineMessageContext: z.boolean().optional(),
   /** Server publishes environment themes through configuration streams. */
   environmentThemes: z.boolean().optional(),
@@ -176,6 +183,7 @@ export const ExecutionEnvironmentCapabilities = z.looseObject({
   providerWorkspaceSnapshotsOnDemand: z.boolean().optional(),
   /** Server links to other environments, and its agents can work in them. */
   peerLinks: z.boolean().optional(),
+  threadGroups: z.boolean().optional(),
   /** Server's `/mcp` narrows an OAuth client's modes from `T3-Mode-Limit`. A peer needs it to link. */
   mcpModeLimitHeader: z.boolean().optional(),
   /** Work a linked environment starts here stays within its link. A peer needs it to link. */
@@ -186,6 +194,7 @@ export const ExecutionEnvironmentCapabilities = z.looseObject({
   linkClientPairing: z.boolean().optional(),
   /** The same pairing also mints a code for a link from another environment (`peerLinks.pairLink`). */
   linkPairingForLink: z.boolean().optional(),
+  runScopedThreadWait: z.boolean().optional(),
   /** Server mints pairing codes that approve one agent sign-in at a set level (`AUTO-…`). */
   mcpApprovalCodes: z.boolean().optional(),
   /** Agent sign-ins on the server's T3 Connect address are approved on the hosted app, without a code. */
@@ -194,10 +203,12 @@ export const ExecutionEnvironmentCapabilities = z.looseObject({
   freshContext: z.boolean().optional(),
   /** Server saves and runs a scheduled task's `threadMode`. Older servers ignore it. */
   scheduledTaskThreadModes: z.boolean().optional(),
+  scheduledTaskGateScripts: z.boolean().optional(),
   /** Server can transcribe 16 kHz mono PCM audio on the environment machine (`voice.transcribe`). */
   voiceTranscription: z.boolean().optional(),
   /** Server forwards recordings to cloud speech providers (`voice.transcribeCloud`). */
   cloudVoiceTranscription: z.boolean().optional(),
+  voicePcm16: z.boolean().optional(),
   /** Side chats: hidden `lineage.sideChat` forks. Older servers ignore the fork flag. */
   sideChats: z.boolean().optional(),
   /** Server answers `orchestration.forceStopThread`. */

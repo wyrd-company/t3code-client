@@ -31,7 +31,7 @@ it("polls stock usage, provider limits, mounted disks and resource buckets throu
 
   try {
     const descriptor = await upstream.server.environment();
-    expect(descriptor.serverVersion).toBe("0.1.15");
+    expect(descriptor.serverVersion).toBe("0.1.16");
     expect(descriptor.orchestrationProtocolVersion).toBe(2);
     const profiles = new ProfileManager({ configDir: NodePath.join(homePath, "profile") });
     const pairing = await upstream.auth.createPairingCredential({

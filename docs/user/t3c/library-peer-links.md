@@ -18,9 +18,9 @@ relationships:
 its agents can work there. <code>capabilities.peerLinks</code> advertises them. A
 refusal rejects with a <code>T3RpcError</code> whose <code>PeerLinkError</code> record has a
 <code>reason</code> such as <code>disabled</code>, <code>pairing_rejected</code>, <code>self</code> or <code>unreachable</code>.
-The server setting <code>linkedEnvironmentsEnabled</code> is off by default and is needed
-on both sides: off here, a new link rejects with <code>disabled</code>; off on the peer,
-with <code>pairing_rejected</code>.</p>
+Stock 0.1.16 enables linking by default. A managed policy can prevent links
+from being made or used. Stock 0.1.15 needed <code>linkedEnvironmentsEnabled</code>
+on both servers.</p>
 </dd>
 </dl>
 
@@ -32,9 +32,9 @@ Links from this environment to other T3 Code environments (peers), so that
 its agents can work there. `capabilities.peerLinks` advertises them. A
 refusal rejects with a `T3RpcError` whose `PeerLinkError` record has a
 `reason` such as `disabled`, `pairing_rejected`, `self` or `unreachable`.
-The server setting `linkedEnvironmentsEnabled` is off by default and is needed
-on both sides: off here, a new link rejects with `disabled`; off on the peer,
-with `pairing_rejected`.
+Stock 0.1.16 enables linking by default. A managed policy can prevent links
+from being made or used. Stock 0.1.15 needed `linkedEnvironmentsEnabled`
+on both servers.
 
 **Kind**: global class
 

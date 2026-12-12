@@ -50,7 +50,16 @@ describe.skipIf(!ownsServer)("stock workspace, handoff, preview and voice", () =
   });
 
   it("moves an idle thread to a project and uses a directory within it", async () => {
-    const { id } = await createThread(client, "Sample original");
+    const { id, project } = await createThread(client, "Sample original");
+    await expect(
+      client.routes.call("projects.mutate", {
+        body: {
+          type: "project.delete",
+          commandId: schemas.common.CommandId.parse(NodeCrypto.randomUUID()),
+          projectId: project.id,
+        },
+      }),
+    ).rejects.toMatchObject({ reason: "project_not_empty" });
     const destination = await createProject(client, "Sample destination");
     const moved = await client.rpc.call("threads.moveWorkspace", {
       threadId: id,
@@ -69,6 +78,7 @@ describe.skipIf(!ownsServer)("stock workspace, handoff, preview and voice", () =
     expect((await client.threads.projection(id)).thread.worktreePath).toBe(directory);
     await client.threads.archive(id);
     await expect(client.shell.worktreeThreadIds(directory)).resolves.toContain(id);
+    await expect(client.shell.worktreeThreadIds(moved.cwd)).resolves.toContain(id);
     await client.threads.unarchive(id);
 
     const scratch = await client.rpc.call("threads.moveWorkspace", {
@@ -105,11 +115,6 @@ describe.skipIf(!ownsServer)("stock workspace, handoff, preview and voice", () =
         expect((await destination.client.server.environment()).capabilities.threadImport).toBe(
           true,
         );
-        for (const { client } of [source, destination]) {
-          await client.rpc.call("server.updateSettings", {
-            patch: { linkedEnvironmentsEnabled: true },
-          });
-        }
         const { credential } = await destination.client.auth.createPairingCredential({
           label: "Sample handoff",
           scopes: ["orchestration:read", "orchestration:operate"],
@@ -126,7 +131,13 @@ describe.skipIf(!ownsServer)("stock workspace, handoff, preview and voice", () =
         await expect(
           source.client.rpc.call("threadHandoff.options", { threadId: id }),
         ).resolves.toMatchObject({
-          options: [{ environmentId, projectId: null, projectSelectionRequired: true }],
+          options: [
+            {
+              environmentId,
+              projectId: null,
+              reason: expect.stringContaining("not a Git repository with a commit"),
+            },
+          ],
         });
         expect(
           await refusal(source.client.rpc.call("threadHandoff.cancel", { threadId: id })),
@@ -142,6 +153,31 @@ describe.skipIf(!ownsServer)("stock workspace, handoff, preview and voice", () =
           reason: "refused",
           message: expect.stringContaining("not a git checkout with a commit"),
         });
+
+        const failed = (await source.client.threads.projection(id)).thread.handoff;
+        if (
+          !failed ||
+          schemas.common.isUnknownVariant<"state">(failed) ||
+          failed.state !== "failed"
+        ) {
+          throw new Error("Expected the stock server to record the failed move.");
+        }
+        expect(
+          await refusal(
+            source.client.rpc.call("threadHandoff.cancel", {
+              threadId: id,
+              handoffId: "sample-stale",
+            }),
+          ),
+        ).toMatchObject({ _tag: "ThreadHandoffError", reason: "refused" });
+        expect((await source.client.threads.projection(id)).thread.handoff).toEqual(failed);
+        await expect(
+          source.client.rpc.call("threadHandoff.cancel", {
+            threadId: id,
+            handoffId: failed.handoffId,
+          }),
+        ).resolves.toEqual({});
+        expect((await source.client.threads.projection(id)).thread.handoff).toBeUndefined();
 
         const cwd = project.workspaceRoot;
         const git = gitWith(isolatedGit);

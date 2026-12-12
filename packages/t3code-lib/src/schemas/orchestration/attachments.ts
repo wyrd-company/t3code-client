@@ -19,6 +19,7 @@ export const PROVIDER_SEND_TURN_MAX_INPUT_CHARS = 120_000;
 export const PROVIDER_SEND_TURN_MAX_ATTACHMENTS = 100;
 export const PROVIDER_SEND_TURN_MAX_IMAGE_BYTES = 10 * 1024 * 1024;
 export const PROVIDER_SEND_TURN_MAX_FILE_BYTES = 50 * 1024 * 1024;
+export const PROVIDER_SEND_TURN_MAX_DIRECT_FILE_BYTES = 2 * 1024 * 1024 * 1024;
 export const PROVIDER_SEND_TURN_SUPPORTED_IMAGE_MIME_TYPES = [
   "image/gif",
   "image/jpeg",
@@ -132,15 +133,26 @@ export type ChatImageAttachment = z.infer<typeof ChatImageAttachment>;
 export const PastedTextAttachmentSource = z.looseObject({ _tag: z.literal("pasted-text") });
 export type PastedTextAttachmentSource = z.infer<typeof PastedTextAttachmentSource>;
 
+const directFileSize = NonNegativeInt.min(1).max(PROVIDER_SEND_TURN_MAX_DIRECT_FILE_BYTES);
+
 export const ChatFileAttachment = z.looseObject({
   type: z.literal("file"),
   id: ChatAttachmentId,
   name: TrimmedNonEmptyString.max(255),
   mimeType: TrimmedNonEmptyString.max(100),
-  sizeBytes: NonNegativeInt.min(1).max(PROVIDER_SEND_TURN_MAX_FILE_BYTES),
+  sizeBytes: directFileSize,
+  /** When present, this is the actual size and sizeBytes is the compatibility size. */
+  fullSizeBytes: directFileSize.optional(),
   source: PastedTextAttachmentSource.optional(),
 });
 export type ChatFileAttachment = z.infer<typeof ChatFileAttachment>;
+
+/** Encode direct files while accepting the compatibility fields from existing records. */
+export const ChatFileAttachmentInput = ChatFileAttachment.transform((file) => {
+  const size = file.fullSizeBytes ?? file.sizeBytes;
+  if (size <= PROVIDER_SEND_TURN_MAX_FILE_BYTES) return file;
+  return { ...file, sizeBytes: PROVIDER_SEND_TURN_MAX_FILE_BYTES, fullSizeBytes: size };
+});
 
 export const ChatUnknownAttachment = z.looseObject({
   type: TrimmedNonEmptyString.max(50).regex(/^(?!(?:image|file)$)/),
@@ -157,6 +169,12 @@ export const ChatAttachment = z.union([
   ChatUnknownAttachment,
 ]);
 export type ChatAttachment = z.infer<typeof ChatAttachment>;
+
+export const ChatAttachmentInput = z.union([
+  ChatImageAttachment,
+  ChatFileAttachmentInput,
+  ChatUnknownAttachment,
+]);
 
 export const PROVIDER_SEND_TURN_MAX_IMAGE_DATA_URL_CHARS = 14_000_000;
 export const UploadChatImageAttachment = z.looseObject({

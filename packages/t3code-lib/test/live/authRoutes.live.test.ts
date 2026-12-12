@@ -76,6 +76,48 @@ describe.skipIf(!hasLiveServer)("auth foundation", () => {
     await bearerHeader.close();
   });
 
+  it("binds a new pairing code to the issuing session's key", async () => {
+    await expect(
+      admin.auth.createPairingCredential({ bindToSessionKey: true }),
+    ).rejects.toMatchObject({
+      reason: "session_key_required",
+    });
+    const issuer = session(baseUrl());
+    const redeemer = session(baseUrl());
+    try {
+      const dpopKey = generateDpopKey();
+      await issuer.auth.exchangePairingToken(await pair(["access:write", "orchestration:read"]), {
+        dpopKey,
+      });
+      const { credential } = await issuer.auth.createPairingCredential({
+        bindToSessionKey: true,
+        scopes: ["orchestration:read"],
+      });
+      await expect(redeemer.auth.exchangePairingToken(credential)).rejects.toBeInstanceOf(
+        T3AuthError,
+      );
+      await expect(
+        redeemer.auth.exchangePairingToken(credential, {
+          dpopKey: generateDpopKey(),
+        }),
+      ).rejects.toMatchObject({
+        code: "auth_invalid",
+        reason: "invalid_credential",
+      });
+      await expect(
+        redeemer.auth.exchangePairingToken(credential, { dpopKey }),
+      ).resolves.toMatchObject({
+        token_type: "DPoP",
+      });
+      await expect(redeemer.routes.call("projects.snapshot")).resolves.toMatchObject({
+        projects: expect.any(Array),
+      });
+    } finally {
+      await redeemer.close();
+      await issuer.close();
+    }
+  });
+
   it("refuses a bound token without its proof, with the wrong key, and on replay", async () => {
     const dpopKey = generateDpopKey();
     const client = session(baseUrl());

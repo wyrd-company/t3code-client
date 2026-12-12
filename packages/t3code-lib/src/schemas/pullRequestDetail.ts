@@ -107,6 +107,17 @@ export const PullRequestViewerPermissions = z.looseObject({
 });
 export type PullRequestViewerPermissions = z.infer<typeof PullRequestViewerPermissions>;
 
+const PullRequestMergeQueueEntry = z.looseObject({
+  state: forwardCompatibleLiteral([
+    "queued",
+    "awaiting-checks",
+    "mergeable",
+    "unmergeable",
+    "locked",
+  ]),
+  position: NonNegativeInt,
+});
+
 export const PullRequestDetail = z.looseObject({
   provider: SourceControlProviderKind,
   capabilities: PullRequestCapabilities,
@@ -155,6 +166,7 @@ export const PullRequestDetail = z.looseObject({
   /** Absent means that the host does not report auto-merge, not that it is off. */
   autoMergeEnabled: z.boolean().optional(),
   autoMergeMethod: PullRequestMergeMethod.optional(),
+  mergeQueue: PullRequestMergeQueueEntry.optional(),
   workflowApprovalsRequired: NonNegativeInt.optional(),
   /** The latest time the host's merge queue let go of it. Absent without a merge queue. */
   mergeQueueRemoval: PullRequestMergeQueueRemoval.optional(),
@@ -193,6 +205,7 @@ export const PullRequestSummary = z.looseObject({
   /** Absent means that the read did not report auto-merge, not that it is off. */
   autoMergeEnabled: z.boolean().optional(),
   autoMergeMethod: PullRequestMergeMethod.optional(),
+  mergeQueue: PullRequestMergeQueueEntry.optional(),
 });
 export type PullRequestSummary = z.infer<typeof PullRequestSummary>;
 

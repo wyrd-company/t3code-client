@@ -36,7 +36,7 @@ describe.skipIf(process.platform === "win32")("the worked t3c approval hook", ()
       "Approval reviewer",
       "Reply READY without using tools.",
     );
-    expect(await cli(["thread", "wait", reviewer])).toBe("READY");
+    expect(await cli(["thread", "wait", reviewer, "--timeout", "25s"])).toBe("READY");
     env["REVIEWER_THREAD_ID"] = reviewer;
 
     const startup = await startThread(workProjectId, "Pending at startup", heldPrompt);
@@ -124,7 +124,7 @@ describe.skipIf(process.platform === "win32")("the worked t3c approval hook", ()
         "the hook approval response",
         sampleTime,
       );
-      expect(await cli(["thread", "wait", requester])).toBe("sample");
+      expect(await cli(["thread", "wait", requester, "--timeout", "25s"])).toBe("sample");
       const requesterState = await peer.client.threads.projection(requester);
       expect(requesterState.thread.runtimeMode).toBe("approval-required");
       expect(requesterState.runtimeRequests).toContainEqual(

@@ -9,7 +9,7 @@
  */
 import * as NodeCrypto from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
-import { T3Client, T3HttpError, T3PreconditionError } from "../../src/index.ts";
+import { T3Client, T3HttpError, T3PreconditionError, generateDpopKey } from "../../src/index.ts";
 import type { AuthMcpAuthorizationRequest } from "../../src/schemas/authMcp.ts";
 import { hasLiveServer } from "./liveClient.ts";
 import { guestClient } from "./guestTunnel.ts";
@@ -127,7 +127,7 @@ describe.skipIf(!hasLiveServer)("live MCP OAuth routes", () => {
     );
   });
 
-  it("registers a client, and refuses a bad redirect or a peer link that is turned off", async () => {
+  it("registers ordinary and peer-link clients by default and refuses bad redirects", async () => {
     const client = await anonymous.routes.call("mcpOAuth.register", {
       body: {
         client_name: "Sample",
@@ -153,12 +153,13 @@ describe.skipIf(!hasLiveServer)("live MCP OAuth routes", () => {
     const noRedirect = await httpFailure(anonymous.routes.call("mcpOAuth.register", { body: {} }));
     expect(noRedirect.reason).toBe("invalid_redirect_uri");
 
-    const peer = await httpFailure(
-      anonymous.routes.call("mcpOAuth.register", {
-        body: { software_id: "t3code-peer-link", redirect_uris: [REDIRECT] },
-      }),
-    );
-    expect(peer.reason).toBe("invalid_client_metadata");
+    const peer = await anonymous.routes.call("mcpOAuth.register", {
+      body: { software_id: "t3code-peer-link", redirect_uris: [REDIRECT] },
+    });
+    expect(peer).toMatchObject({
+      client_id: expect.any(String),
+      redirect_uris: [REDIRECT],
+    });
   });
 
   it("answers an authorize request with each of its three outcomes", async () => {
@@ -182,6 +183,23 @@ describe.skipIf(!hasLiveServer)("live MCP OAuth routes", () => {
     );
     expect(unknown.status).toBe(400);
     expect(unknown.body).toEqual(expect.stringContaining("unknown app"));
+  });
+
+  it("only grants authorization for the server's canonical MCP resource", async () => {
+    const resource = new URL("/mcp", server.baseUrl);
+    const allowed = await anonymous.routes.call("mcpOAuth.authorize", {
+      query: { ...authorization, resource: resource.href },
+    });
+    expect(new URL(allowed.location, server.baseUrl).pathname).toBe("/connect-agent");
+
+    const withUser = new URL(resource);
+    withUser.username = "sample";
+    for (const invalid of [resource.href + "?", resource.href + "#", withUser.href]) {
+      const denied = await anonymous.routes.call("mcpOAuth.authorize", {
+        query: { ...authorization, resource: invalid },
+      });
+      expect(new URL(denied.location).searchParams.get("error")).toBe("invalid_target");
+    }
   });
 
   it("answers an approval request with its details, a redirect or a refusal", async () => {
@@ -284,6 +302,36 @@ describe.skipIf(!hasLiveServer)("live MCP OAuth routes", () => {
       },
     });
     expect(token.scope).toBe("orchestration:read");
+  });
+
+  it("issues a key-bound approval code that stock OAuth cannot redeem", async () => {
+    const issuer = T3Client.create({ baseUrl: server.baseUrl });
+    try {
+      const { credential } = await server.client.auth.createPairingCredential({
+        scopes: ["access:write", "orchestration:read"],
+      });
+      await issuer.auth.exchangePairingToken(credential, { dpopKey: generateDpopKey() });
+      const code = await issuer.auth.createPairingCredential({
+        access: "read-only",
+        bindToSessionKey: true,
+      });
+      expect(code).toMatchObject({
+        access: "read-only",
+        credential: expect.stringMatching(/^READ-/),
+      });
+      const refusal = await httpFailure(
+        issuer.routes.call("mcpOAuth.decision", {
+          body: {
+            authorization,
+            decision: { _tag: "pairing-code", access: "read-only", code: code.credential },
+          },
+        }),
+      );
+      expect(refusal).toMatchObject({ status: 400, tag: "AuthMcpApprovalError" });
+      expect(JSON.stringify(refusal.body)).toContain("already used");
+    } finally {
+      await issuer.close();
+    }
   });
 
   it("refuses the wrong verifier, grant and client, and spends the code", async () => {

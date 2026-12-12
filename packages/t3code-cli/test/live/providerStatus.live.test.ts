@@ -39,13 +39,13 @@ it("checks the live label and refreshes one provider's quota through the same pa
         JSON.parse(await cli("server", "info", "--json")).data.environment,
       );
     const original = await info();
-    expect(original.serverVersion).toBe("0.1.15");
+    expect(original.serverVersion).toBe("0.1.16");
     expect(original.orchestrationProtocolVersion).toBe(2);
     const label = "Sample renamed environment";
     await client.rpc.call("server.updateSettings", { patch: { environmentName: label } });
     expect(await info()).toMatchObject({ label, environmentId: original.environmentId });
     expect((await cli("server", "info")).split("\n")[0]).toBe(
-      `server\t${label}\t0.1.15\tprotocol 2`,
+      `server\t${label}\t0.1.16\tprotocol 2`,
     );
     await client.rpc.call("server.updateSettings", { patch: { environmentName: "" } });
     expect(await info()).toMatchObject({
@@ -53,7 +53,7 @@ it("checks the live label and refreshes one provider's quota through the same pa
       environmentId: original.environmentId,
     });
     expect((await cli("server", "info")).split("\n")[0]).toBe(
-      `server\t${original.label}\t0.1.15\tprotocol 2`,
+      `server\t${original.label}\t0.1.16\tprotocol 2`,
     );
 
     const status = async (...flags: string[]) =>

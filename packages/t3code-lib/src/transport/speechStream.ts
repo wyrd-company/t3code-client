@@ -4,7 +4,7 @@
 // ---
 /**
  * One live transcription over `/ws/voice`. The client sends `start` with its recognition
- * options, then 16 kHz mono Float32 PCM in binary messages, then `finish`. The server answers
+ * options, then 16 kHz mono PCM in binary messages, then `finish`. The server answers
  * each in arrival order and closes the socket after `finished` or `error`.
  */
 import { T3DecodeError, T3PreconditionError } from "../errors.ts";
@@ -15,11 +15,13 @@ import type {
   WebSocketLike,
 } from "../internal/websocket.ts";
 import type { StreamItem } from "../rpc/client.ts";
-import { SpeechTranscriptionOptions } from "../schemas/speech.ts";
 import {
   SPEECH_STREAM_MAX_CHUNK_BYTES,
   SPEECH_STREAM_PATH,
+  SpeechStreamCommand,
   SpeechStreamEvent,
+  type SpeechAudioEncoding,
+  type SpeechStreamOptions,
 } from "../schemas/speechStream.ts";
 import { MediaSession } from "./mediaSession.ts";
 import { binaryBytes, connectMediaSocket, parseText } from "./mediaSocket.ts";
@@ -37,7 +39,7 @@ export interface SpeechStream extends AsyncIterable<Item> {
   /** Resolves when the socket ends, for any reason. */
   readonly closed: Promise<SpeechStreamClose>;
   /**
-   * Send whole 16 kHz mono Float32 samples, at most `SPEECH_STREAM_MAX_CHUNK_BYTES` in one call.
+   * Send whole 16 kHz mono samples in the selected encoding, at most `SPEECH_STREAM_MAX_CHUNK_BYTES` in one call.
    * The server answers each call with an `update`.
    */
   sendAudio(pcm: Uint8Array): void;
@@ -51,12 +53,18 @@ export interface SpeechStream extends AsyncIterable<Item> {
  * The `start` command of `options`. Raises `T3PreconditionError` for invalid options and for
  * options over `SPEECH_MAX_OPTIONS_BYTES`.
  */
-export function speechStreamStart(options: SpeechTranscriptionOptions): string {
-  const parsed = SpeechTranscriptionOptions.safeParse(options);
+export function speechStreamStart(input: SpeechStreamOptions): string {
+  const { audioEncoding, partialText, ...options } = input;
+  const parsed = SpeechStreamCommand.safeParse({
+    type: "start",
+    options,
+    audioEncoding,
+    partialText,
+  });
   if (!parsed.success) {
     throw new T3PreconditionError(`Speech options are invalid: ${parsed.error.message}`);
   }
-  const text = JSON.stringify({ type: "start", options: parsed.data });
+  const text = JSON.stringify(parsed.data);
   if (new TextEncoder().encode(text).byteLength > SPEECH_MAX_OPTIONS_BYTES) {
     throw new T3PreconditionError("Speech options are too large.");
   }
@@ -67,8 +75,11 @@ class SpeechSession
   extends MediaSession<SpeechStreamEvent, SpeechStreamClose>
   implements SpeechStream
 {
-  constructor(socket: () => WebSocketLike) {
+  readonly #audioEncoding: SpeechAudioEncoding;
+
+  constructor(socket: () => WebSocketLike, audioEncoding: SpeechAudioEncoding) {
     super(socket, "speech stream", "speech stream closed");
+    this.#audioEncoding = audioEncoding;
   }
 
   receive(data: unknown): void {
@@ -86,8 +97,12 @@ class SpeechSession
   }
 
   sendAudio(pcm: Uint8Array): void {
-    if (pcm.byteLength === 0 || pcm.byteLength % Float32Array.BYTES_PER_ELEMENT !== 0) {
-      throw new T3PreconditionError("Speech audio must be one or more Float32 samples.");
+    const pcm16 = this.#audioEncoding === "pcm16";
+    const sampleBytes = pcm16 ? Int16Array.BYTES_PER_ELEMENT : Float32Array.BYTES_PER_ELEMENT;
+    if (pcm.byteLength === 0 || pcm.byteLength % sampleBytes !== 0) {
+      throw new T3PreconditionError(
+        `Speech audio must be one or more ${pcm16 ? "PCM16" : "Float32"} samples.`,
+      );
     }
     if (pcm.byteLength > SPEECH_STREAM_MAX_CHUNK_BYTES) {
       throw new T3PreconditionError(
@@ -119,12 +134,13 @@ export async function connectSpeechStream(
   url: URL,
   start: string,
   signal?: AbortSignal,
+  audioEncoding: SpeechAudioEncoding = "float32",
 ): Promise<SpeechStream> {
   const stream = await connectMediaSocket(
     webSocket,
     url,
     "speech stream",
-    (socket) => new SpeechSession(socket),
+    (socket) => new SpeechSession(socket, audioEncoding),
     signal,
   );
   stream.sendStart(start);

@@ -37,7 +37,7 @@ const titles = await client.rpc.call("orchestration.getThreadTitles", { threadId
 ```
 
 `threads.search({ query, limit? })` returns at most `limit` (default and maximum 50) threads, one match each, and reports the limit. `threads.searchContent(input)`
-is the server's within-thread find.
+is the server's within-thread find and requires `orchestration:read`. When resuming from a saved hit, pass `start: { entryId, occurrence, near: { before, after } }`. Use up to 256 characters of surrounding text on each side. Stock 0.1.16 prefers the closest text match in that entry when occurrence indices shift. Older servers use the saved `occurrence`.
 
 To read only selected records, call `orchestration.getThreadProjection` with `fields`. The thread record still comes back, with empty arrays for unrequested records. Use `subagentId` to narrow the `subagents` slice and `omitCheckpointFiles` when checkpoint IDs and ordinals are sufficient. For within-thread find, pass `providerInstanceId` to choose which provider's catalog supplies skill labels. Explicit `skills` take precedence.
 
@@ -82,6 +82,8 @@ An explicit `queue` request sets `run.explicitQueue`. The server can steer a
 later automatic agent message into the active run while that queue entry waits.
 Mention paths and review comment paths keep their leading and trailing spaces.
 
+When you dispatch `runtime-request.respond` directly with `orchestration:operate`, stock WebSocket access stamps `createdBy: "user"`. It takes the supplied `creationSource` or defaults it to `web`. For live questions, a recorded answer with text carries that attribution. An ordinary approval decision resolves the request.
+
 When a push needs approval to run repository hooks, an `approval-requested`
 event can carry `item.pushHooks` with the branch, hook files and configured
 commands. Show those details with the approval prompt.
@@ -122,9 +124,25 @@ const moved = await client.rpc.call("threads.moveWorkspace", { threadId, target 
 console.log(moved.projectId, moved.cwd);
 ```
 
-Use `{ type: "scratch" }` to move into Scratch, which can create a project and folder on the server. Use `{ type: "directory", path }` with an absolute path on the server to change the working directory within the current project. Use `{ type: "project-directory", path }` to repair a missing project root for its threads. Stock 0.1.14 includes archived checkout owners in `client.shell.worktreeThreadIds(path)`. Older servers may omit them.
+Use `{ type: "scratch" }` to move into Scratch, which can create a project and folder on the server. Use `{ type: "directory", path }` with an absolute path on the server to change the working directory within the current project. Use `{ type: "project-directory", path }` to repair a missing project root for its threads. Stock 0.1.14 includes archived checkout owners in `client.shell.worktreeThreadIds(path)`. Stock 0.1.16 also includes threads whose worktree path is inside the requested folder, including a path reached through a symlink.
+
+A pending background task with `needsUserAction: true` is waiting for someone to act outside the thread.
 
 To continue on a linked server, use [thread handoff](guide-remote-access.md#move-a-thread-to-a-linked-environment).
+
+## Group threads
+
+Check `environment.capabilities.threadGroups` before offering thread groups. Enable `threadGroupsEnabled` in Settings → Labs or through `server.updateSettings` with `settings:write`. With groups enabled, pass `group: { id, name }` on `threads.create` or `threads.launch` to group a new thread. With groups off, create and launch ignore `group`. A launch that reuses an existing thread keeps its current group. All three thread writes require `orchestration:operate`.
+
+Use `threads.setGroup` to join or leave a group. Specify `expectedGroup` to reject the edit if membership has changed, or use `null` to require that the thread have no group. The server refuses the edit with groups off. Joining an asleep group can snooze an eligible thread until its latest member wakes.
+
+```ts
+const group = { id: "sample-team", name: "Sample team" };
+await client.threads.setGroup(threadId, group, { expectedGroup: null });
+console.log((await client.threads.projection(threadId)).thread.group);
+```
+
+Thread reads and shell rows carry the group ID and name. Group changes emit `thread.tags-updated`. A shell patch with `group: null` clears the group.
 
 ## Stop and queue controls
 
@@ -183,6 +201,21 @@ Starting with T3 Code 0.1.12, you can clear a scheduled task's thread binding. S
 along with the task's configuration. The next run starts a thread.
 An omitted or null `threadId` alone can preserve the thread bound by a first
 run when the task retains a one-thread mode.
+
+Check `environment.capabilities.scheduledTaskGateScripts` before relying on a gate. Older servers ignore `gateScript` and omit it from the returned task. Timed runs on those servers proceed without the gate.
+
+Use `gateScript` with `client.scheduledTasks.upsert` or `update` to run a shell command on the server in the target thread's working directory or the task's project context before a timed run. The server uses `/bin/sh -c` or Windows `cmd.exe /d /s /c` and gives the command 60 seconds. Exit zero lets the timed run proceed. A nonzero exit skips the occurrence. If the command cannot start or times out, the server skips the occurrence and records the cause in `lastRunError`. Run Now and webhook deliveries bypass the timed gate.
+
+Omit `gateScript` to keep the stored command or pass `null` to clear it. Changes require `orchestration:operate`. Read the stored command through `client.scheduledTasks.get` with `orchestration:read`.
+
+```ts
+const { capabilities } = await client.server.environment();
+if (capabilities.scheduledTaskGateScripts) {
+  await client.scheduledTasks.update(taskId, { gateScript: "git diff --quiet" });
+  const task = await client.scheduledTasks.get(taskId);
+  console.log(task?.gateScript);
+}
+```
 
 ## Durable workflows
 

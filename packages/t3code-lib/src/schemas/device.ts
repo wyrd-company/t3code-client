@@ -212,6 +212,8 @@ export const DeviceSession = z.looseObject({
   threadId: ThreadId,
   hostId: z.string(),
   deviceId: z.string(),
+  /** The requested ID when the running device has another ID. */
+  openedAs: TrimmedNonEmptyString.optional(),
   platform: DevicePlatform,
   openedAt: z.string(),
 });

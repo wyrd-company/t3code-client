@@ -13,9 +13,9 @@ import type { PeerLinkSummary } from "../schemas/peerLink.ts";
  * its agents can work there. `capabilities.peerLinks` advertises them. A
  * refusal rejects with a `T3RpcError` whose `PeerLinkError` record has a
  * `reason` such as `disabled`, `pairing_rejected`, `self` or `unreachable`.
- * The server setting `linkedEnvironmentsEnabled` is off by default and is needed
- * on both sides: off here, a new link rejects with `disabled`; off on the peer,
- * with `pairing_rejected`.
+ * Stock 0.1.16 enables linking by default. A managed policy can prevent links
+ * from being made or used. Stock 0.1.15 needed `linkedEnvironmentsEnabled`
+ * on both servers.
  */
 export class PeerLinksApi {
   readonly rpc: RpcClient<RpcMethods>;

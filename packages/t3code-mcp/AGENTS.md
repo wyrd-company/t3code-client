@@ -10,7 +10,7 @@ repository root. This package composes the library and official MCP SDK.
 
 - Expose the complementary tool inventory. Stock T3 Code MCP provides schedule
   CRUD, ordinary launches, cross-thread search and user-question responses.
-- Target stock T3 Code 0.1.15 with orchestration protocol 2. Read the versioned
+- Target stock T3 Code 0.1.16 with orchestration protocol 2. Read the versioned
   verdicts in `docs/technical-designs/tool-scope.yml` for stock overlap.
 - Use shared `ProfileManager` connection inputs. Keep credentials in the library
   stores and preserve upstream permission scopes.

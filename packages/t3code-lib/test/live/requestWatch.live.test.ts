@@ -11,7 +11,13 @@
 import * as NodeFS from "node:fs";
 import * as NodePath from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
-import type { RequestWatchItem, T3Client } from "../../src/index.ts";
+import {
+  PROVIDER_SEND_TURN_MAX_FILE_BYTES,
+  assetUrlParams,
+  attachmentUploadUrlParams,
+  type RequestWatchItem,
+  type T3Client,
+} from "../../src/index.ts";
 import { ProviderDriverKind, ProviderInstanceId, ProjectId } from "../../src/schemas/common.ts";
 import { hasLiveServer, waitFor } from "./liveClient.ts";
 import { startScratchServer, type PeerServer } from "./peerServer.ts";
@@ -114,5 +120,130 @@ describe.skipIf(!hasLiveServer)("client.requests.watch on a live server", () => 
       await watch;
     }
     expect(items.filter((item) => item.kind === "request")).toHaveLength(1);
+  });
+
+  it("round-trips a direct file and reselects a match by context on stock", async () => {
+    const sizeBytes = PROVIDER_SEND_TURN_MAX_FILE_BYTES + 1;
+    const body = new Uint8Array(sizeBytes);
+    body[0] = 17;
+    body[body.length - 1] = 42;
+    expect(
+      (await client.server.getConfig()).environment.capabilities.fileAttachments?.maxUploadBytes,
+    ).toBe(2 * 1024 * 1024 * 1024);
+    const file = {
+      type: "file",
+      name: "sample.bin",
+      mimeType: "application/octet-stream",
+      sizeBytes,
+    } as const;
+    const { attachmentId, relativeUrl } = await client.rpc.call(
+      "attachments.createUploadUrl",
+      file,
+    );
+    const thread = await client.threads.create({
+      projectId,
+      title: "Sample attachment and search",
+      modelSelection: { instanceId: agent, model: "sample-model" },
+      runtimeMode: "approval-required",
+    });
+    try {
+      const proxied = await fetch(new URL(relativeUrl, peer.baseUrl), {
+        method: "POST",
+        headers: { "cf-ray": "sample" },
+        body,
+      });
+      expect(proxied.status).toBe(413);
+      await proxied.body?.cancel();
+
+      await client.routes.call("attachments.upload", {
+        params: attachmentUploadUrlParams(relativeUrl),
+        body,
+      });
+      const text = "Ask a sample question. First target alpha. Second target omega.";
+      const turn = await client.threads.startTurn({
+        threadId: thread.id,
+        text,
+        attachments: [{ ...file, id: attachmentId }],
+      });
+      const message = await waitFor(
+        async () =>
+          (await client.threads.projection(thread.id)).messages.find(
+            (m) => m.id === turn.messageId,
+          ),
+        "the message with the large file",
+        { timeoutMs: 20_000, intervalMs: 100 },
+      );
+      expect(message.attachments).toMatchObject([
+        {
+          ...file,
+          id: expect.any(String),
+          sizeBytes: PROVIDER_SEND_TURN_MAX_FILE_BYTES,
+          fullSizeBytes: sizeBytes,
+        },
+      ]);
+      const saved = message.attachments[0];
+      if (!saved) throw new Error("The stock server did not save the file.");
+      expect(saved.id).not.toBe(attachmentId);
+      const asset = await client.rpc.call("assets.createUrl", {
+        resource: { _tag: "attachment", attachmentId: saved.id, fileName: file.name },
+      });
+      const { bytes } = await client.routes.call("assets.read", {
+        params: assetUrlParams(asset.relativeUrl),
+      });
+      expect([bytes.byteLength, bytes[0], bytes.at(-1)]).toEqual([sizeBytes, 17, 42]);
+
+      const input = { threadId: thread.id, query: "target" };
+      const first = await waitFor(
+        async () => {
+          const result = await client.threads.searchContent(input);
+          return result.match ?? undefined;
+        },
+        "the searchable message",
+        { timeoutMs: 15_000, intervalMs: 100 },
+      );
+      expect(first.occurrence).toBe(0);
+      const start = { entryId: first.entryId, occurrence: 0 };
+      expect((await client.threads.searchContent({ ...input, start })).match?.occurrence).toBe(0);
+      const matched = await client.threads.searchContent({
+        ...input,
+        start: { ...start, near: { before: "Second ", after: " omega." } },
+      });
+      expect(matched.match).toMatchObject({ entryId: first.entryId, occurrence: 1 });
+
+      const request = await waitFor(
+        async () =>
+          (await client.threads.projection(thread.id)).runtimeRequests.find(
+            (row) => row.status === "pending" && row.kind === "user_input",
+          ),
+        "the stub agent's question",
+        { timeoutMs: 25_000, intervalMs: 100 },
+      );
+      await client.threads.dispatch({
+        type: "runtime-request.respond",
+        threadId: thread.id,
+        commandId: client.threads.dispatcher.newCommandId(),
+        requestId: request.id,
+        answers: { color: "Blue" },
+        createdBy: "system",
+        creationSource: "mobile",
+      });
+      const answer = await waitFor(
+        async () => {
+          const projection = await client.threads.projection(thread.id);
+          return projection.messages.find((row) => row.id === `async-answer:${request.id}`);
+        },
+        "the attributed answer",
+        { timeoutMs: 10_000, intervalMs: 100 },
+      );
+      expect(answer).toMatchObject({
+        text: expect.stringContaining("Blue"),
+        createdBy: "user",
+        creationSource: "mobile",
+      });
+    } finally {
+      await client.threads.stopThread(thread.id);
+      await client.threads.delete(thread.id);
+      await client.rpc.call("attachments.delete", { attachmentId });
+    }
   });
 });

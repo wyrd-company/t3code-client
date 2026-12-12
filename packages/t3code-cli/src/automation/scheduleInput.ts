@@ -33,6 +33,7 @@ export const SCHEDULE_INPUT_KEYS = [
   "modelSelection",
   "runtimeMode",
   "interactionMode",
+  "gateScript",
 ] as const;
 type InputKey = (typeof SCHEDULE_INPUT_KEYS)[number];
 export type ScheduleFields = Partial<Pick<ScheduledTaskUpsertInput, InputKey>>;

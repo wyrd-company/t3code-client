@@ -89,6 +89,8 @@ export const ScheduledTask = z.looseObject({
   lastRunStatus: ScheduledTaskRunStatus,
   lastRunError: z.string().nullable(),
   runCount: NonNegativeInt,
+  /** Shell command run before each scheduled run. Exit zero lets the run proceed. */
+  gateScript: TrimmedNonEmptyString.optional(),
   webhook: ScheduledTaskWebhookEndpoint.optional(),
   /** Why the task cannot run whatever `enabled` says, such as a managed policy that refuses webhooks. */
   blockedByPolicy: z.string().optional(),
@@ -134,6 +136,8 @@ export const ScheduledTaskUpsertInput = z.looseObject({
   modelSelection: ModelSelection,
   runtimeMode: RuntimeMode,
   interactionMode: ProviderInteractionMode,
+  /** Omit to keep the stored gate. Null clears it. */
+  gateScript: TrimmedNonEmptyString.nullable().optional(),
   createdBy: OrchestrationV2Actor.optional(),
   creationSource: OrchestrationV2CreationSource.optional(),
 });

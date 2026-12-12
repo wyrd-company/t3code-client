@@ -12,7 +12,7 @@ relationships:
 `@wyrd-company/t3code-mcp` supplies stdio tools for scheduler endpoints, webhook
 diagnostics, execution configuration, structured thread inspection, provider
 status, historical usage and Stop/queue recovery. Use it beside the built-in
-MCP tools in stock T3 Code 0.1.15 (orchestration protocol 2).
+MCP tools in stock T3 Code 0.1.16 (orchestration protocol 2).
 Stock tools handle ordinary schedule CRUD, run-now, launches, global thread
 search, questions, model discovery and queued-message editing.
 
@@ -66,10 +66,10 @@ t3mcp with a person's hostname, because a hostname is for the messages of one pe
 | `scheduled_task_endpoint`                                  | Relative token-bearing path, direct URL, optional Connect URL and signing-secret presence |
 | `scheduled_task_deliveries`, `scheduled_task_delivery`     | Delivery outcomes, errors and request details                                             |
 | `rotate_scheduled_task_webhook`                            | New endpoint; the previous URL stops working                                              |
-| `scheduled_task_configuration`, `configure_scheduled_task` | Full task configuration/run diagnostics; execution-only changes                           |
+| `scheduled_task_configuration`, `configure_scheduled_task` | Configuration, timed gate and run diagnostics. Execution-only updates.                    |
 | `thread_status`, `thread_approvals`                        | Run/queue/background-work state and pending approvals for human review                    |
 | `thread_usage`, `thread_diff`, `thread_search_content`     | Usage ownership, checkpoint diff or within-thread search                                  |
-| `thread_family`, `worktree_threads`                        | A thread's family or the threads that own a worktree, including archived threads          |
+| `thread_family`, `worktree_threads`                        | A thread's family or worktree owners at or under a path, including archived threads       |
 | `thread_tag`, `tagged_threads`                             | Add or remove a thread tag, or list the threads that carry a tag                          |
 | `thread_terminals`, `terminal_output`                      | A thread's terminals, or the recent plain-text output of one                              |
 | `server_traces`, `server_processes`                        | The server's trace summary, or its backend descendant processes                           |
