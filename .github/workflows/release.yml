@@ -53,6 +53,7 @@ jobs:
         uses: wyrd-company/intentional@e060336ee919d107c27a16bceb32120c63d781f1 # 0.6.1
         with:
           command: check
+          # Keep the CLI on 0.4.1 until this repository adopts a release model.
           intentional-version: "0.4.1"
 
       - name: Check

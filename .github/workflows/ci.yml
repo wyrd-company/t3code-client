@@ -37,10 +37,12 @@ jobs:
         uses: wyrd-company/intentional@e060336ee919d107c27a16bceb32120c63d781f1 # 0.6.1
         with:
           command: status
+          # Keep the CLI on 0.4.1 until this repository adopts a release model.
           intentional-version: "0.4.1"
 
       - name: Check release foundation
         run: |
+          intentional --version
           scripts/release/check-intents.sh
           pnpm run check
           pnpm exec tsc --noEmit
