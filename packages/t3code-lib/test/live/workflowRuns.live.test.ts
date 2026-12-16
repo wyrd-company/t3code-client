@@ -96,9 +96,8 @@ describe.skipIf(!hasLiveServer || !home)("live workflow run", () => {
     const params = webhookUrlParams(hook.path);
     expect(params.hookId.startsWith("wf-")).toBe(true);
 
-    const lists = client.rpc
-      .stream("workflows.subscribe", { changes: true })
-      [Symbol.asyncIterator]();
+    const updates = client.rpc.stream("workflows.subscribe", { changes: true });
+    const lists = updates[Symbol.asyncIterator]();
     let list: WorkflowRunsSnapshot | undefined;
     const next = async () => {
       const item = await lists.next();
