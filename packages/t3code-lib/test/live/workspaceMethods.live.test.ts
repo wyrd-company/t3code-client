@@ -41,7 +41,8 @@ describe.skipIf(!hasLiveServer)("workspace methods", () => {
   afterAll(async () => {
     await client.close();
     await NodeFSP.rm(root, { recursive: true, force: true });
-    await NodeFSP.rm(cwd, { recursive: true, force: true });
+    // A server-side Git command can still be writing inside .git during teardown.
+    await NodeFSP.rm(cwd, { recursive: true, force: true, maxRetries: 3 });
   });
 
   it("clears and observes a terminal, and reports its metadata", async () => {
