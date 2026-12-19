@@ -32,6 +32,8 @@ use the server's local clock. `schedule run` requests an immediate run and
 returns the task; it does not wait for the assistant. The server refuses manual
 runs of webhook tasks and tasks that are already running.
 
+`schedule show` displays `queued` in its `runs` row while the last accepted send is waiting, and `in progress` once it is underway. `schedule run` appends the same label to its text line when the returned send is pending. In JSON, inspect `lastRunQueued` first, then `lastRunInProgress`. Both may be true while a send waits. `lastRunStatus` can already be `succeeded` because the server accepted the send.
+
 Create needs a title, prompt and trigger. It defaults to enabled; `--disabled`
 creates it disabled. A prompt can come from `--prompt` or `--prompt-file <file>`;
 `--prompt-file -` reads stdin. Without a project selection, create uses the

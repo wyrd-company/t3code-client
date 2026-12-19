@@ -46,6 +46,7 @@ it("lists and shows tasks with JSON envelopes and concise text", async () => {
   expect(shown.stdout).not.toContain("sample-token");
   expect((await run(["show", interval.id], false)).stdout).toContain("trigger\tinterval\t1h\n");
   expect((await run(["show", interval.id], false)).stdout).toContain("thread\tnew_thread\t-\n");
+  expect((await run(["show", interval.id], false)).stdout).toContain("sendMode\tqueue\n");
   const fresh = { ...interval, threadMode: "fresh_session" };
   vi.spyOn(client.scheduledTasks, "get").mockResolvedValueOnce(fresh as ScheduledTask);
   // A one-thread task before its first run has no thread yet.
@@ -79,6 +80,28 @@ it("enables, disables, deletes and runs through the library facade", async () =>
   expect((await run(["run", interval.id])).code).toBe(0);
   expect(runNow).toHaveBeenCalledWith(interval.id);
 });
+
+it.each([
+  [{ lastRunQueued: true, lastRunInProgress: true }, "queued"],
+  [{ lastRunQueued: false, lastRunInProgress: true }, "in progress"],
+  [{}, undefined],
+] as const)(
+  "reports pending delivery in text and leaves JSON intact for %s",
+  async (flags, label) => {
+    const task = { ...interval, runCount: 1, lastRunStatus: "succeeded" as const, ...flags };
+    vi.spyOn(client.scheduledTasks, "get").mockResolvedValue(task);
+    vi.spyOn(client.scheduledTasks, "runNow").mockResolvedValue(task);
+    expect((await run(["show", task.id])).result.data).toEqual(task);
+    expect((await run(["run", task.id])).result.data).toEqual(task);
+    expect((await run(["show", task.id], false)).stdout).toContain(
+      `runs\t1\t${label ?? "succeeded"}\t-\n`,
+    );
+    const line = `${task.id}\tenabled\tinterval\t-\t${task.title}`;
+    expect((await run(["run", task.id], false)).stdout).toBe(
+      label === undefined ? `${line}\n` : `${line}\t${label}\n`,
+    );
+  },
+);
 
 it("reports webhook endpoints, rotation and deliveries", async () => {
   const endpoint = {
@@ -147,6 +170,7 @@ it("rejects malformed ids and input before connecting", async () => {
     ["create", "--title", "Sample", "--prompt", "Sample", "--every", "1h", "--model-option", "x"],
     ["create", "--title", " ", "--prompt", "Sample", "--every", "1h"],
     ["update", interval.id],
+    ["update", interval.id, "--send-mode", "sample-invalid"],
     ["update", interval.id, "--input", "-", "--prompt-file", "-"],
   ]) {
     const result = await run(args);
@@ -165,7 +189,14 @@ it("rejects JSON input that is malformed, unsupported or invalid", async () => {
   files["array.json"] = "[]";
   files["extra.json"] = JSON.stringify({ id: "scheduled-task:other" });
   files["invalid.json"] = JSON.stringify({ schedule: { type: "interval", everyMs: 1000 } });
-  for (const file of ["bad.json", "array.json", "extra.json", "invalid.json"]) {
+  files["invalid-mode.json"] = JSON.stringify({ sendMode: null });
+  for (const file of [
+    "bad.json",
+    "array.json",
+    "extra.json",
+    "invalid.json",
+    "invalid-mode.json",
+  ]) {
     const result = await run(["update", interval.id, "--input", file]);
     expect(result, file).toMatchObject({ code: 2, connected: false });
     expect(result.stderr).not.toContain("scheduled-task:other");
