@@ -125,6 +125,7 @@ it("creates, reads, updates, enables, disables and deletes a task through the ex
   expect(created.data).toMatchObject({
     enabled: false,
     runCount: 0,
+    sendMode: "queue",
     schedule: { type: "interval", everyMs: 3_600_000 },
   });
   expect(
@@ -158,6 +159,49 @@ it("creates, reads, updates, enables, disables and deletes a task through the ex
   tasks.delete(id);
   await json(["schedule", "show", id], "", 10);
   expect((await client.threads.list()).map((thread) => thread.id).sort()).toEqual(before);
+});
+
+it("sets and preserves a continuing schedule's send mode through the paired executable", async () => {
+  const thread = await client.threads.create({
+    title: "Sample continuation",
+    projectId,
+    modelSelection: selection,
+  });
+  try {
+    const { data } = await json([
+      "schedule",
+      "create",
+      "--title",
+      "Sample continuing schedule",
+      "--prompt",
+      "Summarize the sample notes.",
+      "--every",
+      "1h",
+      "--thread",
+      thread.id,
+      "--send-mode",
+      "auto",
+      "--disabled",
+    ]);
+    const id = data.id as ScheduledTaskId;
+    tasks.add(id);
+    expect(data).toMatchObject({ threadMode: "continue", sendMode: "auto" });
+    expect((await cli(["schedule", "show", id])).stdout).toContain("sendMode\tauto\n");
+    expect((await json(["schedule", "update", id, "--title", "Sample edited"])).data).toMatchObject(
+      {
+        sendMode: "auto",
+      },
+    );
+    expect(
+      (await json(["schedule", "update", id, "--input", "-"], '{"sendMode":"queue"}')).data,
+    ).toMatchObject({ sendMode: "queue" });
+    expect((await json(["schedule", "show", id])).data).toMatchObject({ sendMode: "queue" });
+    expect((await client.threads.status(thread.id)).latestRun).toBeNull();
+    await client.scheduledTasks.delete(id);
+    tasks.delete(id);
+  } finally {
+    await client.threads.delete(thread.id);
+  }
 });
 
 it("reads endpoints and deliveries, keeps omitted signing settings, and rotates URL tokens", async () => {
