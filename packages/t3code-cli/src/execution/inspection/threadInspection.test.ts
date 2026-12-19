@@ -6,6 +6,7 @@ import * as NodeFSP from "node:fs/promises";
 import { afterEach, expect, it, vi } from "vite-plus/test";
 import {
   pendingRequests,
+  runId,
   T3Client,
   T3ConnectionError,
   T3NotFoundError,
@@ -97,11 +98,12 @@ it("prints thread status as the JSON envelope and concise text", async () => {
   expect(text.stdout).not.toContain("backgroundUserAction");
 });
 
-it("keeps the background count and identifies waits requiring a person's action", async () => {
+it("retains background run attribution and the human-action summary", async () => {
   const ordinary = { taskId: "sample-command", kind: "command", awaited: true } as const;
   const waiting = {
     taskId: "sample-sign-in",
     kind: "monitor",
+    runId: runId("sample-origin-run"),
     awaited: true,
     needsUserAction: true,
     needsUserActionAt: at,
