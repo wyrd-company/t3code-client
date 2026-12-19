@@ -11,7 +11,7 @@ import { usageDay } from "../../src/schemas/usage.ts";
 import { connect, firstItem, hasLiveServer, modelSelection, waitFor } from "./liveClient.ts";
 import { startPeerServer } from "./peerServer.ts";
 
-describe.skipIf(!hasLiveServer)("stock 0.1.16 wire negotiation", () => {
+describe.skipIf(!hasLiveServer)("stock 0.1.17 wire negotiation", () => {
   it("decodes compact shell and thread reads and revalidates a bounded snapshot", async () => {
     const client = T3Client.create({
       baseUrl: process.env["T3_LIVE_URL"] ?? "",

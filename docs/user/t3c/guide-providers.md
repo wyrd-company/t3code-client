@@ -35,7 +35,7 @@ flow and `provider.auth.logout` signs the instance out and stops its sessions.
 incomplete ChatGPT connection. Only a method whose `canRemove` is true can go; the
 server refuses others with `ProviderSetupError`.
 
-On stock 0.1.15, existing Codex setups can also sign in through the Codex CLI. The state reports `credentialOwner: "provider"` for that setup. Use the returned interaction to distinguish a device code, a browser URL and a credentials prompt. Send a browser callback to `provider.auth.complete` only if the browser interaction advertises `acceptsCallback`.
+On stock 0.1.15, existing Codex setups can also sign in through the Codex CLI. The state reports `credentialOwner: "provider"` for that setup. Use the returned interaction to distinguish a device code, a browser URL and a credentials prompt. Send a browser callback to `provider.auth.complete` only if the browser interaction advertises `acceptsCallback`. With `callbackKind: "code"`, pass the one-time code where the call expects `callbackUrl`. When the kind is omitted or `url`, pass the final browser address.
 
 `provider.chatgpt.handoff.subscribe` runs a sign-in for another environment. The
 `profile` of its `finished` item holds live tokens, so handle it as a credential and

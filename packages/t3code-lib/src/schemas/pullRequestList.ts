@@ -34,6 +34,8 @@ import { SourceControlProviderKind } from "./vcs.ts";
 
 export const PullRequestListEntry = z.looseObject({
   stack: PullRequestStackMembership.optional(),
+  /** Account that read this row. Fall back to the host viewer when absent. */
+  viewer: TrimmedNonEmptyString.optional(),
   provider: SourceControlProviderKind,
   host: TrimmedNonEmptyString,
   projectId: ProjectId,

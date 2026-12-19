@@ -92,6 +92,7 @@ export const ExecutionEnvironmentCapabilities = z.looseObject({
   sessionKeyPairing: z.boolean().optional(),
   connectionProbe: z.boolean().optional(),
   textGeneratorUpdates: z.boolean().optional(),
+  agentMcpServerUpdates: z.boolean().optional(),
   attachmentUploads: z.boolean().optional(),
   questionAttachments: z.boolean().optional(),
   fileAttachments: z
@@ -131,10 +132,12 @@ export const ExecutionEnvironmentCapabilities = z.looseObject({
   environmentIcon: z.boolean().optional(),
   environmentName: z.boolean().optional(),
   requiredWorktreeBootstrap: z.boolean().optional(),
+  worktreeLaunchWithoutBaseRef: z.boolean().optional(),
   commandOutputStreaming: z.boolean().optional(),
   ignoredFileListing: z.boolean().optional(),
   /** `projects.listIgnoredFiles` honors `query`. Older servers ignore it. */
   ignoredFileSearch: z.boolean().optional(),
+  windowsDrivePaths: z.boolean().optional(),
   databaseStorage: z.boolean().optional(),
   storageCleanup: z.boolean().optional(),
   storageCleanupRun: z.boolean().optional(),
@@ -183,6 +186,7 @@ export const ExecutionEnvironmentCapabilities = z.looseObject({
   providerWorkspaceSnapshotsOnDemand: z.boolean().optional(),
   /** Server links to other environments, and its agents can work in them. */
   peerLinks: z.boolean().optional(),
+  threadHandoffBlocked: z.boolean().optional(),
   threadGroups: z.boolean().optional(),
   /** Server's `/mcp` narrows an OAuth client's modes from `T3-Mode-Limit`. A peer needs it to link. */
   mcpModeLimitHeader: z.boolean().optional(),
@@ -203,6 +207,7 @@ export const ExecutionEnvironmentCapabilities = z.looseObject({
   freshContext: z.boolean().optional(),
   /** Server saves and runs a scheduled task's `threadMode`. Older servers ignore it. */
   scheduledTaskThreadModes: z.boolean().optional(),
+  scheduledTaskSendMode: z.boolean().optional(),
   scheduledTaskGateScripts: z.boolean().optional(),
   /** Server can transcribe 16 kHz mono PCM audio on the environment machine (`voice.transcribe`). */
   voiceTranscription: z.boolean().optional(),
@@ -233,6 +238,7 @@ export const ExecutionEnvironmentCapabilities = z.looseObject({
   agentFeedback: z.boolean().optional(),
   issues: z.boolean().optional(),
   issueLinkedThreads: z.boolean().optional(),
+  gitLabIssueSummaries: z.boolean().optional(),
   /** Keeps more than one account per standalone issue tracker; older servers keep one. */
   issueTrackerAccounts: z.boolean().optional(),
   previewTunnelSetting: z.boolean().optional(),

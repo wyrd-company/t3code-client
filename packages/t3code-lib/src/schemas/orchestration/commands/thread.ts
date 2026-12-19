@@ -29,7 +29,7 @@ import { ThreadLinkedPullRequest } from "../pullRequest.ts";
 import { ThreadTag } from "../threadTags.ts";
 import {
   OrchestrationV2LimitRecoveryUpdate,
-  ThreadGroup,
+  ThreadGroupInput,
   ThreadTitleRegenerationOutcome,
 } from "../thread.ts";
 
@@ -64,7 +64,7 @@ export const ThreadCreateCommand = z.looseObject({
   worktreePath: TrimmedNonEmptyString.nullable(),
   toolOverrides: ThreadToolOverrides.optional(),
   /** The starting group, applied when thread groups are enabled. */
-  group: ThreadGroup.optional(),
+  group: ThreadGroupInput.optional(),
   importedNativeThread: z
     .looseObject({
       ref: z.looseObject({
@@ -165,8 +165,8 @@ export const ThreadTagSetCommand = z.looseObject({
 export const ThreadGroupSetCommand = z.looseObject({
   type: z.literal("thread.group.set"),
   ...stamped,
-  group: ThreadGroup.nullable(),
-  expectedGroup: ThreadGroup.nullable().optional(),
+  group: ThreadGroupInput.nullable(),
+  expectedGroup: ThreadGroupInput.nullable().optional(),
 });
 export type ThreadGroupSetCommand = z.infer<typeof ThreadGroupSetCommand>;
 

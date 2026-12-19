@@ -40,6 +40,11 @@ export const HostPressure = z.looseObject({
   /** Rounded free bytes on the fullest relevant volume. Null when unreadable. */
   diskFreeBytes: NonNegativeInt.nullable(),
   heaviestAgents: z.array(HostPressureAgent),
+  /** Null when macOS pressure cannot be attributed to a measurable agent footprint. */
+  macOSMemory: z
+    .looseObject({ since: NonNegativeInt, agentBytes: NonNegativeInt.nullable() })
+    .nullable()
+    .optional(),
   /** Start of each active severe episode, in server epoch milliseconds. */
   severeSince: HostPressureSevereSince.optional(),
 });

@@ -67,6 +67,14 @@ export const OrchestrationV2TurnItemBaseFields = {
 export const OrchestrationV2TurnItemBase = z.looseObject(OrchestrationV2TurnItemBaseFields);
 export type OrchestrationV2TurnItemBase = z.infer<typeof OrchestrationV2TurnItemBase>;
 
+export const OrchestrationV2FileOperation = forwardCompatibleLiteral([
+  "create",
+  "edit",
+  "delete",
+  "move",
+]);
+export type OrchestrationV2FileOperation = z.infer<typeof OrchestrationV2FileOperation>;
+
 /** One structured file operation reported by a provider inside a file_change item. */
 export const OrchestrationV2FileChangeDetail = z.looseObject({
   operation: TrimmedNonEmptyString,
@@ -130,6 +138,7 @@ export const OrchestrationV2SecretRequestField = z.looseObject({
   label: TrimmedNonEmptyString,
   placeholder: z.string().optional(),
   secret: z.boolean().optional(),
+  optional: z.boolean().optional(),
 });
 export type OrchestrationV2SecretRequestField = z.infer<typeof OrchestrationV2SecretRequestField>;
 

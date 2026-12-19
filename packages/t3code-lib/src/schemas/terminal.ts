@@ -4,6 +4,7 @@
 // ---
 import { z } from "zod";
 import {
+  NonBlankString,
   NonNegativeInt,
   ProviderInstanceId,
   TrimmedNonEmptyString,
@@ -39,8 +40,8 @@ export const TerminalSessionInput = z.looseObject({
 export type TerminalSessionInput = z.infer<typeof TerminalSessionInput>;
 export const TerminalOpenInput = z.looseObject({
   ...TerminalSessionInput.shape,
-  cwd: TrimmedNonEmptyStringSchema,
-  worktreePath: TrimmedNonEmptyStringSchema.nullable().optional(),
+  cwd: NonBlankString,
+  worktreePath: NonBlankString.nullable().optional(),
   cols: TerminalColsSchema.optional(),
   rows: TerminalRowsSchema.optional(),
   env: TerminalEnvSchema.optional(),
@@ -62,8 +63,8 @@ export const TerminalObserveInput = z.looseObject({
 export type TerminalObserveInput = z.infer<typeof TerminalObserveInput>;
 export const TerminalAttachInput = z.looseObject({
   ...TerminalObserveInput.shape,
-  cwd: TrimmedNonEmptyStringSchema.optional(),
-  worktreePath: TrimmedNonEmptyStringSchema.nullable().optional(),
+  cwd: NonBlankString.optional(),
+  worktreePath: NonBlankString.nullable().optional(),
   cols: TerminalColsSchema.optional(),
   rows: TerminalRowsSchema.optional(),
   env: TerminalEnvSchema.optional(),
@@ -124,7 +125,7 @@ export const TerminalSessionSnapshot = z.looseObject({
   threadId: z.string().min(1),
   terminalId: z.string().min(1),
   cwd: z.string().min(1),
-  worktreePath: TrimmedNonEmptyStringSchema.nullable(),
+  worktreePath: NonBlankString.nullable(),
   status: TerminalSessionStatus,
   pid: z.number().int().gt(0).nullable(),
   history: z.string(),
@@ -152,7 +153,7 @@ export const TerminalSummary = z.looseObject({
   threadId: z.string().min(1),
   terminalId: z.string().min(1),
   cwd: z.string().min(1),
-  worktreePath: TrimmedNonEmptyStringSchema.nullable(),
+  worktreePath: NonBlankString.nullable(),
   status: TerminalSessionStatus,
   pid: z.number().int().gt(0).nullable(),
   exitCode: z.number().int().nullable(),

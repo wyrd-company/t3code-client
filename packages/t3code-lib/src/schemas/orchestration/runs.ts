@@ -245,6 +245,8 @@ export function isOrchestrationV2WorkActive(status: string): boolean {
 }
 
 export const OrchestrationV2Subagent = z.looseObject({
+  /** An idle provider-native child still available to be woken. */
+  parked: z.literal(true).optional(),
   id: NodeId,
   threadId: ThreadId,
   runId: RunId.nullable(),

@@ -136,8 +136,8 @@ When all unsettled group members are asleep, joining can snooze the thread too.
 ```ts
 async setGroup(
     threadId: ThreadId,
-    group: ThreadGroup | null,
-    { expectedGroup }: { readonly expectedGroup?: ThreadGroup | null } = {},
+    group: ThreadGroupInput | null,
+    { expectedGroup }: { readonly expectedGroup?: ThreadGroupInput | null } = {},
     signal?: AbortSignal,
   ): Promise<void>;
 ```

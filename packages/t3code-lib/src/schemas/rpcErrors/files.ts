@@ -112,6 +112,10 @@ export const ExternalLauncherRevealTargetMissingError = taggedError(
   { editor: EditorId, target: z.string() },
 );
 const launcherSpawnFields = { command: z.string(), args: z.array(z.string()), cause: Defect };
+export const ExternalLauncherNoDesktopSessionError = taggedError(
+  "ExternalLauncherNoDesktopSessionError",
+  { editor: EditorId, target: z.string() },
+);
 export const ExternalLauncherBrowserSpawnError = taggedError("ExternalLauncherBrowserSpawnError", {
   ...launcherSpawnFields,
   target: z.string(),
@@ -146,6 +150,7 @@ export const fileRpcErrors = [
   ExternalLauncherCommandNotFoundError,
   ExternalLauncherUnsupportedTargetError,
   ExternalLauncherRevealTargetMissingError,
+  ExternalLauncherNoDesktopSessionError,
   ExternalLauncherBrowserSpawnError,
   ExternalLauncherEditorSpawnError,
 ] as const;

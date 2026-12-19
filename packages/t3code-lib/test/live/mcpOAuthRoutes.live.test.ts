@@ -182,7 +182,7 @@ describe.skipIf(!hasLiveServer)("live MCP OAuth routes", () => {
       }),
     );
     expect(unknown.status).toBe(400);
-    expect(unknown.body).toEqual(expect.stringContaining("unknown app"));
+    expect(unknown.body).toEqual(expect.stringContaining("open this link on that computer"));
   });
 
   it("only grants authorization for the server's canonical MCP resource", async () => {

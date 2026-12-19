@@ -170,6 +170,7 @@ export type EnvironmentPairingCredentialError = z.infer<typeof EnvironmentPairin
 
 /** How far a starting server's database upgrade has got. */
 export const DatabaseMigrationProgress = z.looseObject({
+  long: z.boolean().optional(),
   current: z.number().int().positive(),
   total: z.number().int().positive(),
 });

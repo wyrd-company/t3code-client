@@ -147,6 +147,8 @@ if (destination?.projectId) {
 
 `threadHandoff.start` transfers the conversation and Git work to the destination. For stock 0.1.15, prepare a source Git checkout with a commit and select a destination Git project. The source rejects a plain folder and refuses a move that would leave uncommitted changes in a separate tracked repository. With a `handoff_request` turn item's ID as `turnItemId`, the call can accept a request while the agent finishes its turn. Read `thread.handoff` on the source to follow `pending`, `departing`, `departed` or `failed`. After departure, the source remains readable and the `departed.threadId` names the thread on the destination. Stock 0.1.16 reports a destination refusal in `threadHandoff.options` before a move from a folder without a Git commit. During a move, `sentBundle` can identify the Git work being confirmed. A failed move can attach `failure` to the accepted request card.
 
+Stock 0.1.17 shell rows can set `handoffBlocked: true` while any run blocks a user-started move, including a held queued run. Check the environment's `threadHandoffBlocked` capability before treating an absent row field as clear. The options result can report `scratch`, and a departing row can report `sentScratch`.
+
 Call `threadHandoff.cancel` with `turnItemId` to decline an agent request. Omit `turnItemId` to cancel a pending move or dismiss a failed one. For either move action, pass `handoffId` from the source thread’s `handoff` record so a stale request cannot clear a newer move. A thread imported over a limited link retains the link's restrictions until a user on the destination calls `threadHandoff.adopt` with the imported thread ID. The destination thread then reports `linkOrigin.adopted: true`. Start, cancel and adopt each require `orchestration:operate`. The server reports refusals as `ThreadHandoffError`.
 
 ## MCP OAuth
@@ -172,7 +174,7 @@ const { location } = await client.routes.call("mcpOAuth.authorize", { query: aut
 ```
 
 `mcpOAuth.authorize` does not follow its redirect. `location` is a relative address of the
-server's approval page, or the client's `redirect_uri` with an `error`. A browser's `fetch` hides
+server's approval page, the hosted approval page for an eligible Connect environment, or the client's `redirect_uri` with an `error`. A browser's `fetch` hides
 a redirect, so there the route raises `T3PreconditionError`: send the browser to the URL instead.
 A client or a redirect that the server does not know is a `T3HttpError` whose `body` is an HTML page.
 

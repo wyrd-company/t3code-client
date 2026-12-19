@@ -121,12 +121,15 @@ export const ThreadPullRequestWatch = z.looseObject({
   checksAwaitedSince: IsoDateTime.nullable().optional(),
   /** The host was still running checks on the head at the last read; only then the thread waits. */
   checksPending: z.boolean().optional(),
+  pushedAt: IsoDateTime.optional(),
+  stoppedAt: IsoDateTime.optional(),
 });
 export type ThreadPullRequestWatch = z.infer<typeof ThreadPullRequestWatch>;
 
 export const PullRequestWatchUntil = z.enum(["checks", "merged"]);
 export type PullRequestWatchUntil = z.infer<typeof PullRequestWatchUntil>;
 export const ThreadPullRequestLink = z.looseObject({
+  reviewTarget: z.boolean().optional(),
   ...ThreadPullRequestKey.shape,
   url: TrimmedNonEmptyString,
   /** Browser or clone URL supplied by the server; older links can omit it. */

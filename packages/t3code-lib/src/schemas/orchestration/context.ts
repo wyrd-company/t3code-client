@@ -93,6 +93,8 @@ export const OrchestrationV2HistoricalMessage = z.looseObject({
   role: forwardCompatibleLiteral(["user", "assistant"]),
   text: z.string(),
   runStatus: z.string().optional(),
+  usageLimitResume: z.boolean().optional(),
+  compactionCommand: z.boolean().optional(),
   threadId: ThreadId,
   runId: RunId.nullable(),
   itemId: TurnItemId,

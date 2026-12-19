@@ -57,6 +57,8 @@ archived threads. `client.threads.detail(threadId)` reads a thread's full
 projection over HTTP and `client.threads.projection(threadId)` a bounded one
 over RPC.
 
+A shell row can set `latestRunQuiet` when a scheduled run completes without a reply. A provider-native child with `status: "idle"` and `parked: true` is still waiting to be woken. File-change items can report `operation` and command items can report `description`. For old file-change data, the inline diff and count fields are still readable when present.
+
 Thread and shell watches wait through transient connection failures, including
 an unavailable server at startup and repeated empty subscriptions. They resume
 from the last cursor and filter replay overlap. Credential rejection ends the
@@ -142,7 +144,7 @@ await client.threads.setGroup(threadId, group, { expectedGroup: null });
 console.log((await client.threads.projection(threadId)).thread.group);
 ```
 
-Thread reads and shell rows carry the group ID and name. Group changes emit `thread.tags-updated`. A shell patch with `group: null` clears the group.
+Thread reads and shell rows carry the group ID and name and can include an `icon`. Group changes emit `thread.tags-updated`. A shell patch with `group: null` clears the group.
 
 ## Stop and queue controls
 
@@ -203,6 +205,8 @@ An omitted or null `threadId` alone can preserve the thread bound by a first
 run when the task retains a one-thread mode.
 
 Check `environment.capabilities.scheduledTaskGateScripts` before relying on a gate. Older servers ignore `gateScript` and omit it from the returned task. Timed runs on those servers proceed without the gate.
+
+When reading a scheduled task, use `sendMode ?? "queue"` to include older servers. If `lastRunStatus` is `succeeded`, also check `lastRunQueued` and `lastRunInProgress` before showing the turn as complete.
 
 Use `gateScript` with `client.scheduledTasks.upsert` or `update` to run a shell command on the server in the target thread's working directory or the task's project context before a timed run. The server uses `/bin/sh -c` or Windows `cmd.exe /d /s /c` and gives the command 60 seconds. Exit zero lets the timed run proceed. A nonzero exit skips the occurrence. If the command cannot start or times out, the server skips the occurrence and records the cause in `lastRunError`. Run Now and webhook deliveries bypass the timed gate.
 

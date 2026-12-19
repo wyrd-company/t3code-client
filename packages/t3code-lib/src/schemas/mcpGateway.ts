@@ -4,7 +4,7 @@
 // ---
 import { z } from "zod";
 import { McpServerName } from "./agentTools.ts";
-import { TrimmedNonEmptyString, forwardCompatibleLiteral } from "./common.ts";
+import { ProjectId, TrimmedNonEmptyString, forwardCompatibleLiteral } from "./common.ts";
 import { SignInUrl } from "./providerSetup.ts";
 
 export const McpGatewayUnavailableReason = forwardCompatibleLiteral([
@@ -28,6 +28,7 @@ export type McpGatewayServer = z.infer<typeof McpGatewayServer>;
 export const McpGatewayServers = z.looseObject({
   enabled: z.boolean(),
   servers: z.array(McpGatewayServer),
+  projectId: ProjectId.optional(),
 });
 export type McpGatewayServers = z.infer<typeof McpGatewayServers>;
 

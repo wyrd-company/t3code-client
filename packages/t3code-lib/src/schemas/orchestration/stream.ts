@@ -31,7 +31,7 @@ import {
 import { OrchestrationV2ThreadProjection } from "./projection.ts";
 import { OrchestrationV2ThreadLaunchWorkspaceStrategy } from "./runs.ts";
 import { OrchestrationV2ThreadShell } from "./shell.ts";
-import { ThreadGroup } from "./thread.ts";
+import { ThreadGroupInput } from "./thread.ts";
 import { OrchestrationV2ThreadTextDelta, withThreadIdTable } from "./threadWire.ts";
 export { OrchestrationV2ThreadTextDelta } from "./threadWire.ts";
 import { OrchestrationV2TurnItem } from "./turnItems.ts";
@@ -65,6 +65,8 @@ const ThreadStreamBase = taggedUnionWithUnknown("kind", [
     snapshotSequence: NonNegativeInt,
     projection: OrchestrationV2ThreadProjection,
     historyCursor: TrimmedNonEmptyString.nullable().optional(),
+    historyGapCursor: TrimmedNonEmptyString.optional(),
+    snapshotHash: z.string().optional(),
     hasMoreHistory: z.boolean().optional(),
     latestLocalTurnOrdinal: NonNegativeInt.nullable().optional(),
     turnItemsOmitLocalVisible: z.literal(true).optional(),
@@ -147,7 +149,7 @@ export const OrchestrationV2ThreadLaunchInput = z.looseObject({
   interactionMode: ProviderInteractionMode,
   workspaceStrategy: OrchestrationV2ThreadLaunchWorkspaceStrategy,
   /** Applied to a newly launched thread when thread groups are enabled. */
-  group: ThreadGroup.optional(),
+  group: ThreadGroupInput.optional(),
   initialMessage: z
     .looseObject({
       messageId: MessageId.optional(),

@@ -66,7 +66,12 @@ export type ScheduledTaskWebhookEndpoint = z.infer<typeof ScheduledTaskWebhookEn
 export const ScheduledTaskWebhookAccepted = z.looseObject({ deliveryId: TrimmedNonEmptyString });
 export type ScheduledTaskWebhookAccepted = z.infer<typeof ScheduledTaskWebhookAccepted>;
 
+export const ScheduledTaskSendMode = z.enum(["queue", "auto"]);
+export type ScheduledTaskSendMode = z.infer<typeof ScheduledTaskSendMode>;
+
 export const ScheduledTask = z.looseObject({
+  /** Older servers always queue. */
+  sendMode: ScheduledTaskSendMode.optional(),
   id: ScheduledTaskId,
   title: TrimmedNonEmptyString,
   prompt: TrimmedNonEmptyString,
@@ -88,6 +93,8 @@ export const ScheduledTask = z.looseObject({
   lastRunAt: IsoDateTime.nullable(),
   lastRunStatus: ScheduledTaskRunStatus,
   lastRunError: z.string().nullable(),
+  lastRunQueued: z.boolean().optional(),
+  lastRunInProgress: z.boolean().optional(),
   runCount: NonNegativeInt,
   /** Shell command run before each scheduled run. Exit zero lets the run proceed. */
   gateScript: TrimmedNonEmptyString.optional(),
