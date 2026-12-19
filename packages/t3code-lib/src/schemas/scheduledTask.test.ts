@@ -118,6 +118,13 @@ describe("scheduled task schemas", () => {
     ).toBe(false);
   });
 
+  it("keeps a task with a future send mode in single and list replies", () => {
+    const task = { ...intervalTask, sendMode: "sample_future_mode" };
+    expect(ScheduledTask.parse(task).sendMode).toBe(task.sendMode);
+    expect(ScheduledTaskListResult.parse({ tasks: [task] }).tasks).toEqual([task]);
+    expect(ScheduledTask.safeParse({ ...task, sendMode: 7 }).success).toBe(false);
+  });
+
   it("registers ScheduledTaskError and UsageReadError as known RPC failures", () => {
     expect(
       decodeRpcErrorRecord({ _tag: "ScheduledTaskError", message: "Sample", taskId: "sample" }),

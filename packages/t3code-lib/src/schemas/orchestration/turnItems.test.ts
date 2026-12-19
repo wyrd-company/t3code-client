@@ -2,7 +2,8 @@
 // relationships:
 //   implements: library
 // ---
-import { describe, expect, it } from "vite-plus/test";
+import { describe, expect, expectTypeOf, it } from "vite-plus/test";
+import type { AssetImageDimensions } from "../assets.ts";
 import { isUnknownVariant } from "../common.ts";
 import { OrchestrationV2PlanArtifact } from "./messages.ts";
 import { OrchestrationV2ThreadProjection } from "./projection.ts";
@@ -57,6 +58,24 @@ describe("OrchestrationV2TurnItem", () => {
       type: "error",
       failure: { class: "provider_error", message: "boom" },
     });
+  });
+  it("types inline media sizes on assistant timeline items", () => {
+    const mediaSizes = { "preview.png": { width: 640, height: 480 } };
+    const item = OrchestrationV2TurnItem.parse(
+      items.assistantMessage("Preview", false, { mediaSizes }),
+    );
+    if (!isTurnItemOfType(item, "assistant_message")) {
+      throw new Error("Expected an assistant timeline item");
+    }
+    expectTypeOf(item.mediaSizes).toEqualTypeOf<Record<string, AssetImageDimensions> | undefined>();
+    expect(item.mediaSizes).toEqual(mediaSizes);
+    expect(
+      OrchestrationV2TurnItem.safeParse(
+        items.assistantMessage("Preview", false, {
+          mediaSizes: { "preview.png": { width: "640", height: 480 } },
+        }),
+      ).success,
+    ).toBe(false);
   });
   it("passes unknown keys and unknown statuses through on a known item", () => {
     const item = OrchestrationV2TurnItem.parse(

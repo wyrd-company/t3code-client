@@ -39,6 +39,7 @@ import {
   UserInputAttachmentAnswerPayload,
 } from "./model.ts";
 import {
+  OrchestrationV2ConversationMessage,
   OrchestrationV2IdleCompaction,
   OrchestrationV2Notification,
   OrchestrationV2PlanStep,
@@ -114,6 +115,7 @@ export const OrchestrationV2TurnItemMembers = [
     messageId: MessageId,
     text: z.string(),
     attachments: z.array(ChatAttachment).optional(),
+    mediaSizes: OrchestrationV2ConversationMessage.shape.mediaSizes,
     streaming: z.boolean(),
   }),
   z.looseObject({

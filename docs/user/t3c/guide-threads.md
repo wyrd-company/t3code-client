@@ -57,7 +57,7 @@ archived threads. `client.threads.detail(threadId)` reads a thread's full
 projection over HTTP and `client.threads.projection(threadId)` a bounded one
 over RPC.
 
-A shell row can set `latestRunQuiet` when a scheduled run completes without a reply. A provider-native child with `status: "idle"` and `parked: true` is still waiting to be woken. File-change items can report `operation` and command items can report `description`. For old file-change data, the inline diff and count fields are still readable when present.
+A shell row can set `latestRunQuiet` when a scheduled run completes without a reply. A provider-native child with `status: "idle"` and `parked: true` is still waiting to be woken. File-change items can report `operation` and command items can report `description`. For old file-change data, the inline diff and count fields are still readable when present. An assistant message can report image dimensions in `mediaSizes`, keyed by the normalized Markdown destination.
 
 Thread and shell watches wait through transient connection failures, including
 an unavailable server at startup and repeated empty subscriptions. They resume
@@ -136,7 +136,7 @@ To continue on a linked server, use [thread handoff](guide-remote-access.md#move
 
 Check `environment.capabilities.threadGroups` before offering thread groups. Enable `threadGroupsEnabled` in Settings → Labs or through `server.updateSettings` with `settings:write`. With groups enabled, pass `group: { id, name }` on `threads.create` or `threads.launch` to group a new thread. With groups off, create and launch ignore `group`. A launch that reuses an existing thread keeps its current group. All three thread writes require `orchestration:operate`.
 
-Use `threads.setGroup` to join or leave a group. Specify `expectedGroup` to reject the edit if membership has changed, or use `null` to require that the thread have no group. The server refuses the edit with groups off. Joining an asleep group can snooze an eligible thread until its latest member wakes.
+Use `threads.setGroup` to join or leave a group. Specify `expectedGroup` to reject the edit if membership has changed, or use `null` to require that the thread have no group. The server refuses the edit with groups off. Joining an asleep group can snooze an eligible thread until its latest member wakes. Stock 0.1.17 represents an open-ended snooze as `snoozedUntil: "9999-12-31T23:59:59.000Z"` on thread reads. Show it as snoozed until manually woken.
 
 ```ts
 const group = { id: "sample-team", name: "Sample team" };
@@ -144,7 +144,7 @@ await client.threads.setGroup(threadId, group, { expectedGroup: null });
 console.log((await client.threads.projection(threadId)).thread.group);
 ```
 
-Thread reads and shell rows carry the group ID and name and can include an `icon`. Group changes emit `thread.tags-updated`. A shell patch with `group: null` clears the group.
+Thread reads and shell rows carry the group ID and name and can include an `icon`. An unrecognized icon reads as null. Group changes emit `thread.tags-updated`. A shell patch with `group: null` clears the group.
 
 ## Stop and queue controls
 
@@ -206,7 +206,7 @@ run when the task retains a one-thread mode.
 
 Check `environment.capabilities.scheduledTaskGateScripts` before relying on a gate. Older servers ignore `gateScript` and omit it from the returned task. Timed runs on those servers proceed without the gate.
 
-When reading a scheduled task, use `sendMode ?? "queue"` to include older servers. If `lastRunStatus` is `succeeded`, also check `lastRunQueued` and `lastRunInProgress` before showing the turn as complete.
+When reading a scheduled task, use `sendMode ?? "queue"` for the stored mode, including on older servers. Stock 0.1.17 uses that mode only when continuing a thread. New-thread and fresh-session runs queue. If `lastRunStatus` is `succeeded`, also check `lastRunQueued` and `lastRunInProgress` before showing the turn as complete.
 
 Use `gateScript` with `client.scheduledTasks.upsert` or `update` to run a shell command on the server in the target thread's working directory or the task's project context before a timed run. The server uses `/bin/sh -c` or Windows `cmd.exe /d /s /c` and gives the command 60 seconds. Exit zero lets the timed run proceed. A nonzero exit skips the occurrence. If the command cannot start or times out, the server skips the occurrence and records the cause in `lastRunError`. Run Now and webhook deliveries bypass the timed gate.
 
