@@ -77,6 +77,18 @@ export function taskLine(task: ScheduledTask): string {
   ].join("\t");
 }
 
+function pendingDelivery(task: ScheduledTask): string | undefined {
+  if (task.lastRunStatus !== "succeeded") return undefined;
+  if (task.lastRunQueued) return "queued";
+  if (task.lastRunInProgress) return "in progress";
+  return undefined;
+}
+
+export function runText(task: ScheduledTask): string {
+  const pending = pendingDelivery(task);
+  return pending === undefined ? taskLine(task) : `${taskLine(task)}\t${pending}`;
+}
+
 /** One task's fields. The webhook URL token is left to `schedule endpoint`. */
 export function taskText(task: ScheduledTask): string {
   return [
@@ -91,7 +103,7 @@ export function taskText(task: ScheduledTask): string {
     `options\t${JSON.stringify(task.modelSelection.options ?? [])}`,
     `modes\t${task.runtimeMode}\t${task.interactionMode}`,
     `workspace\t${workspace(task)}`,
-    `runs\t${task.runCount}\t${task.lastRunStatus}\t${task.lastRunAt ?? "-"}`,
+    `runs\t${task.runCount}\t${pendingDelivery(task) ?? task.lastRunStatus}\t${task.lastRunAt ?? "-"}`,
     `next\t${task.nextRunAt ?? "-"}`,
     `prompt\n${task.prompt}`,
     ...(task.lastRunError === null ? [] : [`error\t${task.lastRunError.replace(/\s+/gu, " ")}`]),

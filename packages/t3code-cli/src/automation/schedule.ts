@@ -18,7 +18,14 @@ import {
   resolveCreate,
   resolveUpdate,
 } from "./scheduleResolve.ts";
-import { deliveryLine, deliveryText, endpointText, taskLine, taskText } from "./scheduleText.ts";
+import {
+  deliveryLine,
+  deliveryText,
+  endpointText,
+  runText,
+  taskLine,
+  taskText,
+} from "./scheduleText.ts";
 
 function taskId(value: string | undefined): ScheduledTaskId {
   const parsed = schemas.common.ScheduledTaskId.safeParse(value);
@@ -119,7 +126,7 @@ const scheduleRun: InvocationHandler = async ([value], _command, invocation) => 
   const client = await invocation.client();
   invocation.errorContext = "dispatch";
   const data = await client.scheduledTasks.runNow(id);
-  invocation.output.finish({ data, exitCode: 0 }, taskLine(data));
+  invocation.output.finish({ data, exitCode: 0 }, runText(data));
 };
 
 const scheduleEndpoint: InvocationHandler = async ([value], _command, invocation) => {
