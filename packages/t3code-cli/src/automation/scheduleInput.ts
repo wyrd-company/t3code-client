@@ -29,6 +29,7 @@ export const SCHEDULE_INPUT_KEYS = [
   "projectId",
   "threadId",
   "threadMode",
+  "sendMode",
   "workspaceStrategy",
   "modelSelection",
   "runtimeMode",
@@ -160,6 +161,8 @@ function flagFields(options: Record<string, unknown>): ScheduleFields {
     throw new T3PreconditionError("Choose --thread-mode or --new-thread.");
   if (text("threadMode") !== undefined)
     fields.threadMode = text("threadMode") as ScheduleFields["threadMode"];
+  if (text("sendMode") !== undefined)
+    fields.sendMode = text("sendMode") as ScheduleFields["sendMode"];
   if (text("mode") !== undefined) fields.runtimeMode = text("mode")!;
   if (text("interactionMode") !== undefined) fields.interactionMode = text("interactionMode")!;
   const workspace = flagWorkspace(options);

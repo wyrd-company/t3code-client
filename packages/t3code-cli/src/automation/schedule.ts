@@ -54,12 +54,17 @@ const scheduleShow: InvocationHandler = async ([value], _command, invocation) =>
   invocation.output.finish({ data, exitCode: 0 }, taskText(data));
 };
 
-async function checkGateCapability(client: T3Client, draft: ScheduleDraft): Promise<void> {
-  if (draft.fields.gateScript === undefined) return;
+async function checkScheduleCapabilities(client: T3Client, draft: ScheduleDraft): Promise<void> {
+  const { gateScript, sendMode } = draft.fields;
+  if (gateScript === undefined && sendMode === undefined) return;
   const { capabilities } = await client.server.environment();
-  if (capabilities?.scheduledTaskGateScripts !== true)
+  if (gateScript !== undefined && capabilities?.scheduledTaskGateScripts !== true)
     throw new T3PreconditionError(
       "The selected server does not advertise scheduledTaskGateScripts. It cannot apply a gate change.",
+    );
+  if (sendMode !== undefined && capabilities?.scheduledTaskSendMode !== true)
+    throw new T3PreconditionError(
+      "The selected server does not advertise scheduledTaskSendMode. It cannot apply a send mode change.",
     );
 }
 
@@ -68,7 +73,7 @@ export function scheduleCreate(read?: ReadSource): InvocationHandler {
     const draft = await readScheduleDraft(command.optsWithGlobals(), read);
     checkCreateDraft(draft);
     const client = await invocation.client();
-    await checkGateCapability(client, draft);
+    await checkScheduleCapabilities(client, draft);
     const input = await resolveCreate(client, draft);
     await client.scheduledTasks.validateTarget(input);
     invocation.errorContext = "dispatch";
@@ -83,7 +88,7 @@ export function scheduleUpdate(read?: ReadSource): InvocationHandler {
     const draft = await readScheduleDraft(command.optsWithGlobals(), read);
     checkUpdateDraft(draft);
     const client = await invocation.client();
-    await checkGateCapability(client, draft);
+    await checkScheduleCapabilities(client, draft);
     const patch = await resolveUpdate(client, id, draft);
     invocation.errorContext = "dispatch";
     const data = await client.scheduledTasks.update(id, patch);

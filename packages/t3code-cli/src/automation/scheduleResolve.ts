@@ -81,6 +81,7 @@ export async function resolveCreate(
     projectId: project.id,
     ...(fields.threadId === undefined ? {} : { threadId: fields.threadId }),
     ...(fields.threadMode === undefined ? {} : { threadMode: fields.threadMode }),
+    ...(fields.sendMode === undefined ? {} : { sendMode: fields.sendMode }),
     workspaceStrategy: (await resolveWorkspace(client, project, fields.workspaceStrategy)) ?? {
       type: "root",
     },
