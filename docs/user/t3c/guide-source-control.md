@@ -107,16 +107,15 @@ when `capabilities.reviewers.searchCandidates` is on.
 of one pull request with `reference`, listings and viewers without it, and only viewed
 marks with `filesViewedOnly`. Then it tells subscribers, except with `filesViewedOnly`.
 
-With `capabilities.artifacts` on stock 0.1.17, `pullRequests.artifacts` reads a page of GitHub pull request reports. It requires `orchestration:read`. Start with `page: 1` and continue while `hasNextPage` is true. Pass `headSha` to select reports for that commit. When a report has `htmlUpdatedAt`, request its HTML with the same page and `html: { number: report.number, updatedAt: report.htmlUpdatedAt }`. The HTML response has an empty `items` list and omits `html` if that revision is no longer available.
+With `capabilities.artifacts` on stock 0.1.17, `pullRequests.artifacts` reads a page of GitHub pull request reports. It requires `orchestration:read`. Start with `page: 1` and continue while `hasNextPage` is true. Pass `headSha` to select reports for that commit. When a report has `htmlUpdatedAt`, reuse the page request, including `headSha` if supplied, and add `html: { number: report.number, updatedAt: report.htmlUpdatedAt }`. The HTML response has an empty `items` list and omits `html` if that revision is no longer available.
 
 ```ts
-const page = 1;
-const result = await client.rpc.call("pullRequests.artifacts", { ...ref, page });
+const pageRequest = { ...ref, page: 1 };
+const result = await client.rpc.call("pullRequests.artifacts", pageRequest);
 const report = result.items.find((item) => item.htmlUpdatedAt !== undefined);
 if (report?.htmlUpdatedAt !== undefined) {
   const { html } = await client.rpc.call("pullRequests.artifacts", {
-    ...ref,
-    page,
+    ...pageRequest,
     html: { number: report.number, updatedAt: report.htmlUpdatedAt },
   });
 }

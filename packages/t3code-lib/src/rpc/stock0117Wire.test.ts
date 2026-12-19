@@ -239,15 +239,12 @@ describe("stock 0.1.17 RPC wire", () => {
       requiredScope: "providers:manage",
     });
     scopes = ["settings:write"];
-    await expect(rpc.call("server.updateSettings", { patch })).rejects.toMatchObject({
+    const projectRemoval = { patch: { removeProjectMcpServer: patch.removeProjectMcpServer } };
+    await expect(rpc.call("server.updateSettings", projectRemoval)).rejects.toMatchObject({
       requiredScope: "providers:manage",
     });
     scopes = ["providers:manage"];
-    await expect(
-      rpc.call("server.updateSettings", {
-        patch: { removeProjectMcpServer: patch.removeProjectMcpServer },
-      }),
-    ).rejects.toMatchObject({
+    await expect(rpc.call("server.updateSettings", projectRemoval)).rejects.toMatchObject({
       requiredScope: "settings:write",
     });
     const providerOnly = { autoUpdateProviders: false };

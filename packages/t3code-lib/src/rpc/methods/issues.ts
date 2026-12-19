@@ -34,7 +34,7 @@ export const issueMethods = {
     stream: false,
     scope: "orchestration:read",
   }),
-  /** Reads up to 64 keys from one tracker project. Requires `orchestration:read`. */
+  /** Reads up to 64 keys from one GitLab tracker project on stock 0.1.17. Requires `orchestration:read`. */
   "issues.summaries": defineMethod({
     payload: IssueSummariesInput,
     success: z.array(IssueSummary),
