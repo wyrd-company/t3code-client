@@ -16,6 +16,7 @@ export type {
   AuthSessionId,
   ProviderInstanceId,
   ScheduledTaskId,
+  HomeWidgetId,
   SecretRef,
 } from "./schemas/common.ts";
 export {
@@ -31,7 +32,18 @@ export {
   authSessionId,
   providerInstanceId,
   scheduledTaskId,
+  homeWidgetId,
 } from "./schemas/common.ts";
+export type {
+  HomeWidget,
+  HomeWidgetElement,
+  HomeWidgetListInput,
+  HomeWidgetListResult,
+  HomeWidgetApplyEditsInput,
+  HomeWidgetApplyEditsResult,
+  HomeWidgetDeleteInput,
+  HomeWidgetDeleteResult,
+} from "./schemas/homeWidget.ts";
 export {
   CLIENT_CAPABILITIES_QUERY_PARAM,
   HTTP_USAGE_LIMIT_SOURCES_CAPABILITY,
@@ -92,11 +104,20 @@ export type {
   McpGatewayServer,
   McpGatewayServerInput,
   McpGatewayServers,
+  McpGatewayServersInput,
   McpGatewaySignInCompleteInput,
   McpGatewaySignInStartResult,
+  McpGatewaySignOutInput,
   McpGatewayUnavailableReason,
   McpServerIcons,
 } from "./schemas/mcpGateway.ts";
+export type { IssueSummariesInput, IssueSummary } from "./schemas/issues.ts";
+export type { PullRequestArtifacts, PullRequestArtifactsInput } from "./schemas/pullRequests.ts";
+export type { SecretStorePastedInput, SecretStorePastedResult } from "./schemas/serverActions.ts";
+export type {
+  SourceControlPublishHostInput,
+  SourceControlPublishHostResult,
+} from "./schemas/sourceControl.ts";
 export type { ServerConfigWatchEvent } from "./api/configStream.ts";
 export type {
   HostPressure,

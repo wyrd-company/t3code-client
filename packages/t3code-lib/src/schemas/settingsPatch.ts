@@ -12,7 +12,7 @@
 import { z } from "zod";
 import { DisabledSkills, McpServerConfig, McpServerName } from "./agentTools.ts";
 import type { AuthEnvironmentScope } from "./auth.ts";
-import { ProviderInstanceId, ProviderSlug, TrimmedNonEmptyString } from "./common.ts";
+import { ProjectId, ProviderInstanceId, ProviderSlug, TrimmedNonEmptyString } from "./common.ts";
 import { EasDeviceHosts, SimlockDeviceHosts, SshDeviceHosts } from "./deviceHosts.ts";
 import { EnvironmentName } from "./environment.ts";
 import { ModelSelection } from "./orchestration/model.ts";
@@ -54,7 +54,7 @@ import {
 } from "./settingsPatchFields.ts";
 import { SpeechAcceleration, SpeechCustomWords, SpeechModelUnloadTimeout } from "./speech.ts";
 import { TextGeneratorConfig, TextGeneratorUpdate } from "./textGenerator.ts";
-import { MAX_WORKFLOW_SKIPPED_RUNS_KEPT } from "./server.ts";
+import { CodexMcpToolApproval, MAX_WORKFLOW_SKIPPED_RUNS_KEPT } from "./server.ts";
 
 /** Keys that the server treats as provider management in place of a settings write. */
 const PROVIDER_PATCH_KEYS: ReadonlySet<string> = new Set([
@@ -63,16 +63,27 @@ const PROVIDER_PATCH_KEYS: ReadonlySet<string> = new Set([
   "secretProviders",
   "textGenerators",
   "mcpServers",
+  "autoUpdateProviders",
 ]);
 
 export const ServerSettingsPatch = z
   .looseObject({
     githubStarPromptDismissed: z.boolean(),
+    /** Lets the server update eligible provider executables automatically. */
+    autoUpdateProviders: z.boolean(),
     mcpGatewayEnabled: z.boolean(),
     /** Suppress notices for these MCP sign-ins in new threads. */
     dismissedMcpSignIns: z.array(z.string()),
     /** Skip these MCP servers from agent configurations. */
     disabledAgentMcpServers: z.array(z.string()),
+    /** Switch one agent-configured MCP server off or back on without replacing the list. */
+    setAgentMcpServerOff: z.looseObject({ name: z.string(), off: z.boolean() }),
+    /** Match and revoke the remembered approvals. New approvals go through the originating request. */
+    revokeCodexMcpToolApprovals: z.array(
+      CodexMcpToolApproval.extend({
+        server: z.enum(["t3-code", "t3-code-direct"]),
+      }),
+    ),
     /** Each entry replaces one server. Null removes it. */
     mcpServers: z.record(McpServerName, McpServerConfig.nullable()),
     disabledSkills: DisabledSkills,
@@ -130,6 +141,8 @@ export const ServerSettingsPatch = z
     fallbackModelSelection: ModelSelection.nullable(),
     /** Replaces each project's override set; null removes it. */
     projectSettingsOverrides: z.record(ProjectKey, ProjectSettingsOverride.nullable()),
+    /** Remove one project MCP server while keeping other project settings. */
+    removeProjectMcpServer: z.looseObject({ projectId: ProjectId, name: McpServerName }),
     enableAgentDeviceAccess: z.boolean(),
     enableDeviceSupport: z.boolean(),
     deviceOnboardingCompleted: z.boolean(),
@@ -258,6 +271,7 @@ export function requiredScopesForSettingsUpdate(
     .map(([key]) => key);
   const changesProviders =
     input.providerInstanceMutation !== undefined ||
+    input.patch.removeProjectMcpServer !== undefined ||
     keys.some((key) => PROVIDER_PATCH_KEYS.has(key)) ||
     containsSecretReference(input.patch) ||
     Object.values(input.patch.projectSettingsOverrides ?? {}).some((entry) =>

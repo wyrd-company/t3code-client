@@ -96,6 +96,7 @@ import { issueRpcErrors } from "./rpcErrors/issues.ts";
 import { pullRequestRpcErrors } from "./rpcErrors/pullRequests.ts";
 import { sourceControlRpcErrors } from "./rpcErrors/sourceControl.ts";
 import {
+  HomeWidgetError,
   ScheduledTaskError,
   UsageReadError,
   WorkflowRequestError,
@@ -195,6 +196,7 @@ export const RpcErrorRecord = taggedUnionWithUnknown("_tag", [
   AgentToolsListError,
   ...fileRpcErrors,
   ScheduledTaskError,
+  HomeWidgetError,
   UsageReadError,
   WorkflowRequestError,
 ]);

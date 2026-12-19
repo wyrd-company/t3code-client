@@ -97,6 +97,8 @@ export const PlanId = entityId("PlanId");
 export type PlanId = z.infer<typeof PlanId>;
 export const ScheduledTaskId = entityId("ScheduledTaskId");
 export type ScheduledTaskId = z.infer<typeof ScheduledTaskId>;
+export const HomeWidgetId = entityId("HomeWidgetId");
+export type HomeWidgetId = z.infer<typeof HomeWidgetId>;
 /** A one-use handle to a secret the user entered for an agent; the agent never sees the value. */
 export const SecretRef = entityId("SecretRef");
 export type SecretRef = z.infer<typeof SecretRef>;
@@ -121,6 +123,7 @@ export const runtimeRequestId = (value: string): RuntimeRequestId => value as Ru
 export const eventId = (value: string): EventId => value as EventId;
 export const authSessionId = (value: string): AuthSessionId => value as AuthSessionId;
 export const scheduledTaskId = (value: string): ScheduledTaskId => value as ScheduledTaskId;
+export const homeWidgetId = (value: string): HomeWidgetId => value as HomeWidgetId;
 export const providerInstanceId = (value: string): ProviderInstanceId =>
   value as ProviderInstanceId;
 

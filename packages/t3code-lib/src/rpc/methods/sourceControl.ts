@@ -15,6 +15,8 @@ import {
   SourceControlAppAccess,
   SourceControlCloneRepositoryInput,
   SourceControlCloneRepositoryResult,
+  SourceControlPublishHostInput,
+  SourceControlPublishHostResult,
   SourceControlPublishRepositoryInput,
   SourceControlPublishRepositoryResult,
   SourceControlRepositoryAccessInput,
@@ -39,7 +41,14 @@ export const sourceControlMethods = {
     stream: false,
     scope: "source-control:write",
   }),
-  /** Creates the repository on the forge, adds it as a remote and pushes the current branch. */
+  /** Resolves the effective publication host without publishing. Requires `orchestration:read`. */
+  "sourceControl.publishHost": defineMethod({
+    payload: SourceControlPublishHostInput,
+    success: SourceControlPublishHostResult,
+    stream: false,
+    scope: "orchestration:read",
+  }),
+  /** Creates the repository, adds a remote and pushes the current branch. Requires `source-control:write`. */
   "sourceControl.publishRepository": defineMethod({
     payload: SourceControlPublishRepositoryInput,
     success: SourceControlPublishRepositoryResult,

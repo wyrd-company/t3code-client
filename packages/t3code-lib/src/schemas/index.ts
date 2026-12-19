@@ -19,6 +19,7 @@ export * as editor from "./editor.ts";
 export * as environment from "./environment.ts";
 export * as filesystem from "./filesystem.ts";
 export * as git from "./git.ts";
+export * as homeWidget from "./homeWidget.ts";
 export * as httpErrors from "./httpErrors.ts";
 export * as keybindings from "./keybindings.ts";
 export * as managedPolicy from "./managedPolicy.ts";

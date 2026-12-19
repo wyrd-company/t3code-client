@@ -12,7 +12,7 @@ import * as NodeFS from "node:fs";
 import * as NodeFSP from "node:fs/promises";
 import * as NodePath from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
-import type { T3Client } from "../../src/index.ts";
+import { schemas, type T3Client } from "../../src/index.ts";
 import { hasLiveServer, refusal } from "./liveClient.ts";
 import { createLocalForge, gitLabProjectCases, type LocalForge } from "./localForge.ts";
 import { startScratchServer, withScopes, type PeerServer } from "./peerServer.ts";
@@ -35,13 +35,78 @@ describe.skipIf(!hasLiveServer)("source control methods with a local forge stub"
     peer = await startScratchServer("t3code-lib-source-control-", async (home) => {
       root = home;
       createCalls = NodePath.join(root, "create-calls.log");
-      forge = await createLocalForge(root, gitLabProjectCases(root, createCalls));
+      const issue = JSON.stringify([
+        {
+          iid: 7,
+          title: "Sample issue",
+          web_url: "https://gitlab.invalid/sample/repository/-/issues/7",
+          state: "opened",
+          created_at: "2026-01-02T03:04:05.000Z",
+          updated_at: "2026-01-02T03:04:05.000Z",
+        },
+      ]);
+      forge = await createLocalForge(root, [
+        `  "api projects/sample%2Frepository/issues?scope=all&per_page=2&iids[]=7&iids[]=8") echo '${issue}' ;;`,
+        ...gitLabProjectCases(root, createCalls),
+      ]);
       return { ...forge.environment, T3CODE_GITHUB_APP_CLIENT_ID: "" };
     });
     client = peer.client;
   });
 
   afterAll(() => peer?.stop());
+
+  it("resolves a GitLab publication host and refuses a changed host before creating a repository", async () => {
+    const target = { cwd: forge.cwd, provider };
+    await withScopes(peer, ["orchestration:read"], async (reader) => {
+      await expect(reader.rpc.call("sourceControl.publishHost", target)).resolves.toEqual({
+        host: "gitlab.invalid",
+      });
+      await expect(
+        reader.rpc.call("sourceControl.publishHost", { ...target, provider: "github" }),
+      ).resolves.toEqual({ host: null });
+    });
+    const remotes = forge.git(forge.cwd, "remote", "-v");
+    expect(
+      await refusal(
+        client.rpc.call("sourceControl.publishRepository", {
+          ...target,
+          repository: "sample/refused",
+          visibility: "private",
+          expectedHost: "other.invalid",
+        }),
+      ),
+    ).toMatchObject({
+      _tag: "SourceControlRepositoryError",
+      operation: "publishRepository",
+      detail: expect.stringContaining("GitLab destination could not be confirmed"),
+    });
+    expect(NodeFS.existsSync(createCalls)).toBe(false);
+    expect(forge.git(forge.cwd, "remote", "-v")).toBe(remotes);
+  });
+
+  it("reads a GitLab issue summary batch and omits a missing key", async () => {
+    const project = await client.projects.create({ title: "Sample", workspaceRoot: forge.cwd });
+    await withScopes(peer, ["orchestration:read"], async (reader) => {
+      await expect(
+        reader.rpc.call("issues.summaries", {
+          tracker: schemas.issues.IssueTrackerKind.parse("gitlab"),
+          projectId: project.id,
+          host: "gitlab.invalid",
+          scope: repository,
+          keys: ["7", "8"],
+        }),
+      ).resolves.toMatchObject([
+        {
+          key: "7",
+          displayKey: "#7",
+          host: "gitlab.invalid",
+          scope: repository,
+          title: "Sample issue",
+        },
+      ]);
+    });
+  });
 
   it("looks up a repository, and refuses one that the forge does not have", async () => {
     await expect(

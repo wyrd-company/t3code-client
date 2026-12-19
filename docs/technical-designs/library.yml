@@ -104,6 +104,7 @@ proposed-design:
         speech.ts               voice transcription: local speech models, cloud speech providers, transcript cleanup
         agentSessions.ts        the scan and import of another agent's sessions on the host
         agentFeedback.ts        reports an agent asks to send to the T3 team: the card fields and the answer
+        homeWidget.ts           phone Home Screen widget lists, edits and deletion
         workspaceFolders.ts     a project's folders, folder scans, task folders and worktreeLayout command approvals
         workflow.ts             durable workflow runs, subjects, steps, questions and RPC inputs
         workflowDefinitions.ts  definition files and their validation results (re-exported by workflow.ts)
@@ -111,7 +112,7 @@ proposed-design:
         providerMcpSignIn.ts    signing an agent's MCP server in from its thread
         projectTrackedFolders.ts the folders a project tracks besides its home folder (re-exported by projects.ts)
         usageLimitSources.ts    usage limit sources and their accounts (re-exported by server.ts)
-        pullRequests.ts         the pull request reads and writes, from pullRequestInputs.ts, pullRequestWrites.ts, pullRequestParts.ts, pullRequestList.ts, pullRequestDetail.ts and pullRequestDiff.ts; pullRequestValues.ts holds the value lists that a result leaves open and a write closes, and is not exported
+        pullRequests.ts         the pull request reads and writes, from pullRequestInputs.ts, pullRequestWrites.ts, pullRequestParts.ts, pullRequestList.ts, pullRequestDetail.ts, pullRequestDiff.ts and pullRequestArtifacts.ts; pullRequestValues.ts holds the value lists that a result leaves open and a write closes, and is not exported
         diagnostics.ts          trace and process diagnostics, process resource history, the process signal and the OTLP endpoint check
         resourceTelemetry.ts    host resources and the server's process telemetry, as a client reads them
         storageCleanup.ts       the storage cleanup report
@@ -180,7 +181,7 @@ proposed-design:
         client.ts               HttpRouteClient: typed call by route name; callRoute for the facades
       rpc/
         registry.ts             RpcMethodTable: method name → { payload, success, stream } zod schemas + scope
-        methods/*.ts            one file per family (orchestration, server, vcs, git, projects, terminal, authAccess, peerLinks, files, diagnostics, providerAuth, providerInstall, acpRegistry, sourceControl, agentSessions, pullRequests, preview, device, issues, workspace, workflows)
+        methods/*.ts            one file per family (orchestration, server, vcs, git, projects, terminal, authAccess, peerLinks, files, diagnostics, providerAuth, providerInstall, acpRegistry, sourceControl, agentSessions, pullRequests, preview, device, homeWidgets, issues, workspace, workflows)
         client.ts               RpcClient: typed call/stream over RpcConnection using the registry
       auth/
         credentialStore.ts      CredentialStore seam + memoryCredentialStore + fileCredentialStore
@@ -278,8 +279,8 @@ proposed-design:
     sign-in flows, MCP OAuth, forks and merge-backs, delegated tasks, settings
     mutation, a project's tracked folders and task folders, durable workflows,
     linked environments' threads and pairing, MCP server sign-in and agent
-    feedback. Commands that the server accepts only from itself are not client
-    surface.
+    feedback, Home Screen widget updates, and pasted secret storage. Commands that
+    the server accepts only from itself are not client surface.
 
     A registry entry checks locally the scope the target build requires for its
     method and payload. When the target build adds a scope rule to a method that

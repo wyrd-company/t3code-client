@@ -7,6 +7,8 @@ import { NonNegativeInt } from "../../schemas/common.ts";
 import {
   PullRequestActionInput,
   PullRequestActivity,
+  PullRequestArtifacts,
+  PullRequestArtifactsInput,
   PullRequestChangeBreakdown,
   PullRequestChecks,
   PullRequestCommentInput,
@@ -91,9 +93,17 @@ export const pullRequestsMethods = {
     stream: false,
     scope: "orchestration:read",
   }),
+  /** Resolves the host account or the account for a repository owner. Requires `orchestration:read`. */
   "pullRequests.routingIdentity": defineMethod({
     payload: PullRequestRoutingIdentityInput,
     success: PullRequestRoutingIdentityResult,
+    stream: false,
+    scope: "orchestration:read",
+  }),
+  /** Reads one page of GitHub PR artifacts or the HTML for a specific revision. Requires `orchestration:read`. */
+  "pullRequests.artifacts": defineMethod({
+    payload: PullRequestArtifactsInput,
+    success: PullRequestArtifacts,
     stream: false,
     scope: "orchestration:read",
   }),

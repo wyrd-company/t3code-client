@@ -7,8 +7,10 @@ import { AgentMcpServers, AgentToolsList, AgentToolsListInput } from "../../sche
 import {
   McpGatewayServerInput,
   McpGatewayServers,
+  McpGatewayServersInput,
   McpGatewaySignInCompleteInput,
   McpGatewaySignInStartResult,
+  McpGatewaySignOutInput,
   McpServerIcons,
 } from "../../schemas/mcpGateway.ts";
 import { ProviderMcpSignInCompleteResult } from "../../schemas/providerMcpSignIn.ts";
@@ -29,9 +31,9 @@ export const agentToolsMethods = {
     stream: false,
     scope: "providers:manage",
   }),
-  /** Reads the environment's MCP gateway status and configured servers. */
+  /** Reads gateway status and servers from the environment or a project. Requires `orchestration:read`. */
   "mcpGateway.servers": defineMethod({
-    payload: z.looseObject({}),
+    payload: McpGatewayServersInput,
     success: McpGatewayServers,
     stream: false,
     scope: "orchestration:read",
@@ -44,7 +46,7 @@ export const agentToolsMethods = {
     scope: "orchestration:read",
   }),
   /**
-   * Starts an OAuth flow for an environment MCP server. T3 contacts that server and its
+   * Starts an OAuth flow for an environment or project MCP server. T3 contacts that server and its
    * authorization provider, then returns a browser approval URL. Requires `providers:manage`.
    */
   "mcpGateway.signIn.start": defineMethod({
@@ -64,10 +66,11 @@ export const agentToolsMethods = {
     scope: "providers:manage",
   }),
   /**
-   * Clears the gateway's stored credential and ends active relays to this MCP server. Requires `providers:manage`.
+   * Clears the gateway's stored credential and ends active relays. With `removingFrom`,
+   * keeps a credential shared by other configurations. Requires `providers:manage`.
    */
   "mcpGateway.signOut": defineMethod({
-    payload: McpGatewayServerInput,
+    payload: McpGatewaySignOutInput,
     success: VoidSuccess,
     stream: false,
     scope: "providers:manage",

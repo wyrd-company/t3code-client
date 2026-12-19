@@ -12,6 +12,7 @@ import { terminalMethods } from "./methods/terminal.ts";
 import { authAccessMethods } from "./methods/authAccess.ts";
 import { peerLinksMethods } from "./methods/peerLinks.ts";
 import { guestShareMethods } from "./methods/guestShare.ts";
+import { homeWidgetsMethods } from "./methods/homeWidgets.ts";
 import { mcpAppsMethods } from "./methods/mcpApps.ts";
 import { deviceMethods } from "./methods/device.ts";
 import { previewMethods } from "./methods/preview.ts";
@@ -42,6 +43,7 @@ export type RpcMethods = typeof orchestrationMethods &
   typeof authAccessMethods &
   typeof peerLinksMethods &
   typeof guestShareMethods &
+  typeof homeWidgetsMethods &
   typeof mcpAppsMethods &
   typeof previewMethods &
   typeof deviceMethods &
@@ -69,6 +71,7 @@ export const rpcMethods: RpcMethods = {
   ...authAccessMethods,
   ...peerLinksMethods,
   ...guestShareMethods,
+  ...homeWidgetsMethods,
   ...mcpAppsMethods,
   ...previewMethods,
   ...deviceMethods,

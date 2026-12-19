@@ -10,11 +10,75 @@ relationships:
 
 # Shared types and constants (2)
 
+<a name="ORCHESTRATION_PROTOCOL_VERSION"></a>
+
+## ORCHESTRATION\_PROTOCOL\_VERSION
+
+The orchestration wire protocol this client speaks; the server refuses others.
+
+**Kind**: global constant  
+<a name="ORCHESTRATION_PROTOCOL_QUERY_PARAM"></a>
+
+## ORCHESTRATION\_PROTOCOL\_QUERY\_PARAM
+
+Query parameter on the `/ws` upgrade that names the protocol.
+
+**Kind**: global constant  
+<a name="ORCHESTRATION_PROTOCOL_HEADER"></a>
+
+## ORCHESTRATION\_PROTOCOL\_HEADER
+
+Header on orchestration HTTP routes that names the protocol.
+
+**Kind**: global constant  
+<a name="CLIENT_CAPABILITIES_QUERY_PARAM"></a>
+
+## CLIENT\_CAPABILITIES\_QUERY\_PARAM
+
+Query parameter on the `/ws` upgrade that lists the wire shapes a client understands, comma-separated.
+
+**Kind**: global constant  
+<a name="SETTINGS_SECRET_REFERENCES_CAPABILITY"></a>
+
+## SETTINGS\_SECRET\_REFERENCES\_CAPABILITY
+
+Secret settings fields may hold a secret provider reference in place of a
+string. A client that omits it sees a reference as a saved, redacted secret.
+
+**Kind**: global constant  
 <a name="HTTP_USAGE_LIMIT_SOURCES_CAPABILITY"></a>
 
 ## HTTP\_USAGE\_LIMIT\_SOURCES\_CAPABILITY
 
 Usage limit sources may be of kind `http`, not only `cliproxy`; without it they are left out.
+
+**Kind**: global constant  
+<a name="McpGatewayServersInput"></a>
+
+## McpGatewayServersInput
+
+With a project id, reads that project's own servers.
+
+**Kind**: global constant  
+<a name="McpGatewayServers"></a>
+
+## McpGatewayServers
+
+A scoped response echoes the project id. Older servers may return the environment's servers.
+
+**Kind**: global constant  
+<a name="IssueSummariesInput"></a>
+
+## IssueSummariesInput
+
+One bounded batch of issue keys from the same tracker project. Unresolved keys are omitted.
+
+**Kind**: global constant  
+<a name="IssueSummary"></a>
+
+## IssueSummary
+
+One row of a listing. Carries everything a list needs and nothing a detail needs.
 
 **Kind**: global constant  
 <a name="OrchestrationProjectShell"></a>

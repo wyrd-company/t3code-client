@@ -25,6 +25,13 @@ export const McpGatewayServer = z.looseObject({
 });
 export type McpGatewayServer = z.infer<typeof McpGatewayServer>;
 
+/** With a project id, reads that project's own servers. */
+export const McpGatewayServersInput = z.looseObject({
+  projectId: ProjectId.optional(),
+});
+export type McpGatewayServersInput = z.infer<typeof McpGatewayServersInput>;
+
+/** A scoped response echoes the project id. Older servers may return the environment's servers. */
 export const McpGatewayServers = z.looseObject({
   enabled: z.boolean(),
   servers: z.array(McpGatewayServer),
@@ -35,8 +42,17 @@ export type McpGatewayServers = z.infer<typeof McpGatewayServers>;
 export const McpServerIcons = z.looseObject({ icons: z.record(McpServerName, z.string()) });
 export type McpServerIcons = z.infer<typeof McpServerIcons>;
 
-export const McpGatewayServerInput = z.looseObject({ server: McpServerName });
+export const McpGatewayServerInput = z.looseObject({
+  server: McpServerName,
+  projectId: ProjectId.optional(),
+});
 export type McpGatewayServerInput = z.infer<typeof McpGatewayServerInput>;
+
+export const McpGatewaySignOutInput = McpGatewayServerInput.extend({
+  /** When removing a configuration, keep grants shared by other configurations. Use null for the environment. */
+  removingFrom: ProjectId.nullable().optional(),
+});
+export type McpGatewaySignOutInput = z.infer<typeof McpGatewaySignOutInput>;
 
 export const McpGatewaySignInStartResult = z.looseObject({ authorizationUrl: SignInUrl });
 export type McpGatewaySignInStartResult = z.infer<typeof McpGatewaySignInStartResult>;
