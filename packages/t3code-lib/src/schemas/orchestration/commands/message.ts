@@ -144,6 +144,8 @@ export const QueuedMessagePromoteToSteerCommand = z.looseObject({
   ...stamped,
   queuedRunId: RunId,
   targetRunId: RunId,
+  /** Only promote when the queued message can steer the active turn as it is. */
+  unattended: z.boolean().optional(),
 });
 export const QueueResumeCommand = z.looseObject({ type: z.literal("queue.resume"), ...stamped });
 /**
@@ -182,6 +184,8 @@ export const RuntimeRequestRespondCommand = z.looseObject({
   /** Text for the agent with a `decline`, when the request's capability has `supportsFeedback`. */
   feedback: z.string().optional(),
   answers: ProviderUserInputAnswers.optional(),
+  /** Used when a message-mode answer starts a turn on an idle thread. */
+  modelSelection: ModelSelection.optional(),
   attachmentsByQuestionId: UserInputAttachmentsInput.optional(),
   /** Stock WebSocket clients are stamped as user by the server. */
   createdBy: OrchestrationV2Actor.optional(),

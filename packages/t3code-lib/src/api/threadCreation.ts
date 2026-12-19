@@ -12,9 +12,8 @@ import type {
   ProviderInteractionMode,
   RuntimeMode,
 } from "../schemas/orchestration/model.ts";
-import type { OrchestrationV2ThreadLaunchWorkspaceStrategy } from "../schemas/orchestration/runs.ts";
 import type { OrchestrationV2ThreadLaunchInput } from "../schemas/orchestration/stream.ts";
-import type { ThreadGroupInput } from "../schemas/orchestration/thread.ts";
+import type { ThreadGroup, ThreadGroupInput } from "../schemas/orchestration/thread.ts";
 import type { CommandDispatcher } from "./dispatch.ts";
 import { creationFields } from "./threadTurnStart.ts";
 import type { CreationOrigin } from "./turns.ts";
@@ -30,7 +29,7 @@ export interface ThreadCreateInput {
   readonly branch?: string | null;
   readonly worktreePath?: string | null;
   readonly toolOverrides?: ThreadToolOverrides;
-  readonly group?: ThreadGroupInput;
+  readonly group?: ThreadGroup;
   readonly origin?: CreationOrigin;
 }
 
@@ -45,10 +44,10 @@ export interface ThreadLaunchInput {
   readonly modelSelection: ModelSelection;
   readonly runtimeMode?: RuntimeMode;
   readonly interactionMode?: ProviderInteractionMode;
-  /** `root`, an existing worktree, or a new worktree from a base ref. */
-  readonly workspace: OrchestrationV2ThreadLaunchWorkspaceStrategy;
+  /** `root`, an existing worktree, or a new worktree whose base the server can resolve. */
+  readonly workspace: OrchestrationV2ThreadLaunchInput["workspaceStrategy"];
   /** Applied to a new thread when thread groups are enabled. */
-  readonly group?: ThreadGroupInput;
+  readonly group?: ThreadGroup;
   readonly initialMessage?: {
     readonly text: string;
     readonly context?: OrchestrationMessageContext;
@@ -58,6 +57,11 @@ export interface ThreadLaunchInput {
 }
 
 type IdSource = Pick<CommandDispatcher, "newCommandId" | "newMessageId">;
+
+/** An unknown received icon decodes as null. The wire input expects it omitted. */
+export function threadGroupInput({ icon, ...group }: ThreadGroup): ThreadGroupInput {
+  return icon == null ? group : { ...group, icon };
+}
 
 export function threadCreateCommand(
   ids: IdSource,
@@ -77,7 +81,7 @@ export function threadCreateCommand(
     branch: input.branch ?? null,
     worktreePath: input.worktreePath ?? null,
     ...(input.toolOverrides === undefined ? {} : { toolOverrides: input.toolOverrides }),
-    ...(input.group === undefined ? {} : { group: input.group }),
+    ...(input.group === undefined ? {} : { group: threadGroupInput(input.group) }),
   };
 }
 
@@ -85,13 +89,14 @@ export function threadLaunchPayload(
   ids: IdSource,
   input: ThreadLaunchInput,
 ): OrchestrationV2ThreadLaunchInput {
-  const { workspace, initialMessage, runtimeMode, interactionMode, ...rest } = input;
+  const { workspace, initialMessage, runtimeMode, interactionMode, group, ...rest } = input;
   return {
     ...rest,
     commandId: ids.newCommandId(),
     runtimeMode: runtimeMode ?? "full-access",
     interactionMode: interactionMode ?? "default",
     workspaceStrategy: workspace,
+    ...(group === undefined ? {} : { group: threadGroupInput(group) }),
     ...(initialMessage === undefined
       ? {}
       : {

@@ -3,7 +3,7 @@
 //   implements: library
 // ---
 /** The app-level thread record of `orchestrationV2.ts`: `OrchestrationV2AppThread` and its parts. */
-import { ReceivedProjectIcon } from "../projects.ts";
+import { ProjectIconOverride, ReceivedProjectIcon } from "../projects.ts";
 import { ThreadIssueLink } from "../threadIssues.ts";
 import { z } from "zod";
 import { ThreadToolOverrides } from "../agentTools.ts";
@@ -120,6 +120,7 @@ export type LastThreadTitleRegeneration = z.infer<typeof LastThreadTitleRegenera
 export const ThreadGroupInput = z.looseObject({
   id: TrimmedNonEmptyString.max(64).regex(/^[a-zA-Z0-9_-]+$/u),
   name: TrimmedNonEmptyString.max(80).regex(/^[^\p{Cc}]+$/u),
+  icon: ProjectIconOverride.optional(),
 });
 export type ThreadGroupInput = z.infer<typeof ThreadGroupInput>;
 export const ThreadGroup = ThreadGroupInput.extend({ icon: ReceivedProjectIcon.optional() });

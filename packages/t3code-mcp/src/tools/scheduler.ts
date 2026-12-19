@@ -8,6 +8,8 @@ import { defineTool } from "../tool.ts";
 
 const id = schemas.common.ScheduledTaskId;
 const taskInput = z.strictObject({ id });
+const [root, existingWorktree, worktree] =
+  schemas.scheduledTask.ScheduledTaskUpsertInput.shape.workspaceStrategy.options;
 const configuration = schemas.scheduledTask.ScheduledTaskUpsertInput.pick({
   projectId: true,
   threadId: true,
@@ -16,6 +18,14 @@ const configuration = schemas.scheduledTask.ScheduledTaskUpsertInput.pick({
   runtimeMode: true,
   interactionMode: true,
 })
+  .extend({
+    // Keep the existing tool's advertised workspace choices as the library adds launch fields.
+    workspaceStrategy: z.discriminatedUnion("type", [
+      root,
+      existingWorktree,
+      worktree.omit({ discoveredOptional: true }),
+    ]),
+  })
   .partial()
   .strict()
   .refine((value) => Object.values(value).some((v) => v !== undefined), {

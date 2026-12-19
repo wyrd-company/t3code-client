@@ -23,6 +23,7 @@ let scopes: readonly string[] | undefined;
 let stored: Omit<typeof intervalTask, "threadId" | "projectId"> & {
   threadId: string | null;
   projectId: string;
+  sendMode?: string;
 };
 let reads: unknown[];
 let writes: unknown[];
@@ -119,6 +120,17 @@ it("keeps omitted targets and checks no thread when a patch clears its binding",
     target,
     { projectId: "project-other", threadId: null },
   ]);
+});
+
+it("writes explicit send modes and leaves stored modes to the server", async () => {
+  stored = { ...stored, sendMode: "sample_future_mode" };
+  await api.update(id, { title: "Sample renamed" });
+  expect(writes[0]).not.toHaveProperty("sendMode");
+  await expect(api.update(id, { sendMode: "auto" })).resolves.toMatchObject({ sendMode: "auto" });
+  expect(writes[1]).toMatchObject({ sendMode: "auto" });
+  expect(ScheduledTaskUpsertInput.shape.sendMode.safeParse("sample_future_mode").success).toBe(
+    false,
+  );
 });
 
 it("propagates denied and missing-thread reads without a save", async () => {

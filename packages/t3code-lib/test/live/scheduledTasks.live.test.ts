@@ -64,9 +64,15 @@ describe.skipIf(!baseUrl || !token)("live scheduled tasks", () => {
         title: "Sample interval",
         schedule: { type: "fixed_time", timeOfDay: "03:15", weekdays: [0] },
         creationSource: "mcp",
+        sendMode: "auto",
       });
       try {
-        expect(created).toMatchObject({ enabled: false, runCount: 0, lastRunStatus: "never" });
+        expect(created).toMatchObject({
+          enabled: false,
+          runCount: 0,
+          lastRunStatus: "never",
+          sendMode: "auto",
+        });
         expect(created.webhook).toBeUndefined();
         await expect(client.scheduledTasks.get(created.id)).resolves.toMatchObject({
           id: created.id,
@@ -80,7 +86,11 @@ describe.skipIf(!baseUrl || !token)("live scheduled tasks", () => {
           schedule: { type: "fixed_time", timeOfDay: "03:15", weekdays: [0] },
           creationSource: "mcp",
           runtimeMode: "approval-required",
+          sendMode: "auto",
         });
+        await expect(
+          client.scheduledTasks.update(created.id, { sendMode: "queue" }),
+        ).resolves.toMatchObject({ sendMode: "queue" });
 
         const controller = new AbortController();
         for await (const item of client.scheduledTasks.watch({ signal: controller.signal })) {

@@ -1834,12 +1834,19 @@ update(projectId: ProjectId, patch: ProjectMetaUpdate, signal?: AbortSignal): Pr
 
 ### projectsApi.delete()
 
-Resolves when the project is gone, including when it never existed.
+Delete the project and, with force, its threads. Requires orchestration:operate.
+Resolves when the project is already gone.
+Pass the confirmed thread IDs and their shell snapshot sequence together to
+guard against deleting an unconfirmed thread that changed after the snapshot.
 
 ```ts
 async delete(
     projectId: ProjectId,
-    options: { readonly force?: boolean } = {},
+    options: {
+      readonly force?: boolean;
+      readonly expectedThreadIds?: readonly ThreadId[];
+      readonly snapshotSequence?: number;
+    } = {},
     signal?: AbortSignal,
   ): Promise<void>;
 ```
@@ -2154,7 +2161,8 @@ async ensure(
 
 ### threadsApi.launch()
 
-Creates the thread, prepares its workspace, and starts the first run when a message is given.
+Requires orchestration:operate. Creates the thread, prepares its workspace, and starts the
+first run when given a message. Worktree preparation can create Git branches and checkouts.
 
 ```ts
 launch(
@@ -2168,7 +2176,8 @@ launch(
 
 ### threadsApi.update()
 
-Update thread metadata.
+Update thread metadata. Requires orchestration:operate.
+A continuation can queue a message or interrupt and resume the active run with the workspace change.
 
 ```ts
 async update(threadId: ThreadId, patch: ThreadMetaUpdate, signal?: AbortSignal): Promise<void>;
@@ -2243,13 +2252,14 @@ async setTag(
 
 Join a group or pass null to leave it. Pass expectedGroup to guard the edit against current
 membership, or null to require no group. Requires orchestration:operate and thread groups on.
+An unknown icon from a read is omitted on the wire. Supply a known icon to set it.
 When all unsettled group members are asleep, joining can snooze the thread too.
 
 ```ts
 async setGroup(
     threadId: ThreadId,
-    group: ThreadGroupInput | null,
-    { expectedGroup }: { readonly expectedGroup?: ThreadGroupInput | null } = {},
+    group: ThreadGroup | null,
+    { expectedGroup }: { readonly expectedGroup?: ThreadGroup | null } = {},
     signal?: AbortSignal,
   ): Promise<void>;
 ```
@@ -2425,7 +2435,8 @@ async respondToApproval(input: ApprovalResponseInput, signal?: AbortSignal): Pro
 
 ### threadsApi.respondToUserInput()
 
-Answer a pending user-input request.
+Answer a pending user-input request. Requires orchestration:operate.
+A message-mode answer can start a run on an idle thread, using modelSelection when supplied.
 
 ```ts
 async respondToUserInput(input: UserInputResponseInput, signal?: AbortSignal): Promise<void>;
@@ -3518,6 +3529,8 @@ Create a task, or replace one by `id`, with the server's upsert semantics.
 Requires `orchestration:operate`. A `gateScript` runs before each timed occurrence and must exit zero for it to proceed.
 Check `environment.capabilities.scheduledTaskGateScripts` first. Older servers without this capability ignore the gate and proceed with timed runs.
 Omit the script to keep the stored one, or pass null to clear it. Manual runs and webhook deliveries bypass the gate.
+For a task that continues a thread, sendMode "auto" allows a later delivery to steer an eligible active run.
+Omit sendMode to keep the stored mode or default to "queue" for a new task.
 
 ```ts
 async upsert(input: ScheduledTaskUpsertInput, signal?: AbortSignal): Promise<ScheduledTask>;
@@ -3531,6 +3544,7 @@ async upsert(input: ScheduledTaskUpsertInput, signal?: AbortSignal): Promise<Sch
 Change the given properties of an existing task and keep the rest. This
 reads the task and then saves it with `requireExisting: true`; a task
 deleted in between fails, and a concurrent edit can be overwritten. Pass null to clear a gate.
+Requires orchestration:read and orchestration:operate. Pass sendMode to change future delivery to a continuing thread.
 
 ```ts
 async update(

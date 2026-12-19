@@ -97,6 +97,10 @@ and their approval state. With `terminal:operate`, pass
 approval names the `kind` (`create` or `remove`) and the exact `command`
 text the user approved. Set `command` to `null` to withdraw approval.
 
+### Remove a project and its threads
+
+`projects.delete` with `force: true` deletes the project's threads. It requires `orchestration:operate`. On stock 0.1.17, pass both `expectedThreadIds` from the confirmed list and that shell read's `snapshotSequence` to make the server refuse when an unconfirmed thread has changed since the read. Upon refusal, refresh the list and confirm it again before deleting. Older stock servers ignore these fields.
+
 ## Voice
 
 The `voice.*` routes transcribe on the server machine with a local speech model,

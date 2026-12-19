@@ -42,7 +42,8 @@ async ensure(
 
 ### threadsApi.launch()
 
-Creates the thread, prepares its workspace, and starts the first run when a message is given.
+Requires orchestration:operate. Creates the thread, prepares its workspace, and starts the
+first run when given a message. Worktree preparation can create Git branches and checkouts.
 
 ```ts
 launch(
@@ -56,7 +57,8 @@ launch(
 
 ### threadsApi.update()
 
-Update thread metadata.
+Update thread metadata. Requires orchestration:operate.
+A continuation can queue a message or interrupt and resume the active run with the workspace change.
 
 ```ts
 async update(threadId: ThreadId, patch: ThreadMetaUpdate, signal?: AbortSignal): Promise<void>;
@@ -131,13 +133,14 @@ async setTag(
 
 Join a group or pass null to leave it. Pass expectedGroup to guard the edit against current
 membership, or null to require no group. Requires orchestration:operate and thread groups on.
+An unknown icon from a read is omitted on the wire. Supply a known icon to set it.
 When all unsettled group members are asleep, joining can snooze the thread too.
 
 ```ts
 async setGroup(
     threadId: ThreadId,
-    group: ThreadGroupInput | null,
-    { expectedGroup }: { readonly expectedGroup?: ThreadGroupInput | null } = {},
+    group: ThreadGroup | null,
+    { expectedGroup }: { readonly expectedGroup?: ThreadGroup | null } = {},
     signal?: AbortSignal,
   ): Promise<void>;
 ```

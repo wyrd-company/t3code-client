@@ -81,6 +81,15 @@ it("initializes and lists tools through the built executable, then exits on pipe
       "threadId",
       "workspaceStrategy",
     ]);
+    const { properties } = configuration as {
+      properties: { workspaceStrategy: { oneOf: { properties: { type: { const: string } } }[] } };
+    };
+    const worktree = properties.workspaceStrategy.oneOf.find(
+      (variant) => variant.properties.type.const === "worktree",
+    );
+    expect(worktree).toMatchObject({ required: ["type", "baseRef"] });
+    expect(worktree).not.toHaveProperty("properties.discoveredOptional");
+    expect(worktree).not.toHaveProperty("properties.plainProjectBaseRef");
   } finally {
     await client.close();
   }

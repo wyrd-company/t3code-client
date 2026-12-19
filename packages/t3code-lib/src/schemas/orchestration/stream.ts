@@ -29,7 +29,7 @@ import {
   RuntimeMode,
 } from "./model.ts";
 import { OrchestrationV2ThreadProjection } from "./projection.ts";
-import { OrchestrationV2ThreadLaunchWorkspaceStrategy } from "./runs.ts";
+import { OrchestrationV2LaunchWorkspaceInput } from "./workspaceStrategy.ts";
 import { OrchestrationV2ThreadShell } from "./shell.ts";
 import { ThreadGroupInput } from "./thread.ts";
 import { OrchestrationV2ThreadTextDelta, withThreadIdTable } from "./threadWire.ts";
@@ -147,7 +147,7 @@ export const OrchestrationV2ThreadLaunchInput = z.looseObject({
   modelSelection: ModelSelection,
   runtimeMode: RuntimeMode,
   interactionMode: ProviderInteractionMode,
-  workspaceStrategy: OrchestrationV2ThreadLaunchWorkspaceStrategy,
+  workspaceStrategy: OrchestrationV2LaunchWorkspaceInput,
   /** Applied to a newly launched thread when thread groups are enabled. */
   group: ThreadGroupInput.optional(),
   initialMessage: z

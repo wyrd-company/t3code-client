@@ -72,7 +72,11 @@ export const WorktreeSetupSnapshot = z.looseObject({
   sequence: NonNegativeInt,
 });
 export type WorktreeSetupSnapshot = z.infer<typeof WorktreeSetupSnapshot>;
-export const WorktreeSetupSubscribeInput = z.looseObject({ threadId: ThreadId });
+export const WorktreeSetupSubscribeInput = z.looseObject({
+  threadId: ThreadId,
+  /** Include the check-project stage when the server resolves a worktree base. */
+  includeProjectCheck: z.boolean().optional(),
+});
 export type WorktreeSetupSubscribeInput = z.infer<typeof WorktreeSetupSubscribeInput>;
 export const WorktreeSetupStreamEvent = WorktreeSetupSnapshot.nullable();
 export type WorktreeSetupStreamEvent = z.infer<typeof WorktreeSetupStreamEvent>;
