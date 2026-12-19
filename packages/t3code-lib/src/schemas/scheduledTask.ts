@@ -66,7 +66,7 @@ export type ScheduledTaskWebhookEndpoint = z.infer<typeof ScheduledTaskWebhookEn
 export const ScheduledTaskWebhookAccepted = z.looseObject({ deliveryId: TrimmedNonEmptyString });
 export type ScheduledTaskWebhookAccepted = z.infer<typeof ScheduledTaskWebhookAccepted>;
 
-export const ScheduledTaskSendMode = z.enum(["queue", "auto"]);
+export const ScheduledTaskSendMode = forwardCompatibleLiteral(["queue", "auto"]);
 export type ScheduledTaskSendMode = z.infer<typeof ScheduledTaskSendMode>;
 
 export const ScheduledTask = z.looseObject({
