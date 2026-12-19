@@ -66,7 +66,7 @@ export const schedulerTools = [
   ),
   defineTool(
     "scheduled_task_configuration",
-    "Read the full task execution configuration, including the gateScript for timed occurrences when configured, last-run error and schedule diagnostics. Endpoint visibility follows credential scopes. Use stock tools for basic schedule CRUD.",
+    "Read the full task execution configuration, including the gateScript for timed occurrences when configured, last-run error and schedule diagnostics. A succeeded lastRunStatus can report lastRunQueued or lastRunInProgress while delivery is pending. Endpoint visibility follows credential scopes. Use native schedule_task for sendMode or basic schedule CRUD.",
     taskInput,
     async ({ id }, client, signal) => {
       const task = await client.scheduledTasks.get(id, signal);

@@ -148,6 +148,8 @@ with that pid and port that any thread or terminal owns.
 
 `scheduled_task_configuration` returns the stored `gateScript` when a timed gate is configured and omits the field after an operator clears it. Timed occurrences use the gate. Manual runs and webhook deliveries bypass it.
 
+When `lastRunStatus` is `succeeded`, check `lastRunQueued` to see whether the accepted send is waiting and `lastRunInProgress` to see whether its outcome is still pending. Both can be true while it waits. The tool returns the stored status and the flags as separate fields. Use native `schedule_task` to set `sendMode` for a continuing thread.
+
 `configure_scheduled_task` accepts execution fields only. Trigger configuration
 and ordinary schedule CRUD/run-now remain in stock tools. Omitted update values
 remain unchanged; null and empty lists retain their distinct clearing meanings.

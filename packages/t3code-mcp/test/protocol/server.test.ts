@@ -7,6 +7,7 @@ import { afterEach, expect, it, vi } from "vite-plus/test";
 import { closeProtocolFixtures, protocolFixture as fixture } from "../support/protocolFixture.ts";
 import { toolNames } from "../../src/tools/index.ts";
 import { at, makeProjection } from "../../../t3code-lib/test/support/threadFixtures.ts";
+import { intervalTask } from "../../../t3code-lib/test/support/scheduledTaskFixtures.ts";
 
 afterEach(closeProtocolFixtures);
 
@@ -182,6 +183,23 @@ it("preserves unpriced token counts and physical source identities in usage summ
   });
 });
 
+it("returns the stored schedule status and both delivery flags through MCP", async () => {
+  const { client, upstream } = await fixture();
+  const task = schemas.scheduledTask.ScheduledTask.parse({
+    ...intervalTask,
+    lastRunStatus: "succeeded",
+    lastRunQueued: true,
+    lastRunInProgress: true,
+  });
+  vi.spyOn(upstream.scheduledTasks, "get").mockResolvedValue(task);
+  const result = await client.callTool({
+    name: "scheduled_task_configuration",
+    arguments: { id: task.id },
+  });
+  expect(result.isError).toBeFalsy();
+  expect(result.structuredContent).toEqual(task);
+});
+
 it("forwards scheduler execution patches without absent fields and rotates before reading endpoint", async () => {
   const { client, upstream } = await fixture();
   const update = vi
@@ -272,6 +290,7 @@ it("rejects empty execution changes and invalid diff ranges before acquiring a c
     ["configure_scheduled_task", { id: "sample-task", configuration: {} }],
     ["configure_scheduled_task", { id: "sample-task", configuration: { enabled: true } }],
     ["configure_scheduled_task", { id: "sample-task", configuration: { gateScript: "exit 0" } }],
+    ["configure_scheduled_task", { id: "sample-task", configuration: { sendMode: "auto" } }],
     ["thread_diff", { threadId: "sample-thread", range: { fromTurnCount: 2, toTurnCount: 1 } }],
   ] as const) {
     const result = await client.callTool({ name, arguments: args });
