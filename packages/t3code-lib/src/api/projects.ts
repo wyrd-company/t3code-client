@@ -13,7 +13,7 @@ import { callRoute } from "../http/client.ts";
 import { httpRoutes } from "../http/registry.ts";
 import type { RpcClient } from "../rpc/client.ts";
 import type { RpcMethods } from "../rpc/registry.ts";
-import type { ProjectId } from "../schemas/common.ts";
+import type { ProjectId, ThreadId } from "../schemas/common.ts";
 import type { ModelSelection } from "../schemas/orchestration/model.ts";
 import type { OrchestrationProjectShell } from "../schemas/orchestration/shell.ts";
 import type {
@@ -252,10 +252,19 @@ export class ProjectsApi {
     );
   }
 
-  /** Resolves when the project is gone, including when it never existed. */
+  /**
+   * Delete the project and, with force, its threads. Requires orchestration:operate.
+   * Resolves when the project is already gone.
+   * Pass the confirmed thread IDs and their shell snapshot sequence together to
+   * guard against deleting an unconfirmed thread that changed after the snapshot.
+   */
   async delete(
     projectId: ProjectId,
-    options: { readonly force?: boolean } = {},
+    options: {
+      readonly force?: boolean;
+      readonly expectedThreadIds?: readonly ThreadId[];
+      readonly snapshotSequence?: number;
+    } = {},
     signal?: AbortSignal,
   ): Promise<void> {
     try {
@@ -266,6 +275,12 @@ export class ProjectsApi {
           commandId: this.dispatcher.newCommandId(),
           projectId,
           ...(options.force === undefined ? {} : { force: options.force }),
+          ...(options.expectedThreadIds === undefined
+            ? {}
+            : { expectedThreadIds: [...options.expectedThreadIds] }),
+          ...(options.snapshotSequence === undefined
+            ? {}
+            : { snapshotSequence: options.snapshotSequence }),
         },
         signal,
       );

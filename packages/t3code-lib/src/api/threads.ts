@@ -34,7 +34,7 @@ import type {
   DispatchResult,
   OrchestrationV2ThreadLaunchResult,
 } from "../schemas/orchestration/stream.ts";
-import type { ThreadGroupInput } from "../schemas/orchestration/thread.ts";
+import type { ThreadGroup } from "../schemas/orchestration/thread.ts";
 import type { OrchestrationV2ForceStopThreadResult } from "../schemas/orchestration/threadForceStop.ts";
 import type { HttpTransport } from "../transport/http.ts";
 import { watchCommandOutput, type WatchCommandOutputOptions } from "./commandOutput.ts";
@@ -50,6 +50,7 @@ import {
 } from "./threadCommands.ts";
 import {
   threadCreateCommand,
+  threadGroupInput,
   threadLaunchPayload,
   type ThreadCreateInput,
   type ThreadLaunchInput,
@@ -355,7 +356,10 @@ export class ThreadsApi {
     return (await this.get(input.threadId, signal)) ?? this.create(input, signal);
   }
 
-  /** Creates the thread, prepares its workspace, and starts the first run when a message is given. */
+  /**
+   * Requires orchestration:operate. Creates the thread, prepares its workspace, and starts the
+   * first run when given a message. Worktree preparation can create Git branches and checkouts.
+   */
   launch(
     input: ThreadLaunchInput,
     signal?: AbortSignal,
@@ -367,7 +371,10 @@ export class ThreadsApi {
     );
   }
 
-  /** Update thread metadata. */
+  /**
+   * Update thread metadata. Requires orchestration:operate.
+   * A continuation can queue a message or interrupt and resume the active run with the workspace change.
+   */
   async update(threadId: ThreadId, patch: ThreadMetaUpdate, signal?: AbortSignal): Promise<void> {
     await this.dispatch(
       {
@@ -429,12 +436,13 @@ export class ThreadsApi {
   /**
    * Join a group or pass null to leave it. Pass expectedGroup to guard the edit against current
    * membership, or null to require no group. Requires orchestration:operate and thread groups on.
+   * An unknown icon from a read is omitted on the wire. Supply a known icon to set it.
    * When all unsettled group members are asleep, joining can snooze the thread too.
    */
   async setGroup(
     threadId: ThreadId,
-    group: ThreadGroupInput | null,
-    { expectedGroup }: { readonly expectedGroup?: ThreadGroupInput | null } = {},
+    group: ThreadGroup | null,
+    { expectedGroup }: { readonly expectedGroup?: ThreadGroup | null } = {},
     signal?: AbortSignal,
   ): Promise<void> {
     await this.dispatch(
@@ -442,8 +450,8 @@ export class ThreadsApi {
         type: "thread.group.set",
         commandId: this.dispatcher.newCommandId(),
         threadId,
-        group,
-        expectedGroup,
+        group: group === null ? null : threadGroupInput(group),
+        expectedGroup: expectedGroup == null ? expectedGroup : threadGroupInput(expectedGroup),
       },
       signal,
     );
@@ -563,7 +571,10 @@ export class ThreadsApi {
     await this.dispatch(this.#commands.respondToApproval(input), signal);
   }
 
-  /** Answer a pending user-input request. */
+  /**
+   * Answer a pending user-input request. Requires orchestration:operate.
+   * A message-mode answer can start a run on an idle thread, using modelSelection when supplied.
+   */
   async respondToUserInput(input: UserInputResponseInput, signal?: AbortSignal): Promise<void> {
     await this.dispatch(this.#commands.respondToUserInput(input), signal);
   }

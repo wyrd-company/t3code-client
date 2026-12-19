@@ -215,12 +215,19 @@ update(projectId: ProjectId, patch: ProjectMetaUpdate, signal?: AbortSignal): Pr
 
 ### projectsApi.delete()
 
-Resolves when the project is gone, including when it never existed.
+Delete the project and, with force, its threads. Requires orchestration:operate.
+Resolves when the project is already gone.
+Pass the confirmed thread IDs and their shell snapshot sequence together to
+guard against deleting an unconfirmed thread that changed after the snapshot.
 
 ```ts
 async delete(
     projectId: ProjectId,
-    options: { readonly force?: boolean } = {},
+    options: {
+      readonly force?: boolean;
+      readonly expectedThreadIds?: readonly ThreadId[];
+      readonly snapshotSequence?: number;
+    } = {},
     signal?: AbortSignal,
   ): Promise<void>;
 ```
