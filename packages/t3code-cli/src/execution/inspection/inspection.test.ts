@@ -90,8 +90,10 @@ it("prints the complete environment descriptor and live catalog", async () => {
   expect(text).not.toContain("{");
   expect(text).toContain(`server\tsample-environment\t${environment.serverVersion}\tprotocol 2`);
   expect(text).toContain(`environment\t${environment.environmentId}`);
-  expect(text).toContain("capabilities\t");
-  expect(text).toContain("disabled agentActivityPublishing");
+  const capabilityLine = text.split("\n").find((line) => line.startsWith("capabilities\t"));
+  expect(capabilityLine?.split("\t")[2]?.split(" ")).toEqual(
+    expect.arrayContaining(["disabled", "windowsDrivePaths", "agentActivityPublishing"]),
+  );
   expect(text).not.toContain("user@example.test");
   for (const provider of config.providers) {
     expect(text).toContain(`provider\t${provider.instanceId}\t${provider.driver}\t`);
