@@ -66,8 +66,8 @@ it("types commands, shortcuts and recursive when nodes", () => {
 });
 
 it("lists the static commands of the pinned server, effort commands included", () => {
-  expect(STATIC_KEYBINDING_COMMANDS).toHaveLength(94);
-  expect(new Set(STATIC_KEYBINDING_COMMANDS).size).toBe(94);
+  expect(STATIC_KEYBINDING_COMMANDS).toHaveLength(99);
+  expect(new Set(STATIC_KEYBINDING_COMMANDS).size).toBe(99);
   expect(STATIC_KEYBINDING_COMMANDS).toEqual(
     expect.arrayContaining([
       "composer.increaseEffort",
@@ -83,7 +83,7 @@ it("lists the static commands of the pinned server, effort commands included", (
 });
 
 it("decodes the fixture rules unchanged", () => {
-  expect(config.keybindings).toHaveLength(96);
+  expect(config.keybindings).toHaveLength(102);
   expect(ResolvedKeybindingsConfig.parse(config.keybindings)).toEqual(config.keybindings);
 });
 
