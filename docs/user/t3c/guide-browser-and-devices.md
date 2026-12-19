@@ -66,7 +66,11 @@ When the server advertises `htmlPreviewTheme`, keep a `subscribeHtmlPreviewTheme
 
 ```ts
 const theme = { appearance: "dark", colors: { "--sample-background": "#121212" } } as const;
-for await (const item of client.rpc.stream("subscribeHtmlPreviewTheme", { threadId, theme }, { signal })) {
+for await (const item of client.rpc.stream(
+  "subscribeHtmlPreviewTheme",
+  { threadId, theme },
+  { signal },
+)) {
   if (item.kind === "item") console.log("Viewer palette registered");
 }
 ```
