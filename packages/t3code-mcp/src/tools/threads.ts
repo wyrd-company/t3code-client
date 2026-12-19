@@ -53,7 +53,7 @@ export const threadTools = [
   ),
   defineTool(
     "thread_status",
-    "Read structured active/latest runs, queued runs, held state, pending request counts and server-derived background work. A background task can report needsUserAction and needsUserActionAt. Queued runs can report explicitQueue: true.",
+    "Read structured active/latest runs, queued runs, held state, pending request counts and server-derived background work. A background task can report its originating runId, needsUserAction and needsUserActionAt. Queued runs can report explicitQueue: true.",
     threadInput,
     ({ threadId }, client, signal) => client.threads.status(threadId, signal),
   ),
