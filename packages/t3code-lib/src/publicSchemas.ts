@@ -110,7 +110,11 @@ export type {
   ServerConfigStreamCompactSnapshotEvent,
   ServerConfigStreamHostPressureUpdatedEvent,
 } from "./schemas/server.ts";
-export type { OrchestrationV2AppThread, ThreadGroup } from "./schemas/orchestration/thread.ts";
+export type {
+  OrchestrationV2AppThread,
+  ThreadGroup,
+  ThreadGroupInput,
+} from "./schemas/orchestration/thread.ts";
 export type {
   OrchestrationV2Run,
   OrchestrationV2RunStatus,

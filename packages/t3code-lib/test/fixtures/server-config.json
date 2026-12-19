@@ -1,15 +1,15 @@
 {
   "environment": {
-    "environmentId": "1a686a82-7db8-4a2e-bf03-ddcc3554600d",
+    "environmentId": "108ccf40-884b-4e3a-bc0f-f2f4196d1e95",
     "label": "sample-environment",
     "platform": {
       "os": "linux",
       "arch": "x64",
       "machine": "desktop"
     },
-    "serverVersion": "0.1.16",
+    "serverVersion": "0.1.17",
     "orchestrationProtocolVersion": 2,
-    "databaseMigration": 135,
+    "databaseMigration": 164,
     "capabilities": {
       "repositoryIdentity": true,
       "connectionProbe": true,
@@ -27,6 +27,7 @@
       "vcsBranchStatus": true,
       "inlineMessageContext": true,
       "requiredWorktreeBootstrap": true,
+      "worktreeLaunchWithoutBaseRef": true,
       "threadSettlement": true,
       "threadAutoSettlement": true,
       "storageCleanup": true,
@@ -34,6 +35,7 @@
       "databaseStorage": true,
       "otlpEndpointCheck": true,
       "textGeneratorUpdates": true,
+      "agentMcpServerUpdates": true,
       "secretSourceCheck": true,
       "projectWorktreeCleanup": true,
       "settledWorktreeCleanup": true,
@@ -73,11 +75,13 @@
       "threadWorkspaceMoves": true,
       "ignoredFileListing": true,
       "ignoredFileSearch": true,
+      "windowsDrivePaths": false,
       "environmentIcon": true,
       "environmentName": true,
       "commandOutputStreaming": true,
       "serverBrowser": true,
       "peerLinks": true,
+      "threadHandoffBlocked": true,
       "threadGroups": true,
       "mcpModeLimitHeader": true,
       "linkFence": true,
@@ -93,6 +97,7 @@
       "oneTimeSchedules": true,
       "freshContext": true,
       "scheduledTaskThreadModes": true,
+      "scheduledTaskSendMode": true,
       "scheduledTaskGateScripts": true,
       "voiceTranscription": true,
       "cloudVoiceTranscription": true,
@@ -103,6 +108,7 @@
       "linkedThreadRefreshes": true,
       "agentFeedback": true,
       "issueLinkedThreads": true,
+      "gitLabIssueSummaries": true,
       "issueTrackerAccounts": true,
       "wsAckWindow": 4
     }
@@ -111,11 +117,12 @@
     "policy": "loopback-browser",
     "bootstrapMethods": ["one-time-token"],
     "sessionMethods": ["browser-session-cookie", "bearer-access-token", "dpop-access-token"],
-    "sessionCookieName": "t3_session_34719_909e08a06678",
+    "sessionCookieName": "t3_session_36773_297318a35c1f",
     "serverUpdateScope": "environment:maintain"
   },
   "cwd": "/srv/sample",
   "hostname": "sample-environment",
+  "homeDirectory": "/home/sample",
   "keybindingsConfigPath": "/home/sample/.t3/userdata/keybindings.json",
   "keybindings": [
     {
@@ -1138,6 +1145,96 @@
       }
     },
     {
+      "command": "composer.decreaseEffort",
+      "shortcut": {
+        "key": ",",
+        "metaKey": false,
+        "ctrlKey": true,
+        "shiftKey": true,
+        "altKey": false,
+        "modKey": false
+      },
+      "whenAst": {
+        "type": "and",
+        "left": {
+          "type": "and",
+          "left": {
+            "type": "not",
+            "node": {
+              "type": "identifier",
+              "name": "terminalFocus"
+            }
+          },
+          "right": {
+            "type": "not",
+            "node": {
+              "type": "identifier",
+              "name": "previewFocus"
+            }
+          }
+        },
+        "right": {
+          "type": "or",
+          "left": {
+            "type": "not",
+            "node": {
+              "type": "identifier",
+              "name": "editableFocus"
+            }
+          },
+          "right": {
+            "type": "identifier",
+            "name": "composerFocus"
+          }
+        }
+      }
+    },
+    {
+      "command": "composer.increaseEffort",
+      "shortcut": {
+        "key": ".",
+        "metaKey": false,
+        "ctrlKey": true,
+        "shiftKey": true,
+        "altKey": false,
+        "modKey": false
+      },
+      "whenAst": {
+        "type": "and",
+        "left": {
+          "type": "and",
+          "left": {
+            "type": "not",
+            "node": {
+              "type": "identifier",
+              "name": "terminalFocus"
+            }
+          },
+          "right": {
+            "type": "not",
+            "node": {
+              "type": "identifier",
+              "name": "previewFocus"
+            }
+          }
+        },
+        "right": {
+          "type": "or",
+          "left": {
+            "type": "not",
+            "node": {
+              "type": "identifier",
+              "name": "editableFocus"
+            }
+          },
+          "right": {
+            "type": "identifier",
+            "name": "composerFocus"
+          }
+        }
+      }
+    },
+    {
       "command": "composer.mode",
       "shortcut": {
         "key": "a",
@@ -1332,6 +1429,36 @@
           "type": "identifier",
           "name": "isMac"
         }
+      }
+    },
+    {
+      "command": "thread.next",
+      "shortcut": {
+        "key": "tab",
+        "metaKey": false,
+        "ctrlKey": true,
+        "shiftKey": false,
+        "altKey": false,
+        "modKey": false
+      },
+      "whenAst": {
+        "type": "identifier",
+        "name": "isDesktop"
+      }
+    },
+    {
+      "command": "thread.previous",
+      "shortcut": {
+        "key": "tab",
+        "metaKey": false,
+        "ctrlKey": true,
+        "shiftKey": true,
+        "altKey": false,
+        "modKey": false
+      },
+      "whenAst": {
+        "type": "identifier",
+        "name": "isDesktop"
       }
     },
     {
@@ -1925,8 +2052,18 @@
         "modKey": true
       },
       "whenAst": {
-        "type": "identifier",
-        "name": "usagePageOpen"
+        "type": "and",
+        "left": {
+          "type": "identifier",
+          "name": "usagePageOpen"
+        },
+        "right": {
+          "type": "not",
+          "node": {
+            "type": "identifier",
+            "name": "isMac"
+          }
+        }
       }
     },
     {
@@ -1940,8 +2077,62 @@
         "modKey": true
       },
       "whenAst": {
-        "type": "identifier",
-        "name": "usagePageOpen"
+        "type": "and",
+        "left": {
+          "type": "identifier",
+          "name": "usagePageOpen"
+        },
+        "right": {
+          "type": "not",
+          "node": {
+            "type": "identifier",
+            "name": "isMac"
+          }
+        }
+      }
+    },
+    {
+      "command": "usage.period.month",
+      "shortcut": {
+        "key": "3",
+        "metaKey": false,
+        "ctrlKey": false,
+        "shiftKey": false,
+        "altKey": true,
+        "modKey": true
+      },
+      "whenAst": {
+        "type": "and",
+        "left": {
+          "type": "identifier",
+          "name": "usagePageOpen"
+        },
+        "right": {
+          "type": "identifier",
+          "name": "isMac"
+        }
+      }
+    },
+    {
+      "command": "usage.period.quarter",
+      "shortcut": {
+        "key": "4",
+        "metaKey": false,
+        "ctrlKey": false,
+        "shiftKey": false,
+        "altKey": true,
+        "modKey": true
+      },
+      "whenAst": {
+        "type": "and",
+        "left": {
+          "type": "identifier",
+          "name": "usagePageOpen"
+        },
+        "right": {
+          "type": "identifier",
+          "name": "isMac"
+        }
       }
     }
   ],
@@ -1956,19 +2147,20 @@
       },
       "showInteractionModeToggle": true,
       "reportsContextWindow": true,
+      "investigatesCheckout": true,
       "setup": {
         "canAuthenticate": true,
         "canInstall": true
       },
       "enabled": true,
       "installed": true,
-      "version": "0.177.3",
+      "version": "0.179.0",
       "status": "ready",
       "auth": {
         "status": "unknown",
         "endpoint": "https://models.example.test"
       },
-      "checkedAt": "2026-12-12T12:31:34.237Z",
+      "checkedAt": "2026-12-19T03:25:24.744Z",
       "models": [
         {
           "slug": "gpt-6.3-astra",
@@ -2010,7 +2202,7 @@
                   },
                   {
                     "id": "persistent",
-                    "label": "persistent"
+                    "label": "Persistent"
                   }
                 ],
                 "currentValue": "low"
@@ -2100,6 +2292,7 @@
           "slug": "gpt-6.2-astra",
           "name": "GPT-6.2-Astra",
           "isCustom": false,
+          "isLegacy": true,
           "capabilities": {
             "optionDescriptors": [
               {
@@ -2220,6 +2413,7 @@
           "slug": "gpt-6.1-sol",
           "name": "GPT-6.1-Sol",
           "isCustom": false,
+          "isLegacy": true,
           "capabilities": {
             "optionDescriptors": [
               {
@@ -2280,6 +2474,7 @@
           "slug": "gpt-6-astra",
           "name": "GPT-6-Astra",
           "isCustom": false,
+          "isLegacy": true,
           "capabilities": {
             "optionDescriptors": [
               {
@@ -2689,7 +2884,7 @@
       "slashCommands": [],
       "skills": [],
       "usageLimits": {
-        "checkedAt": "2026-12-12T12:31:34.237Z",
+        "checkedAt": "2026-12-19T03:25:24.744Z",
         "windows": [],
         "unavailable": {
           "reason": "unsupported"
@@ -2697,12 +2892,12 @@
       },
       "versionAdvisory": {
         "status": "current",
-        "currentVersion": "0.177.3",
-        "latestVersion": "0.177.3",
+        "currentVersion": "0.179.0",
+        "latestVersion": "0.179.0",
         "updateCommand": "npm install -g --prefix /home/sample/.local --allow-scripts=@openai/codex @openai/codex@latest",
         "canUpdate": true,
         "canInstallVersion": true,
-        "checkedAt": "2026-12-12T12:31:34.549Z",
+        "checkedAt": "2026-12-19T03:25:25.184Z",
         "message": null
       },
       "compatibilityAdvisory": {
@@ -2722,13 +2917,14 @@
       },
       "showInteractionModeToggle": true,
       "reportsContextWindow": true,
+      "investigatesCheckout": true,
       "setup": {
         "canAuthenticate": true,
         "canInstall": true
       },
       "enabled": true,
       "installed": true,
-      "version": "2.1.346",
+      "version": "2.1.353",
       "status": "ready",
       "auth": {
         "status": "authenticated",
@@ -2736,7 +2932,7 @@
         "label": "Sample subscription",
         "endpoint": "https://models.example.test"
       },
-      "checkedAt": "2026-12-12T12:31:34.233Z",
+      "checkedAt": "2026-12-19T03:25:24.741Z",
       "models": [
         {
           "slug": "claude-opus-5-5",
@@ -3417,7 +3613,7 @@
       "slashCommands": [],
       "skills": [],
       "usageLimits": {
-        "checkedAt": "2026-12-12T12:31:33.456Z",
+        "checkedAt": "2026-12-19T03:25:24.211Z",
         "windows": [],
         "unavailable": {
           "reason": "unsupported"
@@ -3425,12 +3621,12 @@
       },
       "versionAdvisory": {
         "status": "current",
-        "currentVersion": "2.1.346",
-        "latestVersion": "2.1.346",
+        "currentVersion": "2.1.353",
+        "latestVersion": "2.1.353",
         "updateCommand": "/home/sample/.local/bin/claude update",
         "canUpdate": true,
         "canInstallVersion": false,
-        "checkedAt": "2026-12-12T12:31:34.253Z",
+        "checkedAt": "2026-12-19T03:25:24.797Z",
         "message": null
       },
       "compatibilityAdvisory": {
@@ -3450,6 +3646,7 @@
       },
       "showInteractionModeToggle": true,
       "supportsConversationRollback": true,
+      "investigatesCheckout": false,
       "setup": {
         "canAuthenticate": true,
         "canInstall": false
@@ -3462,7 +3659,7 @@
         "status": "unknown",
         "canLogout": true
       },
-      "checkedAt": "2026-12-12T12:31:34.222Z",
+      "checkedAt": "2026-12-19T03:25:24.719Z",
       "message": "Grok Build is disabled in T3 Code settings.",
       "models": [],
       "slashCommands": [],
@@ -3476,6 +3673,7 @@
         "groupKey": "opencode:instance:opencode"
       },
       "showInteractionModeToggle": false,
+      "investigatesCheckout": false,
       "setup": {
         "canAuthenticate": false,
         "canInstall": false
@@ -3487,13 +3685,13 @@
       "auth": {
         "status": "unknown"
       },
-      "checkedAt": "2026-12-12T12:31:34.220Z",
+      "checkedAt": "2026-12-19T03:25:24.716Z",
       "message": "OpenCode is disabled in T3 Code settings.",
       "models": [],
       "slashCommands": [],
       "skills": [],
       "usageLimits": {
-        "checkedAt": "2026-12-12T12:31:34.220Z",
+        "checkedAt": "2026-12-19T03:25:24.716Z",
         "windows": [],
         "needsUsageAccess": true
       }
@@ -3509,6 +3707,7 @@
       "supportedRuntimeModes": ["approval-required", "auto-accept-edits", "full-access"],
       "supportsConversationRollback": true,
       "supportsTextGeneration": false,
+      "investigatesCheckout": false,
       "setup": {
         "canAuthenticate": true,
         "canInstall": true
@@ -3521,7 +3720,7 @@
         "status": "unknown",
         "type": "sample-plan"
       },
-      "checkedAt": "2026-12-12T12:31:32.513Z",
+      "checkedAt": "2026-12-19T03:25:23.460Z",
       "message": "Antigravity is disabled in T3 Code settings.",
       "models": [],
       "slashCommands": [],
@@ -3538,6 +3737,7 @@
       "showInteractionModeToggle": false,
       "supportedRuntimeModes": ["approval-required", "auto"],
       "supportsTextGeneration": false,
+      "investigatesCheckout": false,
       "setup": {
         "canAuthenticate": false,
         "canInstall": false
@@ -3549,7 +3749,7 @@
       "auth": {
         "status": "unknown"
       },
-      "checkedAt": "2026-12-12T12:31:34.229Z",
+      "checkedAt": "2026-12-19T03:25:24.733Z",
       "message": "fx is disabled in T3 Code settings.",
       "models": [
         {
@@ -3604,7 +3804,7 @@
         "updateCommand": null,
         "canUpdate": false,
         "canInstallVersion": false,
-        "checkedAt": "2026-12-12T12:31:34.229Z",
+        "checkedAt": "2026-12-19T03:25:24.733Z",
         "message": null
       }
     },
@@ -3617,6 +3817,7 @@
       },
       "showInteractionModeToggle": false,
       "supportedRuntimeModes": ["approval-required", "full-access"],
+      "investigatesCheckout": false,
       "setup": {
         "canAuthenticate": false,
         "canInstall": false
@@ -3628,7 +3829,7 @@
       "auth": {
         "status": "unknown"
       },
-      "checkedAt": "2026-12-12T12:31:34.221Z",
+      "checkedAt": "2026-12-19T03:25:24.717Z",
       "message": "Kiro is disabled in T3 Code settings.",
       "models": [
         {
@@ -3649,7 +3850,7 @@
         "updateCommand": null,
         "canUpdate": false,
         "canInstallVersion": false,
-        "checkedAt": "2026-12-12T12:31:34.221Z",
+        "checkedAt": "2026-12-19T03:25:24.717Z",
         "message": null
       }
     },
@@ -3663,6 +3864,7 @@
       "showInteractionModeToggle": false,
       "reportsContextWindow": true,
       "supportedRuntimeModes": ["approval-required", "auto", "full-access"],
+      "investigatesCheckout": false,
       "setup": {
         "canAuthenticate": false,
         "canInstall": false
@@ -3674,7 +3876,7 @@
       "auth": {
         "status": "unknown"
       },
-      "checkedAt": "2026-12-12T12:31:34.356Z",
+      "checkedAt": "2026-12-19T03:25:25.294Z",
       "message": "Muse Code is disabled in T3 Code settings.",
       "models": [],
       "slashCommands": [],
@@ -3690,6 +3892,7 @@
       "showInteractionModeToggle": false,
       "reportsContextWindow": true,
       "supportedRuntimeModes": ["approval-required", "auto-accept-edits", "full-access"],
+      "investigatesCheckout": false,
       "setup": {
         "canAuthenticate": false,
         "canInstall": false
@@ -3701,7 +3904,7 @@
       "auth": {
         "status": "unknown"
       },
-      "checkedAt": "2026-12-12T12:31:34.239Z",
+      "checkedAt": "2026-12-19T03:25:24.751Z",
       "message": "Pi is disabled in T3 Code settings.",
       "models": [
         {
@@ -3754,6 +3957,7 @@
       "mode": "off"
     },
     "enableProviderUpdateChecks": true,
+    "autoUpdateProviders": false,
     "continueThreadsAfterServerUpdate": true,
     "keepAwakeWhileAgentsWork": true,
     "requireConnectDeviceApproval": false,
@@ -3844,6 +4048,8 @@
     "defaultThemeSetAt": "",
     "defaultAppearance": "",
     "defaultAppearanceSetAt": "",
+    "defaultSidebarRowLayout": {},
+    "defaultSidebarRowLayoutSetAt": "",
     "environmentIcon": null,
     "environmentName": "",
     "newWorktreesStartFromOrigin": true,
@@ -3890,6 +4096,7 @@
     "usagePriceOverrides": {},
     "usageModelAliases": {},
     "mcpServers": {},
+    "codexMcpToolApprovals": [],
     "disabledSkills": []
   },
   "shellResumeCompletionMarker": true,
@@ -3902,13 +4109,13 @@
   "threadFindProgressive": true,
   "threadFindServerSkills": true,
   "featureFlags": {
-    "secretProviders": false,
-    "tanstackSource": false
+    "secretProviders": false
   },
   "secretProviderSettings": true,
   "secretReferences": true,
   "secretRequestReferences": true,
+  "pastedSecretFiles": true,
   "scratchWorkspaceRoot": "/home/sample/.t3/scratch",
   "newProjectsRoot": "/home/sample/.t3/projects",
-  "serverTime": "2026-12-12T12:31:34.664Z"
+  "serverTime": "2026-12-19T03:25:25.379Z"
 }

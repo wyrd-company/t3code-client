@@ -26,6 +26,8 @@ export const OrchestrationV2WorkflowAgent = z.looseObject({
   agentId: TrimmedNonEmptyString.optional(),
   childThreadId: ThreadId.optional(),
   state: forwardCompatibleLiteral(["queued", "running", "completed", "failed"]),
+  stopped: z.boolean().optional(),
+  cached: z.boolean().optional(),
   phaseIndex: NonNegativeInt.optional(),
   phaseTitle: TrimmedNonEmptyString.optional(),
   model: TrimmedNonEmptyString.optional(),

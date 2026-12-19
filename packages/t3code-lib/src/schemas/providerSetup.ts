@@ -108,6 +108,7 @@ export const ProviderAuthInteraction = taggedUnionWithUnknown("type", [
     url: SignInUrl,
     requiresConsent: z.boolean(),
     acceptsCallback: z.boolean().optional(),
+    callbackKind: forwardCompatibleLiteral(["url", "code"]).optional(),
   }),
   z.looseObject({
     type: z.literal("deviceCode"),

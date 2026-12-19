@@ -56,6 +56,7 @@ export type OrchestrationV2ThreadProjection = z.infer<typeof OrchestrationV2Thre
 
 /** Progressive-history fields: present on bounded snapshots, absent on full ones. */
 const historyWindowFields = {
+  historyGapCursor: TrimmedNonEmptyString.optional(),
   historyCursor: TrimmedNonEmptyString.nullable().optional(),
   hasMoreHistory: z.boolean().optional(),
   latestLocalTurnOrdinal: NonNegativeInt.nullable().optional(),
@@ -77,6 +78,7 @@ export const OrchestrationV2ThreadBoundedSnapshot = withThreadIdTable(
   z.looseObject({
     snapshotSequence: NonNegativeInt,
     projection: OrchestrationV2ThreadProjection,
+    historyGapCursor: TrimmedNonEmptyString.optional(),
     historyCursor: TrimmedNonEmptyString.nullable(),
     hasMoreHistory: z.boolean(),
     latestLocalTurnOrdinal: NonNegativeInt.nullable(),

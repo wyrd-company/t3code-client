@@ -38,6 +38,7 @@ export const OrchestrationV2ThreadHandoff = taggedUnionWithUnknown("state", [
     ...handoff,
     ...destination,
     confirmingImport: z.literal(true).optional(),
+    sentScratch: TrimmedNonEmptyString.max(256).optional(),
     sentBundle: z
       .looseObject({
         attachmentId: TrimmedNonEmptyString.max(256),
@@ -95,7 +96,10 @@ export type ThreadHandoffOption = z.infer<typeof ThreadHandoffOption>;
 export const ThreadHandoffInput = z.looseObject({ threadId: ThreadId });
 export type ThreadHandoffInput = z.input<typeof ThreadHandoffInput>;
 
-export const ThreadHandoffOptionsResult = z.looseObject({ options: z.array(ThreadHandoffOption) });
+export const ThreadHandoffOptionsResult = z.looseObject({
+  options: z.array(ThreadHandoffOption),
+  scratch: z.boolean().optional(),
+});
 export type ThreadHandoffOptionsResult = z.infer<typeof ThreadHandoffOptionsResult>;
 
 export const ThreadHandoffStartInput = z.looseObject({

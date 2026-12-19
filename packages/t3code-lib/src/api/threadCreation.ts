@@ -14,7 +14,7 @@ import type {
 } from "../schemas/orchestration/model.ts";
 import type { OrchestrationV2ThreadLaunchWorkspaceStrategy } from "../schemas/orchestration/runs.ts";
 import type { OrchestrationV2ThreadLaunchInput } from "../schemas/orchestration/stream.ts";
-import type { ThreadGroup } from "../schemas/orchestration/thread.ts";
+import type { ThreadGroupInput } from "../schemas/orchestration/thread.ts";
 import type { CommandDispatcher } from "./dispatch.ts";
 import { creationFields } from "./threadTurnStart.ts";
 import type { CreationOrigin } from "./turns.ts";
@@ -30,7 +30,7 @@ export interface ThreadCreateInput {
   readonly branch?: string | null;
   readonly worktreePath?: string | null;
   readonly toolOverrides?: ThreadToolOverrides;
-  readonly group?: ThreadGroup;
+  readonly group?: ThreadGroupInput;
   readonly origin?: CreationOrigin;
 }
 
@@ -48,7 +48,7 @@ export interface ThreadLaunchInput {
   /** `root`, an existing worktree, or a new worktree from a base ref. */
   readonly workspace: OrchestrationV2ThreadLaunchWorkspaceStrategy;
   /** Applied to a new thread when thread groups are enabled. */
-  readonly group?: ThreadGroup;
+  readonly group?: ThreadGroupInput;
   readonly initialMessage?: {
     readonly text: string;
     readonly context?: OrchestrationMessageContext;

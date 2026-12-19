@@ -12,6 +12,8 @@ import {
 import { ServerAuthDescriptor } from "./auth.ts";
 import {
   IsoDateTime,
+  ProjectId,
+  ProviderInstanceId,
   NonNegativeInt,
   PositiveInt,
   TrimmedNonEmptyString,
@@ -134,6 +136,14 @@ export const AgentFeedbackMode = forwardCompatibleLiteral(["off", "on-request", 
 export type AgentFeedbackMode = z.infer<typeof AgentFeedbackMode>;
 export const DEFAULT_WORKFLOW_SKIPPED_RUNS_KEPT = 500;
 export const MAX_WORKFLOW_SKIPPED_RUNS_KEPT = 10_000;
+export const CodexMcpToolApproval = z.looseObject({
+  projectId: ProjectId,
+  instanceId: ProviderInstanceId,
+  server: forwardCompatibleLiteral(["t3-code", "t3-code-direct"]),
+  tool: TrimmedNonEmptyString,
+});
+export type CodexMcpToolApproval = z.infer<typeof CodexMcpToolApproval>;
+
 export const ServerSettings = z.looseObject({
   /** Stock 0.1.16 enables suggestions by default. Full replies from older servers may omit this field. */
   promptSuggestionsEnabled: z.boolean().optional(),
@@ -143,6 +153,8 @@ export const ServerSettings = z.looseObject({
   disabledAgentMcpServers: z.array(z.string()).optional(),
   mcpGatewayEnabled: z.boolean().optional(),
   mcpServers: McpServers.optional(),
+  codexMcpToolApprovals: z.array(CodexMcpToolApproval).optional(),
+  autoUpdateProviders: z.boolean().optional(),
   disabledSkills: DisabledSkills.optional(),
   projectSettingsOverrides: z
     .record(
@@ -174,6 +186,9 @@ export const ServerSettings = z.looseObject({
   /** The appearance clients apply once per `defaultAppearanceSetAt`; empty sets none. */
   defaultAppearance: forwardCompatibleLiteral(["", "light", "dark", "system"]).optional(),
   defaultAppearanceSetAt: z.string().max(64).optional(),
+  /** Sidebar layout clients adopt once per set. Empty uses the stock layout. */
+  defaultSidebarRowLayout: z.record(z.string(), z.array(z.string())).optional(),
+  defaultSidebarRowLayoutSetAt: z.string().max(64).optional(),
   /** Hosts the add and publish project pickers offer, by kind. */
   offeredSourceControlProviders: z.record(z.string(), z.boolean()).optional(),
   /** When agents report feedback to the T3 team. Absent from older servers; reads as `off` there. */
@@ -198,6 +213,7 @@ export type ServerSettingsUpdateResult = z.infer<typeof ServerSettingsUpdateResu
 /** The boolean `T3CODE_FEATURE_FLAGS` a server started with. Unset flags are off. */
 export const ServerFeatureFlags = z.looseObject({
   secretProviders: z.boolean().optional(),
+  /** Renderer selection reported by older servers. */
   tanstackSource: z.boolean().optional(),
 });
 export type ServerFeatureFlags = z.infer<typeof ServerFeatureFlags>;
@@ -223,6 +239,8 @@ export const ServerConfig = z.looseObject({
   cwd: TrimmedNonEmptyString,
   /** The machine's own name, which file URIs from its shells may carry. Older servers omit it. */
   hostname: z.string().optional(),
+  /** The server user's home folder for file links beginning with `~/`. */
+  homeDirectory: z.string().optional(),
   keybindingsConfigPath: TrimmedNonEmptyString,
   keybindings: ResolvedKeybindingsConfig,
   issues: ServerConfigIssues,
@@ -261,6 +279,8 @@ export const ServerConfig = z.looseObject({
   secretReferences: z.boolean().optional(),
   /** A secret request may be answered with a secret provider reference. */
   secretRequestReferences: z.boolean().optional(),
+  /** The server supports keeping pasted secrets out of the conversation. */
+  pastedSecretFiles: z.boolean().optional(),
   /**
    * Folder behind the environment's Scratch project. Present only when the
    * server answers `projects.ensureScratch` and its data directory is outside

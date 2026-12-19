@@ -87,6 +87,7 @@ export const ProviderApprovalDecision = forwardCompatibleLiteral([
 ]);
 export type ProviderApprovalDecision = z.infer<typeof ProviderApprovalDecision>;
 export const ProviderApprovalOption = z.looseObject({
+  scope: z.literal("project").optional(),
   decision: ProviderApprovalDecision,
   label: TrimmedNonEmptyString,
   warning: TrimmedNonEmptyString.optional(),

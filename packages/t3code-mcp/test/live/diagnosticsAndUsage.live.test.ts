@@ -6,7 +6,7 @@ import * as NodeFSP from "node:fs/promises";
 import * as NodePath from "node:path";
 import { Client } from "@modelcontextprotocol/client";
 import { StdioClientTransport } from "@modelcontextprotocol/client/stdio";
-import { ProfileManager, schemas } from "@wyrd-company/t3code-lib";
+import { ProfileManager, TARGET_T3_CODE_VERSION, schemas } from "@wyrd-company/t3code-lib";
 import { expect, it } from "vite-plus/test";
 import { z } from "zod";
 import { quotaInstance, startQuotaServer } from "../../../t3code-cli/test/support/liveQuota.ts";
@@ -31,7 +31,7 @@ it("polls stock usage, provider limits, mounted disks and resource buckets throu
 
   try {
     const descriptor = await upstream.server.environment();
-    expect(descriptor.serverVersion).toBe("0.1.16");
+    expect(descriptor.serverVersion).toBe(TARGET_T3_CODE_VERSION);
     expect(descriptor.orchestrationProtocolVersion).toBe(2);
     const profiles = new ProfileManager({ configDir: NodePath.join(homePath, "profile") });
     const pairing = await upstream.auth.createPairingCredential({

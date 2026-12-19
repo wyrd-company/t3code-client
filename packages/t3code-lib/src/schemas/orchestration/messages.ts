@@ -18,6 +18,7 @@ import {
   forwardCompatibleLiteral,
   taggedUnionWithUnknown,
 } from "../common.ts";
+import { AssetImageDimensions } from "../assets.ts";
 import { ChatAttachment } from "./attachments.ts";
 import { OrchestrationMessageContext } from "./messageContext.ts";
 import { OrchestrationV2CreationFields } from "./model.ts";
@@ -154,6 +155,7 @@ export const OrchestrationV2ConversationMessage = z.looseObject({
   text: z.string(),
   context: OrchestrationMessageContext.optional(),
   attachments: z.array(ChatAttachment),
+  mediaSizes: z.record(z.string(), AssetImageDimensions).optional(),
   streaming: z.boolean(),
   createdAt: IsoDateTime,
   updatedAt: IsoDateTime,
@@ -207,6 +209,7 @@ export const OrchestrationV2PlanArtifact = taggedUnionWithUnknown("kind", [
     ...planArtifactBase,
     kind: z.literal("todo_list"),
     steps: z.array(OrchestrationV2PlanStep),
+    reportedByRunId: RunId.optional(),
     explanation: z.string().optional(),
   }),
 ]);

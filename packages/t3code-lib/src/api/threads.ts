@@ -34,7 +34,7 @@ import type {
   DispatchResult,
   OrchestrationV2ThreadLaunchResult,
 } from "../schemas/orchestration/stream.ts";
-import type { ThreadGroup } from "../schemas/orchestration/thread.ts";
+import type { ThreadGroupInput } from "../schemas/orchestration/thread.ts";
 import type { OrchestrationV2ForceStopThreadResult } from "../schemas/orchestration/threadForceStop.ts";
 import type { HttpTransport } from "../transport/http.ts";
 import { watchCommandOutput, type WatchCommandOutputOptions } from "./commandOutput.ts";
@@ -433,8 +433,8 @@ export class ThreadsApi {
    */
   async setGroup(
     threadId: ThreadId,
-    group: ThreadGroup | null,
-    { expectedGroup }: { readonly expectedGroup?: ThreadGroup | null } = {},
+    group: ThreadGroupInput | null,
+    { expectedGroup }: { readonly expectedGroup?: ThreadGroupInput | null } = {},
     signal?: AbortSignal,
   ): Promise<void> {
     await this.dispatch(
