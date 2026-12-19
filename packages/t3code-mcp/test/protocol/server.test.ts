@@ -2,7 +2,13 @@
 // relationships:
 //   verifies: mcp
 // ---
-import { schemas, T3ConnectionError, threadId, scheduledTaskId } from "@wyrd-company/t3code-lib";
+import {
+  runId,
+  schemas,
+  T3ConnectionError,
+  threadId,
+  scheduledTaskId,
+} from "@wyrd-company/t3code-lib";
 import { afterEach, expect, it, vi } from "vite-plus/test";
 import { closeProtocolFixtures, protocolFixture as fixture } from "../support/protocolFixture.ts";
 import { toolNames } from "../../src/tools/index.ts";
@@ -250,7 +256,7 @@ it("preserves per-repository patches in a thread diff", async () => {
   expect(result.content).toEqual([{ type: "text", text: JSON.stringify(data) }]);
 });
 
-it("preserves an awaited background task and its human-action timestamp", async () => {
+it("preserves an awaited background task, originating run and human-action timestamp", async () => {
   const { client, upstream } = await fixture();
   const thread = makeProjection({}).thread;
   const backgroundWork = [
@@ -258,6 +264,7 @@ it("preserves an awaited background task and its human-action timestamp", async 
     {
       taskId: "sample-login",
       kind: "monitor",
+      runId: runId("sample-origin-run"),
       awaited: true,
       needsUserAction: true,
       needsUserActionAt: at,
