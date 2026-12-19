@@ -86,6 +86,7 @@ export function taskText(task: ScheduledTask): string {
     ...(task.gateScript === undefined ? [] : [`gateScript\t${JSON.stringify(task.gateScript)}`]),
     `project\t${task.projectId}`,
     `thread\t${threadMode(task)}\t${task.threadId ?? "-"}`,
+    `sendMode\t${task.sendMode ?? "queue"}`,
     `model\t${task.modelSelection.instanceId}\t${task.modelSelection.model}`,
     `options\t${JSON.stringify(task.modelSelection.options ?? [])}`,
     `modes\t${task.runtimeMode}\t${task.interactionMode}`,

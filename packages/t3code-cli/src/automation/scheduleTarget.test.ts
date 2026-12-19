@@ -23,6 +23,9 @@ const project = {
 };
 
 beforeEach(() => {
+  vi.spyOn(client.server, "environment").mockResolvedValue({
+    capabilities: { scheduledTaskSendMode: true },
+  } as never);
   vi.spyOn(client.projects, "get").mockImplementation(async (id) => ({ ...project, id }) as never);
   vi.spyOn(client.threads, "get").mockImplementation(
     async (id) =>
@@ -146,3 +149,31 @@ it("sends a selected thread mode and refuses one that contradicts the thread", a
     expect((await run(args)).code, args.join(" ")).toBe(2);
   expect(client.scheduledTasks.upsert).not.toHaveBeenCalled();
 });
+
+it("forwards a send mode from JSON or a flag and omits it when unspecified", async () => {
+  expect((await run(create)).code).toBe(0);
+  expect(vi.mocked(client.scheduledTasks.upsert).mock.lastCall?.[0]).not.toHaveProperty("sendMode");
+  files["send-mode.json"] = JSON.stringify({ sendMode: "queue" });
+  expect((await run([...create, "--input", "send-mode.json", "--send-mode", "auto"])).code).toBe(0);
+  expect(vi.mocked(client.scheduledTasks.upsert).mock.lastCall?.[0]).toMatchObject({
+    sendMode: "auto",
+  });
+  expect((await run(["update", task.id, "--input", "send-mode.json"])).code).toBe(0);
+  expect(vi.mocked(client.scheduledTasks.upsert).mock.lastCall?.[0]).toMatchObject({
+    sendMode: "queue",
+  });
+  expect((await run(["update", task.id, "--title", "Sample edit"])).code).toBe(0);
+  expect(vi.mocked(client.scheduledTasks.upsert).mock.lastCall?.[0]).not.toHaveProperty("sendMode");
+});
+
+it.each([{}, { scheduledTaskSendMode: false }])(
+  "refuses explicit send modes with capabilities %s before resolving or writing",
+  async (capabilities) => {
+    vi.mocked(client.server.environment).mockResolvedValue({ capabilities } as never);
+    expect((await run([...create, "--send-mode", "auto"])).code).toBe(2);
+    expect((await run(["update", task.id, "--send-mode", "queue"])).code).toBe(2);
+    expect(client.projects.get).not.toHaveBeenCalled();
+    expect(client.scheduledTasks.list).not.toHaveBeenCalled();
+    expect(client.scheduledTasks.upsert).not.toHaveBeenCalled();
+  },
+);

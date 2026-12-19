@@ -40,7 +40,7 @@ thread, project or server; runtime mode comes from the server. Use `--mode` when
 no server default is available. Interaction mode defaults to `default` and the
 workspace defaults to the project root.
 
-Create and update accept a JSON object with `--input <file>` or `--input -` for stdin. Focused flags override matching JSON fields. Only one input can read stdin. The accepted fields are `title`, `prompt`, `enabled`, `schedule`, `projectId`, `threadId`, `threadMode`, `workspaceStrategy`, `modelSelection`, `runtimeMode`, `interactionMode` and `gateScript`. The server and library set task identity and provenance. A one-time schedule, `{"type": "once", "runAt": "2030-01-31T09:30:00+02:00"}`, goes in `schedule` and needs an ISO date and time with an offset. Servers that report the `oneTimeSchedules` capability accept it; `schedule show` prints it as `once` and the run time.
+Create and update accept a JSON object with `--input <file>` or `--input -` for stdin. Focused flags override matching JSON fields. Only one input can read stdin. The accepted fields are `title`, `prompt`, `enabled`, `schedule`, `projectId`, `threadId`, `threadMode`, `sendMode`, `workspaceStrategy`, `modelSelection`, `runtimeMode`, `interactionMode` and `gateScript`. The server and library set task identity and provenance. A one-time schedule, `{"type": "once", "runAt": "2030-01-31T09:30:00+02:00"}`, goes in `schedule` and needs an ISO date and time with an offset. Servers that report the `oneTimeSchedules` capability accept it; `schedule show` prints it as `once` and the run time.
 
 ```sh
 t3c schedule create --input - --project <project-id> --provider codex \
@@ -120,6 +120,13 @@ selects `new_thread`. Update keeps the stored mode, but a thread bound to a
 `schedule show` prints the mode and the thread, or `-` before the first run.
 JSON input accepts `threadMode`. JSON objects use the
 library's `workspaceStrategy` and `modelSelection` types.
+
+Use `--send-mode auto` or JSON `"sendMode": "auto"` to let a scheduled delivery steer an eligible active run in a continuing thread. Use `queue` to have the delivery wait its turn. New threads and fresh sessions always use queue delivery. Create uses the server default of `queue` when you omit the mode, and update keeps the stored mode. An explicit mode requires the server's `scheduledTaskSendMode` capability. Without it, the command exits `2` before saving. The `sendMode` text row in `schedule show` displays the stored mode and uses `queue` for older records. JSON returns the server's record.
+
+```sh
+t3c schedule update <task-id> --send-mode auto
+t3c schedule show <task-id>
+```
 
 Scheduled worktrees keep Unicode whitespace in the Git ref names supplied
 through `--base-ref`, `--branch` or a JSON workspace strategy.
