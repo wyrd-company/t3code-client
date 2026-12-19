@@ -106,9 +106,17 @@ export const PeerLinkThreadInput = z.looseObject({
 });
 export type PeerLinkThreadInput = z.infer<typeof PeerLinkThreadInput>;
 
+export const PeerLinkSnapshotHash = z.string().regex(/^[a-f0-9]{64}$/u);
+
 export const PeerLinkSubscribeThreadInput = PeerLinkThreadInput.extend({
+  /** Omit for an ordinary snapshot, send null to receive a hash, or send a retained hash to reuse it. */
+  ifSnapshotMatches: PeerLinkSnapshotHash.nullable().optional(),
   acceptCompactTurnItems: z.boolean().optional(),
   acceptDedupedBodies: z.boolean().optional(),
+  /** Request incremental text-delta frames for streaming text. */
+  acceptTextDeltas: z.boolean().optional(),
+  /** Request preview-only settled reasoning, subagent and checkpoint bodies. */
+  acceptCompactItemBodies: z.boolean().optional(),
 });
 export type PeerLinkSubscribeThreadInput = z.infer<typeof PeerLinkSubscribeThreadInput>;
 

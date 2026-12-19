@@ -388,9 +388,9 @@ projection(threadId: ThreadId, signal?: AbortSignal): Promise<OrchestrationV2Thr
 
 ### threadsApi.historyPage()
 
-An older timeline page for a bounded snapshot's `historyCursor`.
-`throughEntryId` extends the page until it reaches that entry; the
-`conversation` view keeps only conversation rows.
+An older timeline page for a bounded snapshot's `historyCursor` or `historyGapCursor`.
+`throughEntryId` targets that entry and `throughStart: "1"` targets the first entry.
+The `conversation` view keeps only conversation rows. Requires `orchestration:read`.
 
 ```ts
 historyPage(

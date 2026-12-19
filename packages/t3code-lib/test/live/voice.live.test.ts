@@ -70,6 +70,21 @@ describe.skipIf(!hasLiveServer)("voice routes", () => {
     ).resolves.toEqual({ status: 422, tag: "CloudSpeechError", reason: "missing-key" });
   });
 
+  it("accepts a warm request without the provider's key and keeps the read scope check", async () => {
+    const input = { query: { warm: "openrouter" } } as const;
+    await expect(client.routes.call("voice.cloudKeys", input)).resolves.toMatchObject({
+      openrouter: false,
+    });
+    const reader = await connectWithScopes(client, ["orchestration:read"]);
+    try {
+      await expect(reader.routes.call("voice.cloudKeys", input)).rejects.toMatchObject({
+        requiredScope: "orchestration:operate",
+      });
+    } finally {
+      await reader.close();
+    }
+  });
+
   it("refuses audio it cannot read and a model it does not know", async () => {
     await expect(
       refusal(client.routes.call("voice.transcribe", { body: new Uint8Array([1, 2, 3]) })),

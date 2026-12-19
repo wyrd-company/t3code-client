@@ -29,6 +29,16 @@ describe("linked environment threads and pairing (0.1.12)", () => {
     const subscribe = rpcMethods["peerLinks.subscribeThread"];
     expect(subscribe.stream).toBe(true);
     expect(subscribe.payload.safeParse({ threadId: "thread-9" }).success).toBe(false);
+    expect(subscribe.payload.parse(thread)).toEqual(thread);
+    const options = {
+      ifSnapshotMatches: null,
+      acceptTextDeltas: true,
+      acceptCompactItemBodies: true,
+    };
+    expect(subscribe.payload.parse({ ...thread, ...options })).toEqual({ ...thread, ...options });
+    expect(subscribe.payload.safeParse({ ...thread, ifSnapshotMatches: "stale" }).success).toBe(
+      false,
+    );
     const snapshot = { kind: "snapshot", snapshotSequence: 3, projection: makeProjection() };
     expect(subscribe.success.parse(snapshot)).toMatchObject({ kind: "snapshot" });
     const history = rpcMethods["peerLinks.threadHistoryPage"].payload;

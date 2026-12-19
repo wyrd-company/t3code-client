@@ -129,12 +129,15 @@ describe("ThreadsApi: reads and lifecycle", () => {
       path: `/api/orchestration/threads/${ids.threadId}/history`,
       headers: protocolHeader,
     });
+    expect(server.routes.requests.at(-1)?.query.has("throughStart")).toBe(false);
     await threads.historyPage(ids.threadId, "c1", {
       throughEntryId: "entry-1",
       view: "conversation",
     });
     const query = server.routes.requests.at(-1)?.query;
     expect([query?.get("throughEntryId"), query?.get("view")]).toEqual(["entry-1", "conversation"]);
+    await threads.historyPage(ids.threadId, "c1", { throughStart: "1" });
+    expect(server.routes.requests.at(-1)?.query.get("throughStart")).toBe("1");
     server.routes.route(`GET /api/orchestration/threads/${ids.threadId}/transcript`, () => ({
       status: 200,
       body: {

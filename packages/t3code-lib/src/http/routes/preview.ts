@@ -3,11 +3,15 @@
 //   implements: library-wire
 // ---
 /**
- * The two HTTP routes of a server browser tab. A viewer's messages name their ids.
- * The viewer's third path, `/api/preview-stream/ws`, is a socket: `T3Client.openPreviewViewer`.
+ * Open a link for a thread or transfer files to and from a server browser tab.
+ * The viewer's socket, `/api/preview-stream/ws`, is available via `T3Client.openPreviewViewer`.
  */
 import { z } from "zod";
 
+import {
+  EnvironmentPreviewOpenRequest,
+  EnvironmentPreviewOpenResult,
+} from "../../schemas/preview.ts";
 import {
   PreviewDownloadContent,
   PreviewDownloadQuery,
@@ -17,6 +21,18 @@ import {
 import { defineRoute } from "../spec.ts";
 
 export const previewRoutes = {
+  /**
+   * Open an HTTP(S) link in the thread's browser. With `target: "system"`, the caller opens
+   * the link in its system browser. A server-side open can return `preview_open_failed`.
+   */
+  "preview.open": defineRoute({
+    method: "POST",
+    path: "/api/preview/open",
+    auth: "required",
+    scope: "preview:operate",
+    input: z.strictObject({ body: EnvironmentPreviewOpenRequest }),
+    success: EnvironmentPreviewOpenResult,
+  }),
   "previewStream.download": defineRoute({
     method: "GET",
     path: "/api/preview-stream/download",

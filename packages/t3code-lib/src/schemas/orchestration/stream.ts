@@ -51,6 +51,8 @@ export const OrchestrationV2SubscribeThreadInput = z.looseObject({
   acceptTextDeltas: z.boolean().optional(),
   acceptCompactItemBodies: z.boolean().optional(),
   acceptPrunedOffWindowMessages: z.boolean().optional(),
+  /** Allow a gap in a long newest turn when accepting a bounded snapshot. */
+  acceptHistoryGap: z.boolean().optional(),
   /** Allows a bounded snapshot to omit turn items that repeat local visible rows. */
   acceptCompactTurnItems: z.boolean().optional(),
 });
@@ -65,7 +67,9 @@ const ThreadStreamBase = taggedUnionWithUnknown("kind", [
     snapshotSequence: NonNegativeInt,
     projection: OrchestrationV2ThreadProjection,
     historyCursor: TrimmedNonEmptyString.nullable().optional(),
+    /** Pages within the newest turn. Use historyCursor to page before its prompt. */
     historyGapCursor: TrimmedNonEmptyString.optional(),
+    /** Opaque token returned for linked subscriptions that opt in to snapshot reuse. */
     snapshotHash: z.string().optional(),
     hasMoreHistory: z.boolean().optional(),
     latestLocalTurnOrdinal: NonNegativeInt.nullable().optional(),

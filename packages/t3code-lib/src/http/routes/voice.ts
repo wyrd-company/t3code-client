@@ -46,12 +46,18 @@ const modelRoute = (path: string) =>
   });
 
 export const voiceRoutes = {
+  /**
+   * Read which providers have keys. On stock 0.1.17, `warm: "openrouter"` starts loading the
+   * public transcription model catalog in the background when its key is configured.
+   */
   "voice.cloudKeys": defineRoute({
     method: "GET",
     path: "/api/voice/cloud/keys",
     auth: "required",
     scope: "orchestration:operate",
-    input: z.undefined(),
+    input: z
+      .strictObject({ query: z.strictObject({ warm: CloudSpeechProvider.optional() }).optional() })
+      .optional(),
     success: CloudSpeechKeys,
   }),
   /** `key: null` removes the provider's key. The server keeps a literal key in its secret store. */

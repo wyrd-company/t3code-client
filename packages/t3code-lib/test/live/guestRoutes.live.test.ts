@@ -139,7 +139,15 @@ describe.skipIf(!hasLiveServer)("live guest routes", () => {
     const events = guest.routes.stream(
       "guest.stream",
       {
-        query: { share, compactIds: "1", compactTurnItems: "1", dedupeBodies: "1" },
+        query: {
+          share,
+          compactIds: "1",
+          compactTurnItems: "1",
+          dedupeBodies: "1",
+          textDeltas: "1",
+          compactItemBodies: "1",
+          pruneOffWindowMessages: "1",
+        },
       },
       AbortSignal.timeout(10_000),
     );
@@ -202,7 +210,9 @@ describe.skipIf(!hasLiveServer)("live guest routes", () => {
       guest.routes.call("guest.render", { query: { share, item: "sample-item" } }),
     ).rejects.toMatchObject(unavailable);
     await expect(
-      guest.routes.call("guest.history", { query: { share, cursor: "sample-cursor" } }),
+      guest.routes.call("guest.history", {
+        query: { share, cursor: "sample-cursor", compactItemBodies: "1" },
+      }),
     ).rejects.toMatchObject(unavailable);
     await expect(
       guest.routes.call("guest.attachment", { query: { share, id: "sample-file" } }),

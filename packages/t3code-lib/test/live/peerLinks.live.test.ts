@@ -160,19 +160,40 @@ describe.skipIf(!ownsServer)("live peer links", () => {
       modelSelection,
     });
     try {
-      const updates = client.rpc.stream(
-        "peerLinks.subscribeThread",
-        {
-          environmentId: peerEnvironmentId,
-          threadId: remote.id,
-          acceptCompactTurnItems: true,
-          acceptDedupedBodies: true,
-        },
-        { signal: AbortSignal.timeout(15_000) },
-      );
-      const snapshot = await firstItem(updates, (item) =>
-        !isUnknownVariant<"kind">(item) && item.kind === "snapshot" ? item : undefined,
-      );
+      const input = {
+        environmentId: peerEnvironmentId,
+        threadId: remote.id,
+        acceptCompactTurnItems: true,
+        acceptDedupedBodies: true,
+        acceptTextDeltas: true,
+        acceptCompactItemBodies: true,
+      };
+      const initial = (ifSnapshotMatches?: string | null) =>
+        firstItem(
+          client.rpc.stream(
+            "peerLinks.subscribeThread",
+            { ...input, ...(ifSnapshotMatches === undefined ? {} : { ifSnapshotMatches }) },
+            { signal: AbortSignal.timeout(15_000) },
+          ),
+          (item) => item,
+        );
+      const ordinary = await initial();
+      expect(ordinary).toMatchObject({
+        kind: "snapshot",
+        projection: { thread: { id: remote.id } },
+      });
+      expect(ordinary).not.toHaveProperty("snapshotHash");
+      const snapshot = await initial(null);
+      if (isUnknownVariant<"kind">(snapshot) || snapshot.kind !== "snapshot") {
+        throw new Error("Expected a linked snapshot.");
+      }
+      expect(snapshot.snapshotHash).toMatch(/^[a-f0-9]{64}$/u);
+      await expect(initial(snapshot.snapshotHash)).resolves.toEqual({ kind: "synchronized" });
+      await peer.client.threads.update(remote.id, { title: "Renamed linked thread" });
+      await expect(initial(snapshot.snapshotHash)).resolves.toMatchObject({
+        kind: "snapshot",
+        projection: { thread: { id: remote.id, title: "Renamed linked thread" } },
+      });
       expect(snapshot.projection.thread.id).toBe(remote.id);
     } finally {
       await peer.client.threads.delete(remote.id);

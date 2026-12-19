@@ -20,6 +20,20 @@ import {
 
 const PreviewUrl = TrimmedNonEmptyString.max(2048);
 const PreviewTitle = z.string().max(512);
+
+/** The thread browser accepts HTTP(S) URLs. */
+export const EnvironmentPreviewOpenRequest = z.looseObject({
+  threadId: ThreadId,
+  url: PreviewUrl.pipe(z.url({ protocol: /^https?$/u })),
+});
+export type EnvironmentPreviewOpenRequest = z.infer<typeof EnvironmentPreviewOpenRequest>;
+
+/** A tab opened in the app, or the caller should open the link in the system browser. */
+export const EnvironmentPreviewOpenResult = z.looseObject({
+  target: forwardCompatibleLiteral(["app", "system"]),
+});
+export type EnvironmentPreviewOpenResult = z.infer<typeof EnvironmentPreviewOpenResult>;
+
 export const PreviewTabId = TrimmedNonEmptyString.max(128);
 export type PreviewTabId = z.infer<typeof PreviewTabId>;
 /** Control characters could select another browser partition. */
