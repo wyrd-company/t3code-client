@@ -126,7 +126,13 @@ the one-time credential with its `expiresAt`. Use it with
 `peerLinks.link` on the environment making the link. An `unsupported` result
 gives the reason, such as `link_access` or `version`.
 
-Pass `acceptCompactTurnItems` or `acceptDedupedBodies` on `peerLinks.subscribeThread` to opt into smaller linked-thread snapshots. For direct owner-side reads, the `peerLinks.threadStream` HTTP route takes `compactTurnItems`, `dedupeBodies` and `compactIds` with the value `"1"`. The `peerLinks.threadHistory` route takes `compactIds`. Use the owner's link bearer and omit the browser Origin header. Guests can send the same flags on `guest.stream` and `compactIds` on `guest.history`, using their share cookie. The library expands the ID tables. When bodies are deduplicated, inspect omission markers and recover the matching record or read the full item.
+Pass `acceptCompactTurnItems` or `acceptDedupedBodies` on `peerLinks.subscribeThread` to opt into smaller linked-thread snapshots. On stock 0.1.17, `acceptTextDeltas: true` requests incremental text frames and `acceptCompactItemBodies: true` requests preview-only bodies for settled reasoning, subagent and checkpoint items. Inspect omission markers and use `peerLinks.threadItem` to fetch full bodies.
+
+To reuse a snapshot on reconnect, first set `ifSnapshotMatches: null` on `peerLinks.subscribeThread` and retain the snapshot and its `snapshotHash`. Reconnect with that hash and the same thread and encoding options. A first frame of `synchronized` means you can keep the snapshot and apply the following events. A new snapshot replaces the one you kept. Omit the option for ordinary snapshot delivery.
+
+For direct owner-side reads, use the owner's link bearer and omit the browser `Origin` header. `peerLinks.threadStream` accepts `compactTurnItems`, `dedupeBodies`, `compactIds`, `textDeltas` and `compactItemBodies` as `"1"`. It also accepts a retained `ifSnapshotMatches` hash for the same wire encoding. `peerLinks.threadHistory` takes `compactIds`. The library expands compact ID tables.
+
+Using their share cookie, guests can opt into the same encoding flags on `guest.stream` plus `pruneOffWindowMessages: "1"` to omit completed assistant messages outside the window of a running turn. `guest.history` accepts `compactIds: "1"` and `compactItemBodies: "1"`. Use `guest.item` for the full item body.
 
 ## Move a thread to a linked environment
 

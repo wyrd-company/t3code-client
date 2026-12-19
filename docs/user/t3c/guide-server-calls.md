@@ -71,6 +71,8 @@ need `filesystem:read`.
 
 On 0.1.14, `workspace.listFolders` can report `hasCommits: false` for a Git folder with no commit to base a worktree on. Paths returned by filesystem browsing and project file listings can have leading or trailing spaces. Use the paths as returned. Project file reads and writes and filesystem metadata accept paths up to 4,096 characters. When `projects.readFile` returns `readOnly: true`, a symlink crosses the workspace boundary and the server refuses a write through it.
 
+On stock 0.1.17, `projects.searchEntries` can match path globs such as `src/*.ts` in its existing `query` field. The call requires `filesystem:read`. Keep a selected entry by its returned path if it is still present after the search refreshes, since the server can return a different ordering.
+
 Use `trackedFolders` on project creation or to replace the entire list of added
 folders. Use `trackFolders` and `untrackFolders` to edit the server's current list
 without replacing other entries. Folder paths are absolute on the server, and
@@ -115,6 +117,8 @@ Call `await client.routes.call("voice.unloadModel")` with `settings:write` to re
 
 On 0.1.14, `modelLoadState` can report `unloaded`, `loaded` or `busy`. The HTTP options JSON and the WebSocket start frame each have a 300,000-byte UTF-8 limit. A 0.1.13 server still applies its 128,000-byte limit.
 Stock 0.1.15 also accepts `elevenlabs` on `voice.setCloudKey` and `voice.transcribeCloud`. `voice.cloudKeys` reports whether that provider has a key when the server supports it.
+
+On stock 0.1.17, call `voice.cloudKeys` with `orchestration:operate` and `{ query: { warm: "openrouter" } }` to start loading the public transcription model catalog in the background when an OpenRouter key is configured. The response still reports key presence. Omit `warm` for a key check alone.
 
 A transcription body carries 16 kHz mono little-endian PCM framed with its recognition options. Local transcription on stock 0.1.16 accepts bodies up to 1 GiB. Both transcription routes require `orchestration:operate`. Float32 bytes remain the default. When the environment descriptor advertises `voicePcm16`, pass `{ s16le: samples }` with signed 16-bit sample bytes to `encodeSpeechPcmRequest`:
 

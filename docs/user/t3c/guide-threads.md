@@ -114,6 +114,21 @@ latest run is a different one.
 
 For a compact thread stream, the typed `orchestration.subscribeThread` accepts `acceptDeferredWork`, `acceptDeferredTurns`, `acceptTextDeltas`, `acceptCompactItemBodies` and `acceptPrunedOffWindowMessages`. When a row carries `deferredWork`, expand it with `orchestration.threadHistoryPage` using its cursor and `view: "work"`. A deferred-turn page may supply `deferredTurn: true` and its own `messages`. Apply a `text-delta` at its UTF-16 offset to the indicated message, turn item or proposed plan. Use `orchestration.getTurnItem` to fetch full preview-only bodies marked with `textOmitted`, `filesOmitted`, `promptOmitted` or `resultOmitted`. The library resolves compact ID tables before returning records. Use `boundedSnapshotProjection` to restore local visible turn items when the snapshot says `turnItemsOmitLocalVisible`.
 
+On stock 0.1.17, a bounded snapshot can keep the newest turn's prompt and latest rows while leaving a gap between them. Opt in with `acceptBoundedSnapshot: true` and `acceptHistoryGap: true` on `orchestration.subscribeThread`, or `historyGap: "1"` on either bounded HTTP read. Page the gap with `historyGapCursor` and the rows before the prompt with `historyCursor`. Both reads and subscriptions require `orchestration:read`.
+
+```ts
+const snapshot = await client.routes.call("orchestration.threadBoundedSnapshot", {
+  params: { threadId },
+  query: { historyGap: "1" },
+});
+if (snapshot.historyGapCursor !== undefined) {
+  const page = await client.threads.historyPage(threadId, snapshot.historyGapCursor);
+  console.log(page.items);
+}
+```
+
+Pass `throughStart: "1"` on `threads.historyPage` or the typed history route to target the first entry in the selected view. The HTTP route also takes `detach: "1"` to get the page around a distant target, marked `detached`. In `view: "work"` the server ignores `throughStart`. Omit these options for ordinary pagination.
+
 ## Move a thread's workspace
 
 Use `threads.moveWorkspace` on an idle thread to change its project or working directory on the same server. The server detaches the old provider session and moves the thread's scheduled tasks to the destination project. The call requires `orchestration:operate`. Check `environment.capabilities.threadWorkspaceMoves` before offering the action.
