@@ -219,7 +219,7 @@ describe("thread issue links", () => {
     expect(ThreadIssueKey.safeParse({ ...issueKey, host: undefined }).success).toBe(false);
   });
 
-  it("normalizes the host and scope and preserves the issue key's case", () => {
+  it("compares host, scope and issue key case-insensitively", () => {
     const value = ThreadIssueKey.parse(issueKey);
     expect(
       threadIssueKeysEqual(value, {
@@ -229,6 +229,9 @@ describe("thread issue links", () => {
       }),
     ).toBe(true);
     expect(threadIssueKeysEqual({ ...value, key: "SAMPLE-1" }, { ...value, key: "sample-1" })).toBe(
+      true,
+    );
+    expect(threadIssueKeysEqual({ ...value, key: "SAMPLE-1" }, { ...value, key: "sample-2" })).toBe(
       false,
     );
   });
