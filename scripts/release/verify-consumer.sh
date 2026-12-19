@@ -117,6 +117,8 @@ import {
   isTurnItemOfType,
   memoryCredentialStore,
   type OrchestrationV2TurnItem,
+  type RpcMethods,
+  type RpcSuccess,
   type T3ClientOptions,
 } from "@wyrd-company/t3code-lib";
 
@@ -132,6 +134,20 @@ export function exitCode(item: OrchestrationV2TurnItem): number | undefined {
 }
 export function dispatchMessage(error: T3RpcError): string | undefined {
   return error.is("OrchestrationV2DispatchCommandError") ? error.record.message : undefined;
+}
+
+// A union of default and scoped requests retains both reply types.
+type RefreshReply = RpcSuccess<
+  RpcMethods,
+  "pullRequests.subscribeRefreshes",
+  {} | { scoped: true }
+>;
+export const refreshReplies: RefreshReply[] = [
+  1,
+  { revision: 2, streamId: "sample", reason: "invalidate" },
+];
+export function refreshRevision(reply: RefreshReply): number {
+  return typeof reply === "number" ? reply : reply.revision;
 }
 TS
 
