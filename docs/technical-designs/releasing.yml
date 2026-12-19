@@ -238,8 +238,7 @@ proposed-design:
   repository-setup: |
     | Secret                    | Used by | Purpose                                |
     | ------------------------- | ------- | -------------------------------------- |
-    | `WYRD_CI_APP_ID`          | Release | GitHub App pushing commits and records |
-    | `WYRD_CI_APP_PRIVATE_KEY` | Release | App key                                |
+    | `WYRD_CI_APP_PRIVATE_KEY` | Release | Private key for the `wyrd-ci` App      |
     | `NPM_TOKEN`               | Publish | npm automation token for package units |
     | `FORMULAE_PUBLISH_KEY`    | Publish | Organization secret containing the writable Homebrew tap deploy key |
     | `WYRD_TOOLS_DOCS_PUBLISHER_APP_ID` | Publish | Organization secret; mints the wyrd.foo publisher token |
@@ -250,6 +249,7 @@ proposed-design:
     A Feature's first publication creates its GHCR package with the workflow token. Check that an
     anonymous client can read it, and an organization owner sets it public if it is not.
 
+    The Release workflow sets the public client ID of the `wyrd-ci` GitHub App. Use a private key from that App for `WYRD_CI_APP_PRIVATE_KEY`.
     The App needs Contents write. Publish requires an Intentional release record
     whose commit is on main. A tag ruleset allowing only the App to create
     `t3code-lib@*`, `t3code-cli@*`, `t3code-mcp@*`, `t3c-docs@*`, `t3mcp-docs@*` records enforces that release
