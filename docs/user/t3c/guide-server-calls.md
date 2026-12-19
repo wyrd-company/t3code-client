@@ -276,7 +276,7 @@ const detail = await client.rpc.call("issues.detail", {
 });
 ```
 
-On stock 0.1.17, `issues.summaries` takes `projectId`, `tracker`, `scope`, an optional `host`, and up to 64 nonempty `keys` from that tracker project. It requires `orchestration:read`. Stock advertises batch support for GitLab in `capabilities.gitLabIssueSummaries`. Match results by issue key. Omitted keys stay unknown.
+On stock 0.1.17, `issues.summaries` reads GitLab issues in batches and advertises support in `capabilities.gitLabIssueSummaries`. It takes `projectId`, `tracker`, `scope`, an optional `host`, and 1 to 64 nonempty `keys` from that tracker project. It requires `orchestration:read`. A configured tracker without batch support returns an `IssueOperationError`. Match results by issue key. Omitted keys stay unknown.
 
 Starting with T3 Code 0.1.13, tagged issue and pull request operation failures
 returned over HTTP use status 503. T3 Code 0.1.12 uses status 502 for those
@@ -287,7 +287,7 @@ On 0.1.14, if issue detail reports `commentAudiences: true`, `issues.comment` de
 
 ## Home Screen widgets
 
-On stock 0.1.17, `homeWidgets.subscribe` sends the current phone Home Screen widget list and a fresh list after changes. It requires `orchestration:read`. Widgets carry their ID, title, elements, revision timestamps and, when known, their originating thread. The stock MCP tool `t3_widget_set` creates or replaces the widget content.
+On stock 0.1.17, `homeWidgets.subscribe` sends the current phone Home Screen widget list and a fresh list after changes. It requires `orchestration:read`. Widgets carry their ID, title, elements, revision timestamps and, when known, the thread that last wrote them. The stock MCP tool `t3_widget_set` creates or replaces the widget content.
 
 ```ts
 for await (const item of client.rpc.stream("homeWidgets.subscribe", {}, { signal })) {
@@ -365,7 +365,7 @@ the server must advertise `secretRequestReferences`. Starting with T3 Code 0.1.1
 reference answers also need `providers:manage`. The server keeps the saved
 values, and the thread learns only the status.
 
-When `server.getConfig` reports `pastedSecretFiles`, `secrets.storePasted` takes `{ threadId, value }` and requires `orchestration:operate`. It writes the pasted value to an owner-only file on the T3 Code host and returns its path as `file`. Pass the path where needed and keep the pasted value out of chat and logs.
+When `server.getConfig` reports `pastedSecretFiles`, `secrets.storePasted` takes `{ threadId, value }` and requires `orchestration:operate`. Each call writes a new owner-only file on the T3 Code host and returns its path as `file`. Stock removes files older than 24 hours during startup and hourly sweeps. Use the path for the current work and submit the value again for a later run. Keep the pasted value out of chat and logs.
 
 A credential setting, such as a usage limit source's `managementKey` or an EAS
 host's `accessToken`, takes either the literal or a secret provider reference

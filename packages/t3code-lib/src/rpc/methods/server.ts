@@ -256,7 +256,10 @@ export const serverMethods = {
     stream: false,
     scope: "diagnostics:read",
   }),
-  /** Keeps a pasted value outside chat in an owner-only file on the server. Requires `orchestration:operate`. */
+  /**
+   * Writes a new owner-only file for each pasted value. Stock removes it during
+   * a sweep after 24 hours. Requires `orchestration:operate`.
+   */
   "secrets.storePasted": defineMethod({
     payload: SecretStorePastedInput,
     success: SecretStorePastedResult,
