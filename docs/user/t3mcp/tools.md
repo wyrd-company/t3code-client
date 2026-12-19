@@ -67,7 +67,7 @@ With `stop: true`, stock T3 Code requests the same Stop as its Stop button, even
 
 Queue Resume and selected Start return dispatch acknowledgements. Get `runId` from `thread_status`'s `queuedRuns` or the stock queue tools. Resume and selected Start release holds on all queued runs, so other messages can follow the selected one. Invalid selections preserve the server dispatch error.
 
-`thread_status` returns `backgroundWork[].runId` when the server identifies the run that started a background task. That run may be earlier than the active or latest run. A wait that needs a person can include `needsUserAction: true` and `needsUserActionAt`. A null `backgroundWork` means the shell snapshot does not list the thread.
+`thread_status` returns `backgroundWork[].runId` when the server identifies the run that started a background task. That run may be earlier than the latest run. A wait that needs a person can include `needsUserAction: true` and `needsUserActionAt`. A null `backgroundWork` means the shell snapshot does not list the thread.
 
 `queuedRuns[].explicitQueue: true` means the caller explicitly queued that run. Later automatic input can steer the active run while the explicitly queued run stays queued.
 
