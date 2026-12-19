@@ -53,6 +53,7 @@ export const guestRoutes = {
     multipart: true,
     multipartFileField: "file",
   }),
+  /** Opt in to text deltas, preview-only item bodies and pruning of off-window assistant messages. */
   "guest.stream": defineEventStreamRoute({
     method: "GET",
     path: "/api/guest/stream",
@@ -63,6 +64,9 @@ export const guestRoutes = {
         compactTurnItems: z.literal("1").optional(),
         dedupeBodies: z.literal("1").optional(),
         compactIds: z.literal("1").optional(),
+        textDeltas: z.literal("1").optional(),
+        compactItemBodies: z.literal("1").optional(),
+        pruneOffWindowMessages: z.literal("1").optional(),
       }),
     }),
     success: GuestStreamEvent,
@@ -83,7 +87,7 @@ export const guestRoutes = {
     input: itemQuery,
     success: OrchestrationV2GetTurnItemResult,
   }),
-  /** Older turns. `cursor` comes from the stream's snapshot. */
+  /** Older turns. `cursor` comes from the snapshot. `compactItemBodies` requests preview-only bodies. */
   "guest.history": defineRoute({
     method: "GET",
     path: "/api/guest/history",
@@ -93,6 +97,7 @@ export const guestRoutes = {
         share: GuestShareId,
         cursor: TrimmedNonEmptyString,
         compactIds: z.literal("1").optional(),
+        compactItemBodies: z.literal("1").optional(),
       }),
     }),
     success: OrchestrationV2ThreadHistoryWirePage,

@@ -11,6 +11,7 @@ import { T3NotFoundError, commandId, projectId, schemas, threadId } from "../../
 import {
   connect,
   connectWithScopes,
+  firstItem,
   hasAgent,
   hasLiveServer,
   modelSelection,
@@ -68,10 +69,24 @@ describe.skipIf(!hasLiveServer)("foundation routes", () => {
 
     const compact = await client.routes.call("orchestration.threadBoundedSnapshot", {
       params,
-      query: { deferWork: "1", compactTurnItems: "1" },
+      query: { deferWork: "1", compactTurnItems: "1", historyGap: "1" },
     });
     const restored = schemas.orchestrationBoundedSnapshot.boundedSnapshotProjection(compact);
     expect(restored.turnItems).toEqual(whole.projection.turnItems);
+    expect(compact.historyGapCursor).toBeUndefined();
+    await expect(
+      firstItem(
+        client.rpc.stream(
+          "orchestration.subscribeThread",
+          { threadId: thread.id, acceptBoundedSnapshot: true, acceptHistoryGap: true },
+          { signal: AbortSignal.timeout(10_000) },
+        ),
+        (item) => item,
+      ),
+    ).resolves.toMatchObject({
+      kind: "snapshot",
+      projection: { thread: { id: thread.id } },
+    });
 
     await expect(
       client.routes.call("orchestration.threadBoundedSnapshot", {
@@ -79,6 +94,20 @@ describe.skipIf(!hasLiveServer)("foundation routes", () => {
       }),
     ).rejects.toBeInstanceOf(T3NotFoundError);
     await client.threads.delete(thread.id);
+  });
+
+  it("uses the existing workspace search inputs for path globs", async () => {
+    const folder = NodePath.join(workspace, "sample-search");
+    await NodeFSP.mkdir(folder);
+    await NodeFSP.writeFile(NodePath.join(folder, "Report.TXT"), "Sample report.");
+    await NodeFSP.writeFile(NodePath.join(folder, "Report.md"), "Sample report.");
+    const result = await client.rpc.call("projects.searchEntries", {
+      cwd: workspace,
+      query: "sample-search/*.TXT",
+      kind: "file",
+      limit: 10,
+    });
+    expect(result.entries.map(({ path }) => path)).toEqual(["sample-search/Report.TXT"]);
   });
 
   it.skipIf(!hasAgent)("restores a populated compact snapshot to the whole list", async () => {

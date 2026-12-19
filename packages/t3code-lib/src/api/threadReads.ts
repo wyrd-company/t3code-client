@@ -25,6 +25,8 @@ export interface ThreadListOptions {
 
 export interface ThreadHistoryPageOptions {
   readonly throughEntryId?: string;
+  /** Target the first entry. Takes precedence over throughEntryId and has no effect in work view. */
+  readonly throughStart?: "1";
   readonly view?: "conversation" | "activity" | "work";
 }
 

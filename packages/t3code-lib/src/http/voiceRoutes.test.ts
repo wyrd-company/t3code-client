@@ -115,6 +115,16 @@ describe("encodeSpeechPcmRequest", () => {
 });
 
 describe("voice routes", () => {
+  it("sends a warm provider only when requested and decodes key presence", async () => {
+    const keys = { openai: false, xai: false, openrouter: true };
+    const { requests, routes } = setup(() => Response.json(keys));
+    await expect(routes.call("voice.cloudKeys")).resolves.toEqual(keys);
+    await expect(
+      routes.call("voice.cloudKeys", { query: { warm: "openrouter" } }),
+    ).resolves.toEqual(keys);
+    expect(requests.map(({ url }) => new URL(url).search)).toEqual(["", "?warm=openrouter"]);
+  });
+
   it("sends a recording as raw bytes and decodes the transcript", async () => {
     const { requests, routes } = setup(() => Response.json({ text: "Sample text." }));
     const body = encodeSpeechPcmRequest(new Uint8Array(4));

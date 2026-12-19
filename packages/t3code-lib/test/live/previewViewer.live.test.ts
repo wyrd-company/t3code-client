@@ -127,6 +127,15 @@ describe.skipIf(!hasLiveServer)("preview viewer", () => {
     await page?.stop();
   });
 
+  it("opens a page through the HTTP route for clients of the thread", async () => {
+    const id = threadId("sample-http-preview");
+    await expect(
+      client.routes.call("preview.open", { body: { threadId: id, url: page.url } }),
+    ).resolves.toEqual({ target: "app" });
+    const { sessions } = await client.rpc.call("preview.list", { threadId: id });
+    expect(sessions).toEqual([expect.objectContaining({ threadId: id, runtime: "server" })]);
+  });
+
   it("opens paused and resumes frames on the same viewing socket", async () => {
     const extra = await client.openPreviewViewer({
       threadId: SAMPLE_THREAD,

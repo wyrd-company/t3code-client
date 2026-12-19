@@ -121,6 +121,42 @@ describe("HttpRouteClient.stream", () => {
 });
 
 describe("guest and webhook requests", () => {
+  it("sends guest encoding flags and decodes a nested text delta", async () => {
+    const item = {
+      kind: "text-delta",
+      sequence: 3,
+      offset: 4,
+      target: "message",
+      id: "sample-message",
+      chunk: "sample",
+      occurredAt: "2020-01-01T00:00:00.000Z",
+    };
+    const value = { type: "thread", item };
+    const { requests, routes } = streamSetup(() => eventBody(`data: ${JSON.stringify(value)}\n\n`));
+    const query = {
+      share,
+      textDeltas: "1",
+      compactItemBodies: "1",
+      pruneOffWindowMessages: "1",
+    } as const;
+    const events = routes.stream("guest.stream", { query });
+    try {
+      await expect(events.next()).resolves.toMatchObject({ value: { kind: "item", value } });
+    } finally {
+      await events.return(undefined);
+    }
+    expect(Object.fromEntries(new URL(requests[0]!.url).searchParams)).toEqual(query);
+    expect(requests[0]?.headers.get("authorization")).toBeNull();
+  });
+
+  it("requests compact bodies on a guest history page", async () => {
+    const page = { snapshotSequence: 3, items: [], nextCursor: null, hasMoreHistory: false };
+    const { requests, routes } = streamSetup(() => Response.json(page));
+    const query = { share, cursor: "sample-cursor", compactItemBodies: "1" } as const;
+    await expect(routes.call("guest.history", { query })).resolves.toEqual(page);
+    expect(Object.fromEntries(new URL(requests[0]!.url).searchParams)).toEqual(query);
+  });
+
   it("sends a guest's message as fields and `file` parts", async () => {
     const { requests, routes } = streamSetup(() => new Response(null, { status: 204 }));
     await routes.call("guest.submit", {

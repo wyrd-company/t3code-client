@@ -10,12 +10,37 @@ import * as NodeChildProcess from "node:child_process";
 import * as NodeFSP from "node:fs/promises";
 import * as NodePath from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
-import { threadId, type T3Client } from "../../src/index.ts";
+import { T3Client, threadId } from "../../src/index.ts";
+import { startDesktopServer } from "./desktopServer.ts";
 import { firstItem, hasLiveServer, refusal } from "./liveClient.ts";
 import { startScratchServer, withScopes, type PeerServer } from "./peerServer.ts";
 
 const SAMPLE_THREAD = threadId("sample-thread");
 const SAMPLE_PAGE = "http://127.0.0.1:9/sample";
+
+it.skipIf(!hasLiveServer)("returns the desktop's system target without a thread tab", async () => {
+  const credential = "sample-desktop-preview-token";
+  const desktop = await startDesktopServer(
+    { desktopBootstrapToken: credential },
+    { browserLinkTarget: "system" },
+  );
+  const client = T3Client.create({ baseUrl: desktop.baseUrl });
+  try {
+    await client.auth.exchangePairingToken(credential);
+    const body = { threadId: SAMPLE_THREAD, url: SAMPLE_PAGE };
+    await expect(client.routes.call("preview.open", { body })).resolves.toEqual({
+      target: "system",
+    });
+    await expect(
+      client.rpc.call("preview.list", { threadId: SAMPLE_THREAD }),
+    ).resolves.toMatchObject({
+      sessions: [],
+    });
+  } finally {
+    await client.close();
+    await desktop.stop();
+  }
+});
 
 describe.skipIf(!hasLiveServer)("previews", () => {
   let server: PeerServer;

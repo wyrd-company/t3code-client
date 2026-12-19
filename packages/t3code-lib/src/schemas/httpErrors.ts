@@ -93,6 +93,7 @@ export const EnvironmentInternalError = z.looseObject({
     "orchestration_thread_snapshot_failed",
     "orchestration_thread_bounded_snapshot_failed",
     "orchestration_thread_history_failed",
+    "preview_open_failed",
     "internal_error",
   ]),
   /** A reason safe to show the user, when the failure has one. */

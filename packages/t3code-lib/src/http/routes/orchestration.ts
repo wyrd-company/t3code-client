@@ -39,6 +39,7 @@ const BoundedQuery = z
     compactIds: Flag,
     compactItemBodies: Flag,
     pruneOffWindowMessages: Flag,
+    historyGap: Flag,
   })
   .optional();
 
@@ -100,6 +101,8 @@ export const orchestrationRoutes = {
    * With `compactTurnItems`, restore the turn items with
    * `boundedSnapshotProjection`. With `dedupeBodies` or `compactItemBodies`,
    * inspect the omission markers before using a body.
+   * Set `historyGap: "1"` if the client can display a gap in a long newest turn and page it
+   * separately using `historyGapCursor`.
    */
   "orchestration.threadBoundedSnapshot": defineRoute({
     ...common,
@@ -130,6 +133,7 @@ export const orchestrationRoutes = {
       query: z.strictObject({
         cursor: TrimmedNonEmptyString,
         throughEntryId: TrimmedNonEmptyString.optional(),
+        throughStart: Flag,
         view: z.enum(["conversation", "activity", "work"]).optional(),
         deferWork: Flag,
         detach: Flag,

@@ -25,8 +25,19 @@ export type DesktopCredential =
   | { readonly desktopBootstrapToken: string }
   | { readonly desktopBootstrapToken: string; readonly desktopBootstrapSecret: string };
 
-export async function startDesktopServer(credential: DesktopCredential): Promise<DesktopServer> {
+export async function startDesktopServer(
+  credential: DesktopCredential,
+  clientSettings?: { readonly browserLinkTarget: "app" | "system" },
+): Promise<DesktopServer> {
   const { root, baseDir, port, baseUrl, log } = await prepareServerHome("t3code-lib-desktop-");
+  if (clientSettings !== undefined) {
+    const stateDir = NodePath.join(baseDir, "userdata");
+    await NodeFSP.mkdir(stateDir);
+    await NodeFSP.writeFile(
+      NodePath.join(stateDir, "client-settings.json"),
+      JSON.stringify({ settings: clientSettings }),
+    );
+  }
   const bootstrapPath = NodePath.join(root, "bootstrap.json");
   await NodeFSP.writeFile(
     bootstrapPath,
