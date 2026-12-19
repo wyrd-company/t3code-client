@@ -1,5 +1,5 @@
 {
-  "reference": "t3code v0.1.16, 64fe9a63cd58b36bf61ef950796c1a2f7fcfcbff, t3 --completions fish",
+  "reference": "t3code v0.1.17, 7d83e0cad934e53da313b1e4e410695d9706669d, t3 --completions fish",
   "commands": [
     "app",
     "auth",
@@ -16,6 +16,7 @@
     "auth session list",
     "auth session revoke",
     "browser",
+    "browser open",
     "browser setup",
     "connect",
     "connect link",
@@ -37,6 +38,8 @@
     "feedback list",
     "help",
     "install",
+    "mcp",
+    "mcp url",
     "pair",
     "policy",
     "policy check",

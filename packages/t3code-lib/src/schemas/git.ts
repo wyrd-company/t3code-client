@@ -131,6 +131,7 @@ export const GitActionProgressEvent = taggedUnionWithUnknown("kind", [
     kind: z.literal("phase_started"),
     phase: GitActionProgressPhase,
     label: TrimmedNonEmptyString,
+    createdBranch: GitRefName.optional(),
   }),
   z.looseObject({
     ...progressBase,

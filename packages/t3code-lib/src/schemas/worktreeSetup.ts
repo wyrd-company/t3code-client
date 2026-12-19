@@ -13,6 +13,7 @@ import {
 } from "./common.ts";
 
 export const WorktreeSetupStageId = forwardCompatibleLiteral([
+  "check-project",
   "fetch",
   "checkout",
   "submodules",

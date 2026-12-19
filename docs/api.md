@@ -6,7 +6,7 @@ relationships:
 # Library API reference
 
 Generated with `task lib:docs`. Import public symbols from `@wyrd-company/t3code-lib`.
-The library targets stock T3 Code 0.1.16 with orchestration protocol 2.
+The library targets stock T3 Code 0.1.17 with orchestration protocol 2.
 See [profiles](profiles.md) for configuration and [design](technical-designs/library.yml) for the library contract.
 TypeScript declarations ship with the package.
 
@@ -2248,8 +2248,8 @@ When all unsettled group members are asleep, joining can snooze the thread too.
 ```ts
 async setGroup(
     threadId: ThreadId,
-    group: ThreadGroup | null,
-    { expectedGroup }: { readonly expectedGroup?: ThreadGroup | null } = {},
+    group: ThreadGroupInput | null,
+    { expectedGroup }: { readonly expectedGroup?: ThreadGroupInput | null } = {},
     signal?: AbortSignal,
   ): Promise<void>;
 ```

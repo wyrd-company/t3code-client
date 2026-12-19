@@ -220,8 +220,10 @@ open streams. Both need `orchestration:read`.
 start one. `subscribeTerminalMetadata` lists every terminal and then follows them.
 `client.terminal.observe` and `client.terminal.watchMetadata` wrap these streams.
 `client.terminal.read` returns one terminal's snapshot with its retained history,
-and `client.terminal.list` returns every terminal; both close their stream after
+and `client.terminal.list` returns every terminal. Both close their stream after
 the first item.
+
+Pass terminal and worktree paths literally. Stock 0.1.17 preserves leading and trailing whitespace in nonblank paths on open, attach and reads. When the host cannot open File Explorer outside the Windows desktop session, it reports `ExternalLauncherNoDesktopSessionError` with the editor and target.
 
 For input tied to one terminal process, read its snapshot and send
 `expectedPid` when `supportsConditionalWrites` is true. Handle
@@ -244,6 +246,8 @@ Terminal renderers that can skip the continuation of a discarded control
 sequence can set `supportsSnapshotSequenceState` when attaching or observing.
 The snapshot may then return `historySequenceState`. A `cleared` event can
 carry `pendingControlSequence` to carry over an incomplete sequence.
+
+Git local status can include `headSha`. A `phase_started` Git progress frame can include `createdBranch`. A failed push hook can return the `push_hook_failed` Git failure reason.
 
 For status invalidation, `vcs.refreshStatus` accepts `omitResult: true` and can return `{ omitted: true, refsDigest? }`. Read status changes through `subscribeVcsStatus`. Pass `omitWorkingTreeFiles: true` if you only need the file count and digest. When `filesOmitted` is true, the empty list represents an omission. Use `terminal.observe` or `terminal.attach` with the previous `sequence` as `afterSequence` and its `sessionGeneration` to resume output. Use `maxHistoryBytes` to cap the snapshot. Append history only when the returned snapshot says `incremental: true`. A generation mismatch returns a full snapshot.
 
@@ -375,7 +379,9 @@ HTTP quota endpoint. Read `usageLimitSources` on the result of
 An HTTP source can report `quotaAccounts` with their usage windows, and entries
 in `accounts` can list the routed `models`.
 
-To cache sparse settings, pass `sparseSettings: true` and `settingsDefaultsDigest` to `subscribeServerConfig`. `schemas.server.SERVER_SETTINGS_DEFAULTS_DIGEST` names the compiled defaults of stock 0.1.16. A matching server sends `compactSnapshot.config.sparseSettings` and `settingsPatched` events. Delete each top-level key listed in `reset`, then replace each whole key in `set` in the cached sparse settings. `server.updateSettings` uses `sparseResult: true` with the same digest and returns a `SparseServerSettings` envelope when it matches. A digest mismatch yields a full settings reply. When the 0.1.16 digest matches, an omitted `promptSuggestionsEnabled` in sparse settings means true. In a full reply, omission indicates an older server. Use the exported `KEYBINDINGS_DEFAULTS_DIGEST` for 0.1.16 override-only keybinding reads and writes.
+To cache sparse settings, pass `sparseSettings: true` and `settingsDefaultsDigest` to `subscribeServerConfig`. `schemas.server.SERVER_SETTINGS_DEFAULTS_DIGEST` names the compiled defaults of stock 0.1.17. A matching server sends `compactSnapshot.config.sparseSettings` and `settingsPatched` events. Delete each top-level key listed in `reset`, then replace each whole key in `set` in the cached sparse settings. `server.updateSettings` uses `sparseResult: true` with the same digest and returns a `SparseServerSettings` envelope when it matches. A digest mismatch yields a full settings reply. When the digest matches, an omitted `promptSuggestionsEnabled` in sparse settings means true. In a full reply, omission indicates an older server. Use the exported `KEYBINDINGS_DEFAULTS_DIGEST` for override-only keybinding reads and writes against 0.1.17.
+
+Stock 0.1.17 full settings can include `autoUpdateProviders`, `defaultSidebarRowLayout`, its set timestamp and `codexMcpToolApprovals`. The server configuration also reports `homeDirectory` for links starting with `~/` and `pastedSecretFiles` when the server supports keeping pasted secrets out of chat. A provider can report `investigatesCheckout`, a catalog `fallbackCwd` and `mcpStartupFailures` with their originating project and sign-in context.
 
 For keybindings, send `keybindingsOverridesOnly: true` on the config stream and `overridesOnly: true` on upsert or remove, with `schemas.server.KEYBINDINGS_DEFAULTS_DIGEST` as `keybindingsDefaultsDigest`. When the result carries its overrides marker, reconcile the returned rules against the same compiled defaults. With `discoveryDeltas`, apply the supplied editor and endpoint fields in `discoveryUpdated`. With `checkStampDeltas`, apply `checkStampsUpdated` by provider instance and usage-limit source IDs. Account check stamps also identify their account index and ID.
 
@@ -425,7 +431,7 @@ does not allow fails with `use-disallowed-provider`. A scheduled task that the p
 
 ## Watch host pressure and model options
 
-Use `client.server.watchConfig` with `orchestration:read`. When `environment.capabilities.hostPressure` is true, ask for `hostPressure` to receive `hostPressureUpdated` events and a snapshot measurement when available. The payload reports memory, CPU, disk and I/O levels, free disk space when measurable, the heaviest agents, and when severe episodes began.
+Use `client.server.watchConfig` with `orchestration:read`. When `environment.capabilities.hostPressure` is true, ask for `hostPressure` to receive `hostPressureUpdated` events and a snapshot measurement when available. The payload reports memory, CPU, disk and I/O levels, free disk space when measurable, the heaviest agents, and when severe episodes began. On macOS, `macOSMemory` can report when memory pressure began and the bytes attributable to agents. Null means the host could not provide a warning-level attribution.
 
 ```ts
 for await (const event of client.server.watchConfig({
@@ -496,7 +502,7 @@ if (own?.pid != null) await client.localServers.stop({ pid: own.pid, port: own.p
 `server.getProcessDiagnostics`, identified by its `pid` and `startTimeMs`. It needs
 `environment:maintain`. A refusal is a result: `signaled` is false and `message`
 says why. `server.runStorageCleanup` needs `settings:write` and removes what the
-`storageCleanup` settings allow on the server host. `server.checkOtlpEndpoint` also
+`storageCleanup` settings allow on the server host. Stock 0.1.17 counts reclaimed allocation in bytes when the filesystem reports blocks. A removed hard link with another link remaining frees zero bytes. `server.checkOtlpEndpoint` also
 needs `settings:write`: the server sends an empty export to the URL, and the answer
 is `Accepted`, `Rejected` or `Unreachable`. `server.retryResourceTelemetry` needs
 `diagnostics:read` and `environment:maintain`.

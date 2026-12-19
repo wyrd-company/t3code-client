@@ -138,6 +138,7 @@ export const VcsStatusLocalShape = {
   hasPrimaryRemote: z.boolean(),
   isDefaultRef: z.boolean(),
   refName: GitRefName.nullable(),
+  headSha: TrimmedNonEmptyString.optional(),
   hasWorkingTreeChanges: z.boolean(),
   workingTree: z.looseObject({
     rootPath: z.string().min(1).optional(),

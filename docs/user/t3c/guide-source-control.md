@@ -83,6 +83,8 @@ for (const { projectId, repository, number } of entries) {
 Pass `nextCursors` back as `cursors` for the next page. A row has zero line counts until
 `pullRequests.listStats` reads them. `pullRequests.detail` has `capabilities`, which say
 what the host can do, and `viewerPermissions`, which say what the viewer can do.
+Read a pull-request list row's `viewer` before falling back to `viewers[host]`. A host can use different accounts for different owners. Detail may report the host's `reviewDecision` and whether the viewer's approval is advisory. Thread links can identify a `reviewTarget`, and watches can carry `pushedAt` while the host catches up or `stoppedAt` after Stop clears a watch. Linked issue keys compare case-insensitively.
+
 Page the diff route with `cursor`. Stock 0.1.16 can include `mergeQueue` on pull-request summaries and details. Its state and position distinguish a queued GitHub pull request from ordinary auto-merge.
 
 `pullRequests.summary`, `preview`, `checks`, `activity`, `stack`, `filesViewed` and

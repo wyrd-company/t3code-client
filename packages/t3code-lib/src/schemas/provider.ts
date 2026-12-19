@@ -6,7 +6,9 @@ import { z } from "zod";
 import {
   IsoDateTime,
   ProviderDriverKind,
+  ProjectId,
   ProviderInstanceId,
+  ProviderThreadId,
   ThreadId,
   TrimmedNonEmptyString,
   TurnId,
@@ -300,6 +302,7 @@ export const ServerProviderVersionAdvisory = z.looseObject({
 export type ServerProviderVersionAdvisory = z.infer<typeof ServerProviderVersionAdvisory>;
 export const ServerProviderWorkspaceSnapshot = z.looseObject({
   cwd: TrimmedNonEmptyString,
+  fallbackCwd: TrimmedNonEmptyString.optional(),
   checkedAt: IsoDateTime,
   slashCommands: z.array(ServerProviderSlashCommand),
   slashCommandsPending: z.boolean().optional(),
@@ -316,7 +319,18 @@ export const ServerProviderSubProvider = z.looseObject({
 });
 export type ServerProviderSubProvider = z.infer<typeof ServerProviderSubProvider>;
 
+export const McpStartupFailure = z.looseObject({
+  name: z.string(),
+  canDisable: z.boolean(),
+  definedBy: forwardCompatibleLiteral(["agent", "settings", "project"]),
+  projectId: ProjectId.nullable(),
+  signIn: z.looseObject({ threadId: ThreadId, providerThreadId: ProviderThreadId }).optional(),
+});
+export type McpStartupFailure = z.infer<typeof McpStartupFailure>;
+
 export const ServerProvider = z.looseObject({
+  mcpStartupFailures: z.array(McpStartupFailure).optional(),
+  investigatesCheckout: z.boolean().optional(),
   instanceId: ProviderInstanceId,
   driver: ProviderDriverKind,
   displayName: TrimmedNonEmptyString.optional(),

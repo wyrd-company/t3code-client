@@ -1,14 +1,14 @@
 {
-  "environmentId": "1a686a82-7db8-4a2e-bf03-ddcc3554600d",
+  "environmentId": "108ccf40-884b-4e3a-bc0f-f2f4196d1e95",
   "label": "sample-environment",
   "platform": {
     "os": "linux",
     "arch": "x64",
     "machine": "desktop"
   },
-  "serverVersion": "0.1.16",
+  "serverVersion": "0.1.17",
   "orchestrationProtocolVersion": 2,
-  "databaseMigration": 135,
+  "databaseMigration": 164,
   "capabilities": {
     "repositoryIdentity": true,
     "connectionProbe": true,
@@ -26,6 +26,7 @@
     "vcsBranchStatus": true,
     "inlineMessageContext": true,
     "requiredWorktreeBootstrap": true,
+    "worktreeLaunchWithoutBaseRef": true,
     "threadSettlement": true,
     "threadAutoSettlement": true,
     "storageCleanup": true,
@@ -33,6 +34,7 @@
     "databaseStorage": true,
     "otlpEndpointCheck": true,
     "textGeneratorUpdates": true,
+    "agentMcpServerUpdates": true,
     "secretSourceCheck": true,
     "projectWorktreeCleanup": true,
     "settledWorktreeCleanup": true,
@@ -72,11 +74,13 @@
     "threadWorkspaceMoves": true,
     "ignoredFileListing": true,
     "ignoredFileSearch": true,
+    "windowsDrivePaths": false,
     "environmentIcon": true,
     "environmentName": true,
     "commandOutputStreaming": true,
     "serverBrowser": true,
     "peerLinks": true,
+    "threadHandoffBlocked": true,
     "threadGroups": true,
     "mcpModeLimitHeader": true,
     "linkFence": true,
@@ -92,6 +96,7 @@
     "oneTimeSchedules": true,
     "freshContext": true,
     "scheduledTaskThreadModes": true,
+    "scheduledTaskSendMode": true,
     "scheduledTaskGateScripts": true,
     "voiceTranscription": true,
     "cloudVoiceTranscription": true,
@@ -102,6 +107,7 @@
     "linkedThreadRefreshes": true,
     "agentFeedback": true,
     "issueLinkedThreads": true,
+    "gitLabIssueSummaries": true,
     "issueTrackerAccounts": true,
     "wsAckWindow": 4
   }

@@ -48,6 +48,7 @@ import { OrchestrationV2CheckpointFileTotals } from "./runs.ts";
 import { OrchestrationV2RemoteTaskChild } from "./threadLink.ts";
 import {
   OrchestrationV2FileChangeDetail,
+  OrchestrationV2FileOperation,
   OrchestrationV2FileSearchResult,
   OrchestrationV2LinkRequestFields,
   OrchestrationV2SecretRequestField,
@@ -148,6 +149,8 @@ export const OrchestrationV2TurnItemMembers = [
     ...base,
     type: z.literal("file_change"),
     fileName: z.string().min(1),
+    operation: OrchestrationV2FileOperation.optional(),
+    // Legacy stock records also carry inline changes.
     additions: NonNegativeInt.optional(),
     deletions: NonNegativeInt.optional(),
     diffStr: z.string().optional(),
@@ -159,6 +162,7 @@ export const OrchestrationV2TurnItemMembers = [
     ...base,
     type: z.literal("command_execution"),
     input: z.string(),
+    description: z.string().optional(),
     output: z.string().optional(),
     /** Set on the wire when output was withheld; fetch it with `orchestration.getTurnItem`. */
     outputOmitted: z.boolean().optional(),

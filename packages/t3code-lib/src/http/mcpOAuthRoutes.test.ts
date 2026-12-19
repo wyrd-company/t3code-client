@@ -37,12 +37,13 @@ const redirect = (location: string) => new Response(null, { status: 302, headers
 const query = { response_type: "code", state: "sample-state" };
 
 describe("mcpOAuth.authorize", () => {
-  it("does not follow the redirect, and answers with where it points", async () => {
-    const { calls, routes } = setup(() => redirect("/connect-agent?state=sample-state"));
+  it.each([
+    "/connect-agent?state=sample-state",
+    "https://connect.example.test/connect-agent?state=sample-state&environment=sample",
+  ])("returns the approval redirect without following it", async (location) => {
+    const { calls, routes } = setup(() => redirect(location));
 
-    await expect(routes.call("mcpOAuth.authorize", { query })).resolves.toEqual({
-      location: "/connect-agent?state=sample-state",
-    });
+    await expect(routes.call("mcpOAuth.authorize", { query })).resolves.toEqual({ location });
     expect(calls[0]?.init.redirect).toBe("manual");
     expect(new URL(calls[0]?.url ?? "").searchParams.get("state")).toBe("sample-state");
     expect(new Headers(calls[0]?.init.headers).has("authorization")).toBe(false);

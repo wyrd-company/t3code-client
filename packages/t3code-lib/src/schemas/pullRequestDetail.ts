@@ -76,6 +76,7 @@ export const PullRequestCapabilities = z.looseObject({
       maintainerEdits: z.boolean().optional(),
     })
     .optional(),
+  artifacts: z.boolean().optional(),
   stacks: z.boolean().optional(),
   stackActions: z.boolean().optional(),
   /** Stack actions also arm and cancel auto-merge for a layer and the open layers below it. */
@@ -104,6 +105,7 @@ export const PullRequestViewerPermissions = z.looseObject({
   labels: z.boolean().optional(),
   editChangeRequest: z.boolean().optional(),
   maintainerEdits: z.boolean().optional(),
+  approvalAdvisory: z.boolean().optional(),
 });
 export type PullRequestViewerPermissions = z.infer<typeof PullRequestViewerPermissions>;
 
@@ -168,6 +170,7 @@ export const PullRequestDetail = z.looseObject({
   autoMergeMethod: PullRequestMergeMethod.optional(),
   mergeQueue: PullRequestMergeQueueEntry.optional(),
   workflowApprovalsRequired: NonNegativeInt.optional(),
+  reviewDecision: PullRequestReviewDecision.nullable().optional(),
   /** The latest time the host's merge queue let go of it. Absent without a merge queue. */
   mergeQueueRemoval: PullRequestMergeQueueRemoval.optional(),
   maintainerCanModify: z.boolean().optional(),

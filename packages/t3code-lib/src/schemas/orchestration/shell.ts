@@ -12,6 +12,7 @@ import {
   GitRefName,
   IsoDateTime,
   MessageId,
+  NonBlankString,
   NonNegativeInt,
   PositiveInt,
   ProjectId,
@@ -107,7 +108,7 @@ export const OrchestrationV2ThreadShell = z.looseObject({
   runtimeMode: RuntimeMode,
   interactionMode: ProviderInteractionMode,
   branch: GitRefName.nullable(),
-  worktreePath: TrimmedNonEmptyString.nullable(),
+  worktreePath: NonBlankString.nullable(),
   linkedPullRequest: ThreadLinkedPullRequest.nullable().optional(),
   pullRequests: z.array(ThreadPullRequestLink).optional(),
   branchPullRequest: ThreadLinkedPullRequest.nullable().optional(),
@@ -129,6 +130,9 @@ export const OrchestrationV2ThreadShell = z.looseObject({
   latestRunStopRequested: z.boolean().optional(),
   /** The latest run answers a background-work progress wake, like a Monitor line, not a terminal one. Absent from older servers. */
   latestRunBackgroundWake: z.boolean().optional(),
+  latestRunQuiet: z.boolean().optional(),
+  /** A run, including held queued work, prevents a user-started handoff. */
+  handoffBlocked: z.literal(true).optional(),
   activeRunId: RunId.nullable(),
   activityRunStartedAt: IsoDateTime.nullable().optional(),
   activityRunStatus: forwardCompatibleLiteral(["preparing", "starting", "running", "waiting"])

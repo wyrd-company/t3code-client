@@ -107,6 +107,9 @@ describe.skipIf(!hasLiveServer)("diagnostics methods", () => {
       await NodeFSP.utimes(path, old, old);
     };
     await writeOld(current);
+    await writeOld(rotated);
+    const allocatedBytes = (await NodeFSP.stat(rotated)).blocks * 512;
+    await NodeFSP.unlink(rotated);
     await client.rpc.call("server.updateSettings", {
       patch: { storageCleanup: { logsAfterDays: 1 } },
     });
@@ -126,9 +129,9 @@ describe.skipIf(!hasLiveServer)("diagnostics methods", () => {
     expect(report.counts.failed).toBe(0);
     expect(report.entries.find((entry) => entry.kind === "logs")).toMatchObject({
       files: 1,
-      bytes: 6,
+      bytes: allocatedBytes,
     });
-    expect(report.bytesFreed).toBeGreaterThanOrEqual(6);
+    expect(report.bytesFreed).toBeGreaterThanOrEqual(allocatedBytes);
     expect(NodeFS.existsSync(rotated)).toBe(false);
     expect(NodeFS.existsSync(current)).toBe(true);
 
