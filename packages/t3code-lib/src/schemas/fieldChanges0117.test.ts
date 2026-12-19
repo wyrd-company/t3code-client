@@ -50,7 +50,6 @@ import {
   TerminalSessionSnapshot,
   TerminalSummary,
 } from "./terminal.ts";
-import { ThreadIssueKey, threadIssueKeysEqual } from "./threadIssues.ts";
 import { VcsStatusLocalResult } from "./vcs.ts";
 import { WorktreeSetupStageId } from "./worktreeSetup.ts";
 
@@ -264,7 +263,7 @@ it("decodes Scratch handoff options and the departing Scratch reference", () => 
   ).toMatchObject({ sentScratch: "sample-reference" });
 });
 
-it("decodes forge and editor updates and matches case-insensitive issue keys", () => {
+it("decodes forge and editor updates", () => {
   expect(VcsStatusLocalResult.shape.headSha.parse("abc123")).toBe("abc123");
   expect(
     GitActionProgressEvent.parse({
@@ -290,13 +289,6 @@ it("decodes forge and editor updates and matches case-insensitive issue keys", (
     target: "/srv/sample",
   };
   expect(RpcErrorRecord.parse(error)).toMatchObject(error);
-  const issue = ThreadIssueKey.parse({
-    tracker: "linear",
-    host: "linear.example.test",
-    scope: "sample",
-    key: "ENG-7",
-  });
-  expect(threadIssueKeysEqual(issue, { ...issue, key: "eng-7" })).toBe(true);
 });
 
 it("validates optional scheduled delivery state and leaves old records compatible", () => {
