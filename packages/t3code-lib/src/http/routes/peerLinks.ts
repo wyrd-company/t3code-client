@@ -5,6 +5,7 @@ import {
   OrchestrationV2GetTurnItemResult,
   OrchestrationV2ThreadStreamItem,
 } from "../../schemas/orchestration/stream.ts";
+import { PeerLinkSnapshotHash } from "../../schemas/peerLink.ts";
 import { defineEventStreamRoute, defineRoute } from "../spec.ts";
 
 const linkedRead = { method: "GET", auth: "none", signedPath: true } as const;
@@ -12,7 +13,10 @@ const LinkAuthorization = z.strictObject({ authorization: z.string().regex(/^Bea
 const CompactIds = z.literal("1").optional();
 
 export const peerLinkRoutes = {
-  /** Use the owner's link bearer. The server requires a linked session without an Origin header. */
+  /**
+   * Use the owner's link bearer and omit Origin. A matching `ifSnapshotMatches` hash for the
+   * same encoding options yields `synchronized` in place of the snapshot.
+   */
   "peerLinks.threadStream": defineEventStreamRoute({
     ...linkedRead,
     path: "/api/links/thread/stream",
@@ -23,6 +27,9 @@ export const peerLinkRoutes = {
         compactTurnItems: z.literal("1").optional(),
         dedupeBodies: z.literal("1").optional(),
         compactIds: CompactIds,
+        ifSnapshotMatches: PeerLinkSnapshotHash.optional(),
+        textDeltas: z.literal("1").optional(),
+        compactItemBodies: z.literal("1").optional(),
       }),
     }),
     success: OrchestrationV2ThreadStreamItem,

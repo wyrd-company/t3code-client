@@ -123,6 +123,7 @@ const expected: Record<string, [string, string, string, string | undefined]> = {
     "required",
     "orchestration:read",
   ],
+  "preview.open": ["POST", "/api/preview/open", "required", "preview:operate"],
   "previewStream.download": [
     "GET",
     "/api/preview-stream/download",
