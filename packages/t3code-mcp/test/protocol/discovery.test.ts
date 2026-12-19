@@ -45,7 +45,9 @@ it("keeps the actual upstream client usable after discovery falls back to initia
     server.stdin.write(
       `${JSON.stringify({ jsonrpc: "2.0", method: "notifications/initialized" })}\n`,
     );
-    const result = await request(3, "tools/call", { name: "provider_status", arguments: {} });
+    const invalid = await request(3, "tools/call", { name: 42 });
+    expect(invalid.error).toMatchObject({ code: -32602 });
+    const result = await request(4, "tools/call", { name: "provider_status", arguments: {} });
     expect(result.error).toBeUndefined();
     expect(result.result).toMatchObject({ structuredContent: { providers: [] } });
     expect(result.result).not.toMatchObject({ isError: true });

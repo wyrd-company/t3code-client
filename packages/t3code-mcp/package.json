@@ -47,7 +47,7 @@
     "package": "node scripts/package.mjs"
   },
   "dependencies": {
-    "@modelcontextprotocol/server": "2.5.0",
+    "@modelcontextprotocol/server": "2.6.0",
     "@wyrd-company/t3code-lib": "workspace:*",
     "zod": "^4.6.5"
   },
