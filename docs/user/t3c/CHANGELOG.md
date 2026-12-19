@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.4.14
+
+### Fixes
+
+- Document stock T3 Code 0.1.17 worktree launches, group icon writes, scheduled delivery modes, and guarded project removal.
+- Target stock T3 Code 0.1.17 with orchestration protocol 2 and refresh the companion tool compatibility inventory and guides.
+- Opt in to bounded history gaps, first-entry history paging, linked snapshot reuse, and compact linked and guest streams on stock T3 Code 0.1.17. Open links through the typed preview route and request cloud speech catalog warming.
+- Type Home Screen widget edits, deletion and subscriptions, batched issue summaries, pull request artifacts, pasted secret files, and publication host selection. Support stock 0.1.17 provider update settings, revocation of remembered approvals, project-scoped MCP gateway operations and server removal, and repository-aware forge account selection.
+- Set scheduled send mode with --send-mode on create or update and inspect it with schedule show. Schedule show and run display queued and in-progress delivery, with the original status and flags retained in JSON. Thread status JSON retains the run ID that started background work.
+- Document how library callers read 0.1.17 thread, server, forge and scheduler metadata and negotiate sparse settings and keybindings.
+
 ## 0.4.13
 
 ### Fixes

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.12
+
+### Fixes
+
+- Target stock T3 Code 0.1.17 with orchestration protocol 2 and refresh the companion tool compatibility inventory and guides.
+- Inspect queued and in-progress schedule deliveries in scheduled_task_configuration and originating run IDs in thread_status. Use the native schedule_task tool to set scheduled send mode.
+
 ## 0.1.11
 
 ### Fixes

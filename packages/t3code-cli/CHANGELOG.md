@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.3.3
+
+### Features
+
+- Set scheduled send mode with --send-mode on create or update and inspect it with schedule show. Schedule show and run display queued and in-progress delivery, with the original status and flags retained in JSON. Thread status JSON retains the run ID that started background work.
+
+### Fixes
+
+- Target stock T3 Code 0.1.17 with orchestration protocol 2 and refresh the companion tool compatibility inventory and guides.
+
 ## 0.3.2
 
 ### Features

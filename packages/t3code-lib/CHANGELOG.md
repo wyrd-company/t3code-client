@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.12.0
+
+### Breaking
+
+- TypeScript callers that derive launch workspace types must handle an omitted worktree baseRef; continuation inputs can now resume a run instead of containing text. ThreadGroup now types icon as a received value that can be null; narrow or omit it when constructing direct thread commands. Exhaustive RpcErrorRecord switches must handle HomeWidgetError and ExternalLauncherNoDesktopSessionError; worktree setup can report the check-project stage.
+
+### Features
+
+- Write scheduled delivery modes and group icons, launch plain-project worktrees with server-resolved bases, and opt into project-check progress. The library also types run continuation, unattended steering, model selection for message-mode answers, and guarded project removal on stock T3 Code 0.1.17.
+- Opt in to bounded history gaps, first-entry history paging, linked snapshot reuse, and compact linked and guest streams on stock T3 Code 0.1.17. Open links through the typed preview route and request cloud speech catalog warming.
+- Type Home Screen widget edits, deletion and subscriptions, batched issue summaries, pull request artifacts, pasted secret files, and publication host selection. Support stock 0.1.17 provider update settings, revocation of remembered approvals, project-scoped MCP gateway operations and server removal, and repository-aware forge account selection.
+- Target stock T3 Code 0.1.17 for existing calls, preserving protocol 2. Use the new settings and keybinding digests for sparse negotiation. Terminal calls preserve nonblank paths literally. Read the new thread, provider, scheduled delivery, and forge metadata when present. File-change rows can report an operation and may omit inline diffs and counts. Storage cleanup reports allocated bytes when the host exposes block counts.
+
+### Fixes
+
+- Thread issue key comparisons now ignore case in issue keys as well as host and scope.
+
 ## 0.11.0
 
 ### Breaking
