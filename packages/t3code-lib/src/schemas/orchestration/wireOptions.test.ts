@@ -42,6 +42,28 @@ it("expands compact thread.updated rows on the shell stream", () => {
   });
 });
 
+it("keeps a compact thread row with a future group icon", () => {
+  const group = { id: "sample-group", name: "Sample group" };
+  const thread = {
+    id: "sample-thread",
+    projectId: "sample-project",
+    title: "Sample thread",
+    modelSelection: { instanceId: "sample-provider", model: "sample-model" },
+    createdAt: time,
+    group: { ...group, icon: { kind: "sample-future-icon" } },
+  };
+  const frame = {
+    compactShell: true,
+    kind: "thread.updated",
+    sequence: 7,
+    location: "active",
+    thread,
+  };
+  expect(OrchestrationV2ShellStreamItem.parse(frame)).toMatchObject({
+    thread: { id: thread.id, group: { ...group, icon: null } },
+  });
+});
+
 it("expands compact project.updated rows on the shell stream", () => {
   const project = {
     id: "sample-project",
