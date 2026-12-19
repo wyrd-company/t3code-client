@@ -1,11 +1,22 @@
 /** Tagged failures of the scheduler and usage RPC methods, mirroring `scheduledTask.ts` and `usage.ts`. */
 import { z } from "zod";
-import { ScheduledTaskId, TrimmedNonEmptyString, forwardCompatibleLiteral } from "../common.ts";
+import {
+  HomeWidgetId,
+  ScheduledTaskId,
+  TrimmedNonEmptyString,
+  forwardCompatibleLiteral,
+} from "../common.ts";
 import { Defect, taggedError } from "./shared.ts";
 
 export const ScheduledTaskError = taggedError("ScheduledTaskError", {
   message: z.string(),
   taskId: ScheduledTaskId.optional(),
+  cause: Defect.optional(),
+});
+
+export const HomeWidgetError = taggedError("HomeWidgetError", {
+  message: z.string(),
+  widgetId: HomeWidgetId.optional(),
   cause: Defect.optional(),
 });
 

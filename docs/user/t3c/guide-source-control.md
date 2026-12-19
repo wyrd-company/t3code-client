@@ -17,6 +17,8 @@ Clone and publish repositories, import agent sessions and work with pull request
 remote and pushes the current branch. With no commit to push, its `status` is
 `remote_added`. `sourceControl.cloneRepository` waits for the clone.
 
+Before showing a GitLab publication confirmation on 0.1.17, call `sourceControl.publishHost` with the checkout's `cwd` and `provider`. It requires `orchestration:read` and returns the resolved host or `null` when unavailable. Pass the confirmed host as `expectedHost` when calling `sourceControl.publishRepository` with `source-control:write`. Stock GitLab refuses the write if the host can no longer be confirmed. The guard depends on the server and forge driver.
+
 `projectClone.start` creates the project at once and clones in the background, so a
 client can show progress and cancel:
 
@@ -85,6 +87,8 @@ Pass `nextCursors` back as `cursors` for the next page. A row has zero line coun
 what the host can do, and `viewerPermissions`, which say what the viewer can do.
 Read a pull-request list row's `viewer` before falling back to `viewers[host]`. A host can use different accounts for different owners. Detail may report the host's `reviewDecision` and whether the viewer's approval is advisory. Thread links can identify a `reviewTarget`, and watches can carry `pushedAt` while the host catches up or `stoppedAt` after Stop clears a watch. Linked issue keys compare case-insensitively.
 
+`pullRequests.routingIdentity` takes a host and, on 0.1.17, an optional `repository` in `owner/name` form. This resolves the account GitHub uses for that owner. Omitting it asks for the host's general account. For an older server, use its answer only when the general account is the one you want.
+
 Page the diff route with `cursor`. Stock 0.1.16 can include `mergeQueue` on pull-request summaries and details. Its state and position distinguish a queued GitHub pull request from ordinary auto-merge.
 
 `pullRequests.summary`, `preview`, `checks`, `activity`, `stack`, `filesViewed` and
@@ -102,6 +106,21 @@ when `capabilities.reviewers.searchCandidates` is on.
 `pullRequests.invalidate` drops cached reads, so that the next read asks the host: those
 of one pull request with `reference`, listings and viewers without it, and only viewed
 marks with `filesViewedOnly`. Then it tells subscribers, except with `filesViewedOnly`.
+
+With `capabilities.artifacts` on stock 0.1.17, `pullRequests.artifacts` reads a page of GitHub pull request reports. It requires `orchestration:read`. Start with `page: 1` and continue while `hasNextPage` is true. Pass `headSha` to select reports for that commit. When a report has `htmlUpdatedAt`, request its HTML with the same page and `html: { number: report.number, updatedAt: report.htmlUpdatedAt }`. The HTML response has an empty `items` list and omits `html` if that revision is no longer available.
+
+```ts
+const page = 1;
+const result = await client.rpc.call("pullRequests.artifacts", { ...ref, page });
+const report = result.items.find((item) => item.htmlUpdatedAt !== undefined);
+if (report?.htmlUpdatedAt !== undefined) {
+  const { html } = await client.rpc.call("pullRequests.artifacts", {
+    ...ref,
+    page,
+    html: { number: report.number, updatedAt: report.htmlUpdatedAt },
+  });
+}
+```
 
 A write takes a `PullRequestRef` and goes to the host with the server's credential. It
 needs `source-control:write`:

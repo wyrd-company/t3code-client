@@ -72,6 +72,13 @@ export const IssueScopeRef = z.looseObject({
 });
 export type IssueScopeRef = z.infer<typeof IssueScopeRef>;
 
+export const ISSUE_SUMMARY_BATCH_LIMIT = 64;
+/** One bounded batch of issue keys from the same tracker project. Unresolved keys are omitted. */
+export const IssueSummariesInput = IssueScopeRef.extend({
+  keys: z.array(TrimmedNonEmptyString.max(128)).min(1).max(ISSUE_SUMMARY_BATCH_LIMIT),
+});
+export type IssueSummariesInput = z.infer<typeof IssueSummariesInput>;
+
 /** One row of a listing. Carries everything a list needs and nothing a detail needs. */
 export const IssueSummary = z.looseObject({
   tracker: IssueTrackerKind,

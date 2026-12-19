@@ -141,10 +141,24 @@ export const SourceControlPublishRepositoryInput = z.looseObject({
   visibility: SourceControlRepositoryVisibility,
   remoteName: TrimmedNonEmptyString.optional(),
   protocol: SourceControlCloneProtocol.optional(),
+  /** The host last resolved by `sourceControl.publishHost`. Stock GitLab refuses a changed host. */
+  expectedHost: TrimmedNonEmptyString.optional(),
 });
 export type SourceControlPublishRepositoryInput = z.infer<
   typeof SourceControlPublishRepositoryInput
 >;
+
+export const SourceControlPublishHostInput = z.looseObject({
+  cwd: TrimmedNonEmptyString,
+  provider: SourceControlProviderKind,
+});
+export type SourceControlPublishHostInput = z.infer<typeof SourceControlPublishHostInput>;
+
+export const SourceControlPublishHostResult = z.looseObject({
+  /** Null when the provider cannot resolve a host. */
+  host: TrimmedNonEmptyString.nullable(),
+});
+export type SourceControlPublishHostResult = z.infer<typeof SourceControlPublishHostResult>;
 
 /** `status` is `remote_added` when the repository has no commit to push. */
 export const SourceControlPublishRepositoryResult = z.looseObject({

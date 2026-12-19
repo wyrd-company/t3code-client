@@ -3,6 +3,7 @@
 //   implements: library
 // ---
 /** The `schemas.pullRequests` namespace. */
+export * from "./pullRequestArtifacts.ts";
 export * from "./pullRequestDetail.ts";
 export * from "./pullRequestDiff.ts";
 export * from "./pullRequestInputs.ts";

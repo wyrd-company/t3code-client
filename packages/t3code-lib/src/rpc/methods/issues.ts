@@ -15,6 +15,8 @@ import {
   IssueReactionInput,
   IssueScopeRef,
   IssueSetStateInput,
+  IssueSummariesInput,
+  IssueSummary,
   IssueTemplateList,
   IssueTrackerBindProjectInput,
   IssueTrackerConnectInput,
@@ -29,6 +31,13 @@ export const issueMethods = {
   "issues.list": defineMethod({
     payload: IssueListInput,
     success: IssueListResult,
+    stream: false,
+    scope: "orchestration:read",
+  }),
+  /** Reads up to 64 keys from one tracker project. Requires `orchestration:read`. */
+  "issues.summaries": defineMethod({
+    payload: IssueSummariesInput,
+    success: z.array(IssueSummary),
     stream: false,
     scope: "orchestration:read",
   }),
