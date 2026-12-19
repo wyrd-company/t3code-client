@@ -726,6 +726,12 @@ report <code>scopes</code> filtered to these and the full grant as <code>permiss
 <dt><a href="#threadId">threadId</a></dt>
 <dd><p>Brand a trusted string without validation. Use for ids this process generated or already decoded.</p>
 </dd>
+<dt><a href="#HomeWidget">HomeWidget</a></dt>
+<dd><p>A Home Screen widget and, when known, the thread that last authored it.</p>
+</dd>
+<dt><a href="#HomeWidgetApplyEditsInput">HomeWidgetApplyEditsInput</a></dt>
+<dd><p>Absolute checkbox and counter values. Stock skips a tap whose position and text no longer match.</p>
+</dd>
 <dt><a href="#ORCHESTRATION_PROTOCOL_VERSION">ORCHESTRATION_PROTOCOL_VERSION</a></dt>
 <dd><p>The orchestration wire protocol this client speaks; the server refuses others.</p>
 </dd>
@@ -753,6 +759,18 @@ string. A client that omits it sees a reference as a saved, redacted secret.</p>
 </dd>
 <dt><a href="#OrchestrationV2ThreadTranscript">OrchestrationV2ThreadTranscript</a></dt>
 <dd><p>The thread&#39;s visible timeline in one read, for handing a conversation to another reader.</p>
+</dd>
+<dt><a href="#McpGatewayServersInput">McpGatewayServersInput</a></dt>
+<dd><p>With a project id, reads that project&#39;s own servers.</p>
+</dd>
+<dt><a href="#McpGatewayServers">McpGatewayServers</a></dt>
+<dd><p>A scoped response echoes the project id. Older servers may return the environment&#39;s servers.</p>
+</dd>
+<dt><a href="#IssueSummariesInput">IssueSummariesInput</a></dt>
+<dd><p>One bounded batch of issue keys from the same tracker project. Unresolved keys are omitted.</p>
+</dd>
+<dt><a href="#IssueSummary">IssueSummary</a></dt>
+<dd><p>One row of a listing. Carries everything a list needs and nothing a detail needs.</p>
 </dd>
 <dt><a href="#OrchestrationV2PendingBackgroundTask">OrchestrationV2PendingBackgroundTask</a></dt>
 <dd><p>Provider-owned background work that can outlive the root turn. A kind this
@@ -4584,6 +4602,20 @@ A one-use handle to a secret the user entered for an agent; the agent never sees
 Brand a trusted string without validation. Use for ids this process generated or already decoded.
 
 **Kind**: global constant  
+<a name="HomeWidget"></a>
+
+## HomeWidget
+
+A Home Screen widget and, when known, the thread that last authored it.
+
+**Kind**: global constant  
+<a name="HomeWidgetApplyEditsInput"></a>
+
+## HomeWidgetApplyEditsInput
+
+Absolute checkbox and counter values. Stock skips a tap whose position and text no longer match.
+
+**Kind**: global constant  
 <a name="ORCHESTRATION_PROTOCOL_VERSION"></a>
 
 ## ORCHESTRATION\_PROTOCOL\_VERSION
@@ -4646,6 +4678,34 @@ An older timeline page for progressive history. Rows are chronological.
 ## OrchestrationV2ThreadTranscript
 
 The thread's visible timeline in one read, for handing a conversation to another reader.
+
+**Kind**: global constant  
+<a name="McpGatewayServersInput"></a>
+
+## McpGatewayServersInput
+
+With a project id, reads that project's own servers.
+
+**Kind**: global constant  
+<a name="McpGatewayServers"></a>
+
+## McpGatewayServers
+
+A scoped response echoes the project id. Older servers may return the environment's servers.
+
+**Kind**: global constant  
+<a name="IssueSummariesInput"></a>
+
+## IssueSummariesInput
+
+One bounded batch of issue keys from the same tracker project. Unresolved keys are omitted.
+
+**Kind**: global constant  
+<a name="IssueSummary"></a>
+
+## IssueSummary
+
+One row of a listing. Carries everything a list needs and nothing a detail needs.
 
 **Kind**: global constant  
 <a name="OrchestrationV2PendingBackgroundTask"></a>

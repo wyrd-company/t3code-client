@@ -24,6 +24,8 @@ import {
   SecretRequestAnswerInput,
   SecretSourceCheckInput,
   SecretSourceCheckResult,
+  SecretStorePastedInput,
+  SecretStorePastedResult,
   ServerKeybindingsResult,
   ServerProviderUpdateInput,
   ServerRemoveKeybindingInput,
@@ -170,7 +172,10 @@ export const serverMethods = {
     stream: false,
     scope: "settings:write",
   }),
-  /** A provider-only change needs only `providers:manage`, so `scope` is replaced per payload. */
+  /**
+   * The patch determines its scopes. Provider-only settings such as `autoUpdateProviders`
+   * use `providers:manage`. Removing a project MCP server also needs `settings:write`.
+   */
   "server.updateSettings": defineOptInMethod({
     payload: ServerUpdateSettingsInput,
     success: ServerSettingsUpdateResult,
@@ -250,6 +255,13 @@ export const serverMethods = {
     success: UsagePricing,
     stream: false,
     scope: "diagnostics:read",
+  }),
+  /** Keeps a pasted value outside chat in an owner-only file on the server. Requires `orchestration:operate`. */
+  "secrets.storePasted": defineMethod({
+    payload: SecretStorePastedInput,
+    success: SecretStorePastedResult,
+    stream: false,
+    scope: "orchestration:operate",
   }),
   // A reference answer also needs providers:manage on 0.1.12. 0.1.11 allowed it without, so
   // the server checks it, not this client.

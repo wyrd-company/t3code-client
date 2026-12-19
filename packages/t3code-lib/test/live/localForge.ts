@@ -130,6 +130,6 @@ export function gitLabProjectCases(root: string, createCalls: string): readonly 
     `    name="\${6#path=}"`,
     `    git init --quiet --bare --initial-branch=main '${root}/sample/'"$name.git"`,
     `    ${project("$name")} ;;`,
-    `  "auth status") echo "Logged in to gitlab.invalid as sample" ;;`,
+    `  "auth status") printf '%s\\n' 'gitlab.invalid' '  Logged in to gitlab.invalid as sample' ;;`,
   ];
 }

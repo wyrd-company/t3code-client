@@ -64,7 +64,11 @@ export const PullRequestReviewerCandidatesInput = z.looseObject({
 });
 export type PullRequestReviewerCandidatesInput = z.infer<typeof PullRequestReviewerCandidatesInput>;
 
-export const PullRequestRoutingIdentityInput = z.looseObject({ host: TrimmedNonEmptyString });
+export const PullRequestRoutingIdentityInput = z.looseObject({
+  host: TrimmedNonEmptyString,
+  /** The `owner/name` used for per-owner account selection. Omit to use the host account. */
+  repository: TrimmedNonEmptyString.optional(),
+});
 export type PullRequestRoutingIdentityInput = z.infer<typeof PullRequestRoutingIdentityInput>;
 
 export const PullRequestListStatsInput = z.looseObject({

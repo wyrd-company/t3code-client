@@ -21,6 +21,19 @@ import { KeybindingCommandInput, ResolvedKeybindingsConfig } from "./keybindings
 import { SecretReference } from "./providerInstance.ts";
 import { ServerConfigIssues } from "./server.ts";
 
+export const SecretStorePastedInput = z.looseObject({
+  threadId: ThreadId,
+  /** The pasted value to store outside the conversation. */
+  value: TrimmedNonEmptyString.max(4096),
+});
+export type SecretStorePastedInput = z.infer<typeof SecretStorePastedInput>;
+
+export const SecretStorePastedResult = z.looseObject({
+  /** Path on the T3 Code host to the owner-only file. */
+  file: z.string(),
+});
+export type SecretStorePastedResult = z.infer<typeof SecretStorePastedResult>;
+
 const KeybindingRule = {
   key: TrimmedNonEmptyString.max(64),
   command: KeybindingCommandInput,

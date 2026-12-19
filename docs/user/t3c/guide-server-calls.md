@@ -259,7 +259,7 @@ Git local status can include `headSha`. A `phase_started` Git progress frame can
 
 For status invalidation, `vcs.refreshStatus` accepts `omitResult: true` and can return `{ omitted: true, refsDigest? }`. Read status changes through `subscribeVcsStatus`. Pass `omitWorkingTreeFiles: true` if you only need the file count and digest. When `filesOmitted` is true, the empty list represents an omission. Use `terminal.observe` or `terminal.attach` with the previous `sequence` as `afterSequence` and its `sessionGeneration` to resume output. Use `maxHistoryBytes` to cap the snapshot. Append history only when the returned snapshot says `incremental: true`. A generation mismatch returns a full snapshot.
 
-## Issue details
+## Issue details and summaries
 
 Call `issues.detail` with the same issue reference you use for other issue
 reads. Add `refresh: true` to read directly from the tracker.
@@ -276,12 +276,28 @@ const detail = await client.rpc.call("issues.detail", {
 });
 ```
 
+On stock 0.1.17, `issues.summaries` takes `projectId`, `tracker`, `scope`, an optional `host`, and up to 64 nonempty `keys` from that tracker project. It requires `orchestration:read`. Stock advertises batch support for GitLab in `capabilities.gitLabIssueSummaries`. Match results by issue key. Omitted keys stay unknown.
+
 Starting with T3 Code 0.1.13, tagged issue and pull request operation failures
 returned over HTTP use status 503. T3 Code 0.1.12 uses status 502 for those
 failures. Inspect the tag to distinguish the operation failure from server
 startup and other temporarily unavailable responses.
 
 On 0.1.14, if issue detail reports `commentAudiences: true`, `issues.comment` defaults to an internal note. Pass `audience: "public"` for a customer reply. When `commentsUnavailable` is true, the issue was read and the comments could not be loaded. If `issues.candidates` reports `assigneeSearch: true`, pass a name or email in `query` to look for people outside the initial list. Send the advertised `credential.fields` with the token when connecting a tracker that requires a site or an account email.
+
+## Home Screen widgets
+
+On stock 0.1.17, `homeWidgets.subscribe` sends the current phone Home Screen widget list and a fresh list after changes. It requires `orchestration:read`. Widgets carry their ID, title, elements, revision timestamps and, when known, their originating thread. The stock MCP tool `t3_widget_set` creates or replaces the widget content.
+
+```ts
+for await (const item of client.rpc.stream("homeWidgets.subscribe", {}, { signal })) {
+  if (item.kind === "item") {
+    for (const { id, title } of item.value.widgets) console.log(id, title);
+  }
+}
+```
+
+`homeWidgets.applyEdits` takes the widget `id` and two arrays, `items` and `counters`. An item names the zero-based `element` and `item` positions, the original `text`, and the new `done` value. A counter names its `element` position and original `label` with its new absolute `value`. Stock skips taps that no longer match. The reply reports `applied` and includes `updatedAt` when a tap was saved. `homeWidgets.delete` removes the widget by ID and returns that ID. Both calls require `orchestration:operate`.
 
 ## Provider runtime modes
 
@@ -332,6 +348,8 @@ const { keybindings, issues } = await client.rpc.call("server.upsertKeybinding",
 
 With `settings:write`, set `threadGroupsEnabled` for every client on the server, `backgroundCompactionEnabled` to let supported harnesses compact context in the background, `dismissedMcpSignIns` to suppress sign-in notices for those names in new threads, and `disabledAgentMcpServers` to skip those named servers from agent configurations. Each names list replaces the stored list.
 
+On 0.1.17, `autoUpdateProviders` enables automatic updates for eligible provider executables and requires `providers:manage`. Use `revokeCodexMcpToolApprovals` with `settings:write` to revoke selected remembered approvals by `projectId`, `instanceId`, `server` (`t3-code` or `t3-code-direct`), and `tool`. A user grants a new remembered approval through the originating request. The stock theme tooling validates and writes the default sidebar layout and its timestamp.
+
 Check `environment.capabilities.textGeneratorUpdates` before sending a guarded generator edit. Older servers reject the `{ update }` form. With `providers:manage`, write `textGenerators[id]: { update: config }` to replace a generator's configuration only while that ID exists. Use the plain config to create or replace an entry, or `null` to remove it. A secret reference keeps its existing scope checks.
 
 If the descriptor advertises `capabilities.environmentName`, patch `environmentName` with up to 64 characters to change the descriptor's label. Send an empty string to restore the machine name. The settings mutation returns the full redacted settings for this request.
@@ -346,6 +364,8 @@ To use `{ type: "reference", reference }`,
 the server must advertise `secretRequestReferences`. Starting with T3 Code 0.1.12,
 reference answers also need `providers:manage`. The server keeps the saved
 values, and the thread learns only the status.
+
+When `server.getConfig` reports `pastedSecretFiles`, `secrets.storePasted` takes `{ threadId, value }` and requires `orchestration:operate`. It writes the pasted value to an owner-only file on the T3 Code host and returns its path as `file`. Pass the path where needed and keep the pasted value out of chat and logs.
 
 A credential setting, such as a usage limit source's `managementKey` or an EAS
 host's `accessToken`, takes either the literal or a secret provider reference
@@ -416,6 +436,8 @@ An environment `mcpServers` patch requires `providers:manage`. It replaces each 
 `disabledSkills` is a list of skill names on the environment. The project's `disabledSkills` override is a map from name to boolean, where `true` disables and `false` enables again. Both settings use `settings:write`.
 
 Use `tools.agentMcpServers` with `providers:manage` to find MCP servers configured separately by installed agents. The result can expose local commands and private addresses. `valuesToEnter` lists values the user must supply again, and `unsupported: "sse"` identifies a legacy server transport the gateway cannot use.
+
+If `environment.capabilities.agentMcpServerUpdates` is true, use `setAgentMcpServerOff: { name, off }` with `settings:write` to change a single agent server's switch. Use `removeProjectMcpServer: { projectId, name }` with both `settings:write` and `providers:manage` to remove a project server override while preserving the rest of the project's settings.
 
 ### Managed policy
 

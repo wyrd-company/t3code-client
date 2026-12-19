@@ -78,24 +78,42 @@ message, <code>finished</code> answers <code>finish</code>, and <code>error</cod
 <dt><a href="#SecretRef">SecretRef</a></dt>
 <dd><p>A one-use handle to a secret the user entered for an agent; the agent never sees the value.</p>
 </dd>
-<dt><a href="#ORCHESTRATION_PROTOCOL_VERSION">ORCHESTRATION_PROTOCOL_VERSION</a></dt>
+<dt><a href="#HomeWidget">HomeWidget</a></dt>
+<dd><p>A Home Screen widget and, when known, the thread that last authored it.</p>
+</dd>
+<dt><a href="#HomeWidgetApplyEditsInput">HomeWidgetApplyEditsInput</a></dt>
+<dd><p>Absolute checkbox and counter values. Stock skips a tap whose position and text no longer match.</p>
+</dd>
+<dt><a href="https://wyrd.foo/docs/t3c/library-types-2#ORCHESTRATION_PROTOCOL_VERSION">ORCHESTRATION_PROTOCOL_VERSION</a></dt>
 <dd><p>The orchestration wire protocol this client speaks; the server refuses others.</p>
 </dd>
-<dt><a href="#ORCHESTRATION_PROTOCOL_QUERY_PARAM">ORCHESTRATION_PROTOCOL_QUERY_PARAM</a></dt>
+<dt><a href="https://wyrd.foo/docs/t3c/library-types-2#ORCHESTRATION_PROTOCOL_QUERY_PARAM">ORCHESTRATION_PROTOCOL_QUERY_PARAM</a></dt>
 <dd><p>Query parameter on the <code>/ws</code> upgrade that names the protocol.</p>
 </dd>
-<dt><a href="#ORCHESTRATION_PROTOCOL_HEADER">ORCHESTRATION_PROTOCOL_HEADER</a></dt>
+<dt><a href="https://wyrd.foo/docs/t3c/library-types-2#ORCHESTRATION_PROTOCOL_HEADER">ORCHESTRATION_PROTOCOL_HEADER</a></dt>
 <dd><p>Header on orchestration HTTP routes that names the protocol.</p>
 </dd>
-<dt><a href="#CLIENT_CAPABILITIES_QUERY_PARAM">CLIENT_CAPABILITIES_QUERY_PARAM</a></dt>
+<dt><a href="https://wyrd.foo/docs/t3c/library-types-2#CLIENT_CAPABILITIES_QUERY_PARAM">CLIENT_CAPABILITIES_QUERY_PARAM</a></dt>
 <dd><p>Query parameter on the <code>/ws</code> upgrade that lists the wire shapes a client understands, comma-separated.</p>
 </dd>
-<dt><a href="#SETTINGS_SECRET_REFERENCES_CAPABILITY">SETTINGS_SECRET_REFERENCES_CAPABILITY</a></dt>
+<dt><a href="https://wyrd.foo/docs/t3c/library-types-2#SETTINGS_SECRET_REFERENCES_CAPABILITY">SETTINGS_SECRET_REFERENCES_CAPABILITY</a></dt>
 <dd><p>Secret settings fields may hold a secret provider reference in place of a
 string. A client that omits it sees a reference as a saved, redacted secret.</p>
 </dd>
 <dt><a href="https://wyrd.foo/docs/t3c/library-types-2#HTTP_USAGE_LIMIT_SOURCES_CAPABILITY">HTTP_USAGE_LIMIT_SOURCES_CAPABILITY</a></dt>
 <dd><p>Usage limit sources may be of kind <code>http</code>, not only <code>cliproxy</code>; without it they are left out.</p>
+</dd>
+<dt><a href="https://wyrd.foo/docs/t3c/library-types-2#McpGatewayServersInput">McpGatewayServersInput</a></dt>
+<dd><p>With a project id, reads that project&#39;s own servers.</p>
+</dd>
+<dt><a href="https://wyrd.foo/docs/t3c/library-types-2#McpGatewayServers">McpGatewayServers</a></dt>
+<dd><p>A scoped response echoes the project id. Older servers may return the environment&#39;s servers.</p>
+</dd>
+<dt><a href="https://wyrd.foo/docs/t3c/library-types-2#IssueSummariesInput">IssueSummariesInput</a></dt>
+<dd><p>One bounded batch of issue keys from the same tracker project. Unresolved keys are omitted.</p>
+</dd>
+<dt><a href="https://wyrd.foo/docs/t3c/library-types-2#IssueSummary">IssueSummary</a></dt>
+<dd><p>One row of a listing. Carries everything a list needs and nothing a detail needs.</p>
 </dd>
 <dt><a href="https://wyrd.foo/docs/t3c/library-types-2#OrchestrationProjectShell">OrchestrationProjectShell</a></dt>
 <dd><p>Project summary shared by the shell and the application project APIs.</p>
@@ -451,39 +469,17 @@ T3 Code release targeted by this library, independent of the library version.
 A one-use handle to a secret the user entered for an agent; the agent never sees the value.
 
 **Kind**: global constant  
-<a name="ORCHESTRATION_PROTOCOL_VERSION"></a>
+<a name="HomeWidget"></a>
 
-## ORCHESTRATION\_PROTOCOL\_VERSION
+## HomeWidget
 
-The orchestration wire protocol this client speaks; the server refuses others.
-
-**Kind**: global constant  
-<a name="ORCHESTRATION_PROTOCOL_QUERY_PARAM"></a>
-
-## ORCHESTRATION\_PROTOCOL\_QUERY\_PARAM
-
-Query parameter on the `/ws` upgrade that names the protocol.
+A Home Screen widget and, when known, the thread that last authored it.
 
 **Kind**: global constant  
-<a name="ORCHESTRATION_PROTOCOL_HEADER"></a>
+<a name="HomeWidgetApplyEditsInput"></a>
 
-## ORCHESTRATION\_PROTOCOL\_HEADER
+## HomeWidgetApplyEditsInput
 
-Header on orchestration HTTP routes that names the protocol.
-
-**Kind**: global constant  
-<a name="CLIENT_CAPABILITIES_QUERY_PARAM"></a>
-
-## CLIENT\_CAPABILITIES\_QUERY\_PARAM
-
-Query parameter on the `/ws` upgrade that lists the wire shapes a client understands, comma-separated.
-
-**Kind**: global constant  
-<a name="SETTINGS_SECRET_REFERENCES_CAPABILITY"></a>
-
-## SETTINGS\_SECRET\_REFERENCES\_CAPABILITY
-
-Secret settings fields may hold a secret provider reference in place of a
-string. A client that omits it sees a reference as a saved, redacted secret.
+Absolute checkbox and counter values. Stock skips a tap whose position and text no longer match.
 
 **Kind**: global constant
