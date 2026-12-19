@@ -3,10 +3,10 @@
 //   implements: command-line
 // ---
 import * as NodePath from "node:path";
-import type { OrchestrationProjectShell, T3Client } from "@wyrd-company/t3code-lib";
+import type { OrchestrationProjectShell, T3Client, schemas } from "@wyrd-company/t3code-lib";
 import { missingResource, type DispatchOptions } from "./selection.ts";
 
-export type LaunchWorkspace = Parameters<T3Client["threads"]["launch"]>[0]["workspace"];
+export type LaunchWorkspace = schemas.orchestrationRuns.OrchestrationV2ThreadLaunchWorkspaceStrategy;
 
 /** The project's current checkout when no explicit base ref is supplied. */
 export const defaultWorktreeBaseRef = "HEAD";
