@@ -124,7 +124,8 @@ async respondToApproval(input: ApprovalResponseInput, signal?: AbortSignal): Pro
 
 ### threadsApi.respondToUserInput()
 
-Answer a pending user-input request.
+Answer a pending user-input request. Requires orchestration:operate.
+A message-mode answer can start a run on an idle thread, using modelSelection when supplied.
 
 ```ts
 async respondToUserInput(input: UserInputResponseInput, signal?: AbortSignal): Promise<void>;

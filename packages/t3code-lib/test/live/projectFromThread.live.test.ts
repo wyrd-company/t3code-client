@@ -99,6 +99,39 @@ describe.skipIf(!hasLiveServer)("live project from thread", () => {
     }
   });
 
+  it("refuses a forced deletion when a thread appeared after confirmation", async () => {
+    const client = connect();
+    const { projectId } = await client.projects.createNew({ name: "Sample confirmation" });
+    try {
+      const { snapshotSequence } = await client.shell.snapshot();
+      const thread = await client.threads.create({
+        projectId,
+        title: "Sample new thread",
+        modelSelection,
+      });
+      await expect(
+        client.projects.delete(projectId, {
+          force: true,
+          expectedThreadIds: [],
+          snapshotSequence,
+        }),
+      ).rejects.toMatchObject({
+        message: expect.stringContaining("new threads since removal was confirmed"),
+      });
+      await expect(client.threads.get(thread.id)).resolves.toMatchObject({ id: thread.id });
+      const confirmed = await client.shell.snapshot();
+      await client.projects.delete(projectId, {
+        force: true,
+        expectedThreadIds: [thread.id],
+        snapshotSequence: confirmed.snapshotSequence,
+      });
+      await expect(client.projects.get(projectId)).resolves.toBeUndefined();
+    } finally {
+      await client.projects.delete(projectId, { force: true });
+      await client.close();
+    }
+  });
+
   it("does not accept the internal adopt-folder command from a client", async () => {
     const client = connect();
     const { projectId } = await client.projects.createNew({ name: "Sample adopt" });

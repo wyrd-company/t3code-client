@@ -29,6 +29,7 @@ export type ScheduledTaskPatch = Partial<
     | "projectId"
     | "threadId"
     | "threadMode"
+    | "sendMode"
     | "workspaceStrategy"
     | "modelSelection"
     | "runtimeMode"
@@ -52,6 +53,7 @@ export function scheduledTaskUpdateInput(
     projectId: patch.projectId ?? stored.projectId,
     threadId: patch.threadId === undefined ? stored.threadId : patch.threadId,
     ...threadModeUpdate(stored, patch),
+    ...(patch.sendMode === undefined ? {} : { sendMode: patch.sendMode }),
     workspaceStrategy: patch.workspaceStrategy ?? stored.workspaceStrategy,
     modelSelection: patch.modelSelection ?? stored.modelSelection,
     runtimeMode: patch.runtimeMode ?? stored.runtimeMode,

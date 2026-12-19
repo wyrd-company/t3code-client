@@ -189,8 +189,13 @@ export const ThreadMetadataUpdatePayload = z.looseObject({
   worktreePath: TrimmedNonEmptyString.nullable().optional(),
   expectedWorktreePath: TrimmedNonEmptyString.nullable().optional(),
   expectedBranch: GitRefName.nullable().optional(),
-  /** A message queued in the same commit, so a workspace change cannot settle the thread first. */
-  continuation: z.looseObject({ messageId: MessageId, text: z.string() }).optional(),
+  /** Queue a new message or resume a run in the same commit as the workspace change. */
+  continuation: z
+    .union([
+      z.looseObject({ messageId: MessageId, text: z.string() }),
+      z.looseObject({ messageId: MessageId, resumeRunId: RunId }),
+    ])
+    .optional(),
   /** Reject unless no message or run has landed on this thread. */
   expectedEmpty: z.boolean().optional(),
   limitRecovery: OrchestrationV2LimitRecoveryUpdate.nullable().optional(),

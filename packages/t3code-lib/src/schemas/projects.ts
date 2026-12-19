@@ -11,6 +11,7 @@ import {
   NonNegativeInt,
   PositiveInt,
   ProjectId,
+  ThreadId,
   TrimmedNonEmptyString,
   forwardCompatibleLiteral,
   isUnknownVariant,
@@ -299,6 +300,9 @@ export const ProjectMutation = z.discriminatedUnion("type", [
     commandId: CommandId,
     projectId: ProjectId,
     force: z.boolean().optional(),
+    /** With snapshotSequence, refuse a forced deletion if an unconfirmed thread has changed. */
+    expectedThreadIds: z.array(ThreadId).optional(),
+    snapshotSequence: NonNegativeInt.optional(),
   }),
 ]);
 export type ProjectMutation = z.infer<typeof ProjectMutation>;

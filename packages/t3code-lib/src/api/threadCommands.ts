@@ -25,6 +25,8 @@ export interface UserInputResponseInput {
   readonly threadId: ThreadId;
   readonly requestId: RuntimeRequestId;
   readonly answers: NonNullable<RuntimeRequestRespondCommand["answers"]>;
+  /** Selects the model if a message-mode answer starts a turn on an idle thread. */
+  readonly modelSelection?: ModelSelection;
   readonly attachmentsByQuestionId?: RuntimeRequestRespondCommand["attachmentsByQuestionId"];
 }
 
@@ -157,6 +159,7 @@ export class ThreadCommands {
       threadId: input.threadId,
       requestId: input.requestId,
       answers: input.answers,
+      ...(input.modelSelection === undefined ? {} : { modelSelection: input.modelSelection }),
       ...(input.attachmentsByQuestionId === undefined
         ? {}
         : { attachmentsByQuestionId: input.attachmentsByQuestionId }),

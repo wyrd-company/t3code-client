@@ -66,7 +66,8 @@ export type ScheduledTaskWebhookEndpoint = z.infer<typeof ScheduledTaskWebhookEn
 export const ScheduledTaskWebhookAccepted = z.looseObject({ deliveryId: TrimmedNonEmptyString });
 export type ScheduledTaskWebhookAccepted = z.infer<typeof ScheduledTaskWebhookAccepted>;
 
-export const ScheduledTaskSendMode = forwardCompatibleLiteral(["queue", "auto"]);
+const SCHEDULED_TASK_SEND_MODES = ["queue", "auto"] as const;
+export const ScheduledTaskSendMode = forwardCompatibleLiteral(SCHEDULED_TASK_SEND_MODES);
 export type ScheduledTaskSendMode = z.infer<typeof ScheduledTaskSendMode>;
 
 export const ScheduledTask = z.looseObject({
@@ -139,6 +140,8 @@ export const ScheduledTaskUpsertInput = z.looseObject({
    * task or one bound to a thread for the first time.
    */
   threadMode: z.enum(SCHEDULED_TASK_THREAD_MODES).optional(),
+  /** Omit to keep the stored mode. Only runs continuing a thread can use auto delivery. */
+  sendMode: z.enum(SCHEDULED_TASK_SEND_MODES).optional(),
   workspaceStrategy: OrchestrationV2ThreadLaunchWorkspaceStrategy,
   modelSelection: ModelSelection,
   runtimeMode: RuntimeMode,

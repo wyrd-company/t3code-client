@@ -90,6 +90,8 @@ export class ScheduledTasksApi {
    * Requires `orchestration:operate`. A `gateScript` runs before each timed occurrence and must exit zero for it to proceed.
    * Check `environment.capabilities.scheduledTaskGateScripts` first. Older servers without this capability ignore the gate and proceed with timed runs.
    * Omit the script to keep the stored one, or pass null to clear it. Manual runs and webhook deliveries bypass the gate.
+   * For a task that continues a thread, sendMode "auto" allows a later delivery to steer an eligible active run.
+   * Omit sendMode to keep the stored mode or default to "queue" for a new task.
    */
   async upsert(input: ScheduledTaskUpsertInput, signal?: AbortSignal): Promise<ScheduledTask> {
     return (await this.rpc.call("scheduledTasks.upsert", input, signal)).task;
@@ -99,6 +101,7 @@ export class ScheduledTasksApi {
    * Change the given properties of an existing task and keep the rest. This
    * reads the task and then saves it with `requireExisting: true`; a task
    * deleted in between fails, and a concurrent edit can be overwritten. Pass null to clear a gate.
+   * Requires orchestration:read and orchestration:operate. Pass sendMode to change future delivery to a continuing thread.
    */
   async update(
     id: ScheduledTaskId,
