@@ -164,9 +164,7 @@ proposed-design:
     its checksum and leaves the formula unchanged. The Publish summary reports
     the pushed tap commit or the version already tracked by Homebrew.
 
-    Documentation publishes to wyrd.foo through the reusable workflow
-    `wyrd-company/wyrd.foo/.github/workflows/publish-docs.yml@v2`, called by the
-    `docs` job of **Publish**. A plan job decides whether a run publishes:
+    Documentation publishes to wyrd.foo through the reusable workflow `wyrd-company/wyrd.foo/.github/workflows/publish-docs.yml`, pinned to a full commit SHA with a `# v2` version comment in the `docs` job of **Publish**. A plan job decides whether a run publishes:
 
     - a CLI or MCP code record publishes after its GitHub Release exists;
       each product page reads its own code Release;

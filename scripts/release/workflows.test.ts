@@ -156,7 +156,9 @@ describe("distribution workflow agreements", () => {
     const job = publish().split("\n  docs:")[1];
     expect(job).toContain("needs: [plan, build, npm, github-release]");
     expect(job).toContain("needs.plan.outputs.publish == 'true'");
-    expect(job).toContain("uses: wyrd-company/wyrd.foo/.github/workflows/publish-docs.yml@v2");
+    expect(job).toMatch(
+      /^[ \t]+uses: wyrd-company\/wyrd\.foo\/\.github\/workflows\/publish-docs\.yml@[0-9a-f]{40}[ \t]+# v2[ \t]*$/m,
+    );
     expect(job).not.toContain("docs-dir");
     expect(job).not.toContain("secrets: inherit");
     expect(job).toContain("secrets.WYRD_TOOLS_DOCS_PUBLISHER_APP_ID");
