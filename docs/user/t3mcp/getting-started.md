@@ -16,6 +16,10 @@ In this tutorial, we verify that `@wyrd-company/t3code-mcp` runs locally, connec
 
 We need Node >=22.16 and a stock T3 Code 0.1.17 server (orchestration protocol 2).
 
+![t3code-mcp lists its 31 tools and answers provider_status and server_host_resources over stdio](assets/t3mcp-setup.gif)
+
+The recording above runs `t3code-mcp tools` to list the 31 registered companion tools and invokes `provider_status` and `server_host_resources` over stdio against an isolated T3 Code server.
+
 ## 1. Pair a `t3c` profile
 
 `t3mcp` connects using the same saved profiles as `t3c`.

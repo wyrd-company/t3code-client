@@ -12,6 +12,10 @@ relationships:
 
 Pair named T3 Code servers, enable renewable sessions, inspect or switch profiles, store credentials in OpenBao or Vault, and configure per-profile defaults for `t3c requests watch`. See [Profiles and credentials](profiles-and-credentials.md) for how config roots, precedence, and origin normalization work.
 
+![t3c pairs a profile over stdin, probes profile status, and validates and shows configuration](assets/auth-profiles.gif)
+
+The recording above pairs a profile named `sample` over stdin, runs `t3c auth status` to verify reachability and scopes, and runs `t3c config validate` and `t3c config show` against an isolated T3 Code server.
+
 ## Pair a server with a link or token
 
 On the target server, create a pairing link with upstream `t3 pair` or `t3 auth pairing create`. Pair `t3c` with either link form, replacing `<server-url>` and `<pairing-token>` with your server's link:

@@ -11,6 +11,10 @@ relationships:
 
 Use `t3c` to create and update scheduled tasks, inspect webhook endpoints and deliveries, check live provider status and quota limits, and query historical usage summaries. Every command uses the selected server [profile](auth.md), prints tab-separated lines in text mode or `{data, exitCode, error?}` with `--json`, and follows the standard [exit codes](policy.md). See the [Command-line reference](commands.md#t3c-schedule) for every flag.
 
+![t3c creates a disabled scheduled task, lists and shows it, and prints provider status](assets/automation.gif)
+
+The recording above creates a disabled hourly scheduled task, lists and inspects it with `t3c schedule show`, and checks live provider status with `t3c provider status` against an isolated T3 Code server.
+
 ## Scheduled tasks
 
 ```sh

@@ -63,6 +63,10 @@ tasks:
     cmds:
       - task: cli:docs
       - task: mcp:docs
+  docs:captures:
+    desc: Capture workflow GIFs and screenshots on a fresh isolated pinned server
+    deps: [build]
+    cmds: [node scripts/docs/captureWorkflows.mjs]
   demo:check:
     desc: Render and verify real demo commands without changing tracked assets
     cmds: [{ task: "cli:demo:check" }]

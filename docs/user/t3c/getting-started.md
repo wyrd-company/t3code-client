@@ -66,8 +66,12 @@ t3c version
 ```
 
 ```text
-t3c 0.3.3 (lib 0.14.3, target T3 Code 0.1.17)
-server 0.1.17 (protocol 2, match)
+cli: 0.3.3
+library: 0.12.0
+target: 0.1.17
+server: {"version":"0.1.17","protocol":2,"verdict":"match"}
+sources: {"server":"profile","credentials":"profile"}
+url: https://server.example
 ```
 
 Notice that `t3c version` reports the CLI, library, and target versions along with the live server version and an informational verdict (`match`, `newer`, or `older`).
