@@ -24,7 +24,7 @@ import { requestsHandlers } from "./index.ts";
 
 const surface = JSON.parse(
   await NodeFSP.readFile(
-    new URL("../../../../docs/specifications/cli-surface.json", import.meta.url),
+    new URL("../../../../docs/specifications/command-line.cli.json", import.meta.url),
     "utf8",
   ),
 ) as CommandSurface;

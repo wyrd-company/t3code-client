@@ -17,7 +17,7 @@ relationships:
     - request-watch-discovery
     - exec-hook-spawn-exception
     - command-line
-    - cli-surface
+    - docs/specifications/command-line.cli.json
     - profiles
     - policy
     - docs/user/t3c/commands.md
@@ -1061,7 +1061,7 @@ proposed-design:
       adds `api/requests.ts`, `api/requestWatch.ts`, `api/requestIndex.ts`
       and `api/requestReports.ts`; the generated API reference (`task docs`)
       documents the new exports.
-    - **Task 6:** `docs/specifications/cli-surface.json` adds the `requests`
+    - **Task 6:** `docs/specifications/command-line.cli.json` adds the `requests`
       group and its `watch` leaf with the options above (except
       `--ignore-defaults`), `requires` on `exec-concurrency` and `exec-timeout`,
       the text and JSON output modes and the exit codes; its notes state the
@@ -1072,7 +1072,7 @@ proposed-design:
       requests it sees pending and how archived threads enter its view, and
       `docs/user/t3c/policy.md` the watcher's output and its exit 4 on a
       signal. `AGENTS.md` takes the wording in `spawn-exception`.
-    - **Task 7:** `cli-surface.json` adds `--ignore-defaults` and states the
+    - **Task 7:** `command-line.cli.json` adds `--ignore-defaults` and states the
       precedence; `docs/profiles.md` (Configuration) and
       `docs/user/t3c/auth.md` describe `requestWatch`; `profile-storage.yml`
       states that registration replaces only `url`.

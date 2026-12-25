@@ -4,7 +4,7 @@ objective: Publish authored usage guides and a reproducible full library API pro
 relationships:
   references:
     - command-line
-    - cli-surface
+    - docs/specifications/command-line.cli.json
     - library
     - api
     - library-reference
@@ -78,7 +78,7 @@ proposed-design:
     `scripts/docs/mcpInstall.test.ts` checks the host inventory, the v2 method set, single default,
     configuration shapes and shared launch arguments without starting hosts.
   canonical-inputs: >-
-    The CLI specification and native cli-surface.json asset are colocated in
+    The CLI specification and native command-line.cli.json asset are colocated in
     docs/specifications. Build copies that native input to the packaged command
     surface. Public guides reference the specification; they are explanatory
     usage documentation rather than independently generated contract projections.

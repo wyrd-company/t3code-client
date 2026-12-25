@@ -29,7 +29,7 @@ description: |
 format: json-schema
 validation-criteria: >-
   Use configuration.schema.v1.json to validate each settings layer at runtime.
-  Check flags and environment names against cli-surface.json as part of task
+  Check flags and environment names against command-line.cli.json as part of task
   check. Generate the configuration reference and downloadable schema from the
   definition. Check relative socket and token paths, authentication replacement
   and server binding, redaction, and default file compatibility. Verify the

@@ -3,7 +3,8 @@ product: t3c
 title: Schedules, providers and usage
 order: 8
 relationships:
-  references: [command-line, cli-surface, automation-capabilities, profiles]
+  references:
+    [command-line, docs/specifications/command-line.cli.json, automation-capabilities, profiles]
 ---
 
 # Schedules, providers and usage

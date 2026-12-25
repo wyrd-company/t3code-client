@@ -1,7 +1,7 @@
 // ---
 // relationships:
 //   verifies: command-line
-//   references: cli-surface
+//   references: docs/specifications/command-line.cli.json
 // ---
 import * as NodeFSP from "node:fs/promises";
 import { expect, it } from "vite-plus/test";
@@ -10,7 +10,7 @@ import type { CommandSurface } from "../registration.ts";
 
 const surface = JSON.parse(
   await NodeFSP.readFile(
-    new URL("../../../../docs/specifications/cli-surface.json", import.meta.url),
+    new URL("../../../../docs/specifications/command-line.cli.json", import.meta.url),
     "utf8",
   ),
 ) as CommandSurface;

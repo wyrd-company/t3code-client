@@ -1,6 +1,6 @@
 // ---
 // relationships:
-//   implements: cli-surface
+//   implements: docs/specifications/command-line.cli.json
 // ---
 import { Command, Option } from "commander";
 import { T3PreconditionError } from "@wyrd-company/t3code-lib";

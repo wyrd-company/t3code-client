@@ -27,7 +27,7 @@ function setup(unit = "t3code-lib", files: Record<string, string> = {}) {
     tool: { name: "sample", mode: "non-interactive" },
     commands: [{ name: "run" }],
   });
-  if (unit === "t3code-cli") write(root, "docs/specifications/cli-surface.json", surface);
+  if (unit === "t3code-cli") write(root, "docs/specifications/command-line.cli.json", surface);
   tarball(root, unit, {
     ...(unit === "t3code-cli" ? { "commandSurface.json": surface } : {}),
     ...files,
