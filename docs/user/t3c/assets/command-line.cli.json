@@ -767,7 +767,7 @@
               "value": {
                 "type": "string"
               },
-              "description": "Prompt text to dispatch. Omit to read from --prompt-file or stdin."
+              "description": "Prompt text to send to the thread."
             }
           ],
           "options": [

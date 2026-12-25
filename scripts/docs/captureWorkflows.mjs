@@ -3,19 +3,21 @@
 //   demonstrates: [command-line, mcp]
 //   references: [documentation, testing]
 // ---
-// Reproducibly capture terminal workflow recordings and screenshots for t3c and t3mcp
+// Reproducibly capture terminal workflow recordings for t3c and t3mcp
 // against a fresh isolated pinned stock T3 Code server. Never contacts a live server.
 // Usage: task docs:captures (or node scripts/docs/captureWorkflows.mjs)
 import * as NodeChildProcess from "node:child_process";
+import * as NodeCrypto from "node:crypto";
 import * as NodeFSP from "node:fs/promises";
 import * as NodePath from "node:path";
-import { T3Client } from "../../packages/t3code-lib/dist/index.js";
+import { T3Client, providerInstanceId, threadId } from "../../packages/t3code-lib/dist/index.js";
 import setupServer from "../../packages/t3code-lib/test/live/globalSetup.ts";
 import { sanitizeDemoOutput } from "../../packages/t3code-cli/scripts/demoSafety.ts";
 
 const repository = NodePath.resolve(import.meta.dirname, "../..");
 const cliBin = NodePath.join(repository, "packages/t3code-cli/dist/cli.js");
 const mcpBin = NodePath.join(repository, "packages/t3code-mcp/dist/cli.js");
+const stubAgent = NodePath.join(repository, "packages/t3code-lib/test/live/stubAcpAgent.mjs");
 const font = process.env.CAPTURE_FONT ?? "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf";
 
 for (const key of [
@@ -34,6 +36,7 @@ for (const key of [
   "BAO_TOKEN",
   "VAULT_ADDR",
   "VAULT_TOKEN",
+  "DAGU_HOME",
 ]) {
   delete process.env[key];
 }
@@ -46,6 +49,22 @@ const cleanEnv = {
   TMPDIR: root,
   T3C_CONFIG_HOME: configHome,
 };
+
+function requireFields(obj, keys, label) {
+  if (!obj || typeof obj !== "object") {
+    throw new Error(`${label} is missing or not an object.`);
+  }
+  const picked = {};
+  for (const key of keys) {
+    if (obj[key] === undefined) {
+      throw new Error(
+        `${label} is missing expected field "${key}". Actual keys: ${Object.keys(obj).join(", ")}`,
+      );
+    }
+    picked[key] = obj[key];
+  }
+  return picked;
+}
 
 function runCli(args, input) {
   const result = NodeChildProcess.spawnSync(process.execPath, [cliBin, ...args], {
@@ -143,7 +162,7 @@ function renderFrames(frames, outputPath, size = "960x440") {
       size,
       "-gravity",
       "northwest",
-      `caption:${lines.join("\n").replaceAll("\\", "\\\\")}`,
+      `caption:${lines.join("\n").replaceAll("\\", "\\\\").replaceAll("%", "%%")}`,
       "-bordercolor",
       background,
       "-border",
@@ -174,6 +193,9 @@ try {
   let environmentId;
   let sampleProvider;
   let sampleModel;
+  let stubProvider;
+  let stubModel;
+  let sampleThreadId;
   try {
     const envDesc = await issuer.server.environment();
     environmentLabel = envDesc.label;
@@ -182,12 +204,62 @@ try {
     const firstProvider = providers.find((p) => p.models.length > 0) ?? providers[0];
     sampleProvider = firstProvider?.instanceId ?? "codex";
     sampleModel = firstProvider?.models[0]?.slug ?? "gpt-6-luna";
+
+    // Register the repository's deterministic local ACP stub provider so the
+    // library quick start completes a real end-to-end turn with zero network calls.
+    const stubLog = NodePath.join(root, "stub-agent.log");
+    await NodeFSP.writeFile(stubLog, "");
+    await issuer.rpc.call("server.updateSettings", {
+      patch: {
+        providerInstances: {
+          "sample-agent": {
+            driver: "acpRegistry",
+            displayName: "Sample agent",
+            config: {
+              source: "local",
+              commandPath: process.execPath,
+              commandArgs: [stubAgent, stubLog, "watch-example"],
+            },
+          },
+        },
+      },
+    });
+    const probeDeadline = Date.now() + 60_000;
+    while (Date.now() < probeDeadline) {
+      const currentProviders = await issuer.server.providers();
+      const found = currentProviders.find(
+        (p) => p.instanceId === "sample-agent" && p.status === "ready" && p.models.length > 0,
+      );
+      if (found) {
+        stubProvider = found.instanceId;
+        stubModel = found.models[0].slug;
+        break;
+      }
+      await new Promise((resolve) => setTimeout(resolve, 250));
+    }
+    if (!stubProvider || !stubModel) {
+      throw new Error("Local stub ACP provider did not become ready within 60s.");
+    }
     pairingCredential = (
       await issuer.auth.createPairingCredential({
         label: "docs-capture",
         scopes: ["orchestration:read", "orchestration:operate", "diagnostics:read"],
       })
     ).credential;
+
+    const project = await issuer.projects.ensure({
+      workspaceRoot: workspace,
+      title: "sample",
+    });
+    sampleThreadId = threadId(`thread-${NodeCrypto.randomUUID()}`);
+    await issuer.threads.ensure({
+      threadId: sampleThreadId,
+      projectId: project.id,
+      title: "Sample recovery thread",
+      modelSelection: { instanceId: providerInstanceId(sampleProvider), model: sampleModel },
+      runtimeMode: "approval-required",
+    });
+    await issuer.threads.stopThread(sampleThreadId, { reason: "Capture queue recovery example" });
   } finally {
     await issuer.close();
   }
@@ -199,7 +271,14 @@ try {
     [configHome, "~/.config/t3c"],
     [environmentId, "00000000-0000-4000-8000-000000000000"],
     [environmentLabel, "sample-host"],
+    [sampleThreadId, "thread-sample-1"],
   ];
+
+  const clean = (s, extra = []) =>
+    sanitizeText(s, secrets, [...extra, ...baseReplacements])
+      .replace(/\t+/gu, "  ")
+      .trimEnd()
+      .split("\n");
 
   // 1. Auth & profiles workflow capture (docs/user/t3c/assets/auth-profiles.gif)
   const pairRes = runCli(
@@ -213,14 +292,6 @@ try {
   if (validateRes.status !== 0) throw new Error(`config validate failed: ${validateRes.stderr}`);
   const showRes = runCli(["config", "show"]);
   if (showRes.status !== 0) throw new Error(`config show failed: ${showRes.stderr}`);
-  const versionRes = runCli(["version"]);
-  if (versionRes.status !== 0) throw new Error(`version failed: ${versionRes.stderr}`);
-
-  const clean = (s, extra = []) =>
-    sanitizeText(s, secrets, [...extra, ...baseReplacements])
-      .replace(/\t+/gu, "  ")
-      .trimEnd()
-      .split("\n");
 
   const authFrame1 = [
     "$ t3c auth pair --server https://server.example --pairing-token-stdin --name sample",
@@ -244,8 +315,9 @@ try {
     "960x420",
   );
 
-  // 2. Automation workflow capture (docs/user/t3c/assets/automation.gif)
-  const createSchedJson = runCli([
+  // 2. Scheduled tasks workflow capture (docs/user/t3c/assets/automation.gif)
+  // Run the exact displayed command in text mode so each command shows its own real output.
+  const createArgs = [
     "schedule",
     "create",
     "--title",
@@ -261,13 +333,14 @@ try {
     "--mode",
     "approval-required",
     "--disabled",
-    "--json",
-  ]);
-  if (createSchedJson.status !== 0)
-    throw new Error(
-      `schedule create failed: stdout=${createSchedJson.stdout} stderr=${createSchedJson.stderr}`,
-    );
-  const createdTask = JSON.parse(createSchedJson.stdout).data;
+  ];
+  const createSchedText = runCli(createArgs);
+  if (createSchedText.status !== 0)
+    throw new Error(`schedule create failed: ${createSchedText.stderr}`);
+  const listSchedJson = runCli(["schedule", "list", "--json"]);
+  if (listSchedJson.status !== 0) throw new Error(`schedule list --json failed`);
+  const createdTask = JSON.parse(listSchedJson.stdout).data.find((t) => t.title === "Sample notes");
+  if (!createdTask) throw new Error("Created scheduled task not found in schedule list.");
   const taskId = createdTask.id;
   const taskReplacements = [[taskId, "task-sample-1"]];
 
@@ -275,30 +348,54 @@ try {
   if (listSched.status !== 0) throw new Error(`schedule list failed: ${listSched.stderr}`);
   const showSched = runCli(["schedule", "show", taskId]);
   if (showSched.status !== 0) throw new Error(`schedule show failed: ${showSched.stderr}`);
-  const provStatus = runCli(["provider", "status"]);
-  if (provStatus.status !== 0) throw new Error(`provider status failed: ${provStatus.stderr}`);
 
   const autoFrame1 = [
-    "$ t3c schedule create --title 'Sample notes' --prompt 'Summarize notes.' --every 1h --disabled",
-    ...clean(listSched.stdout, taskReplacements),
+    `$ t3c schedule create --title 'Sample notes' --prompt 'Summarize the sample notes.' \\`,
+    `    --every 1h --provider ${sampleProvider} --model ${sampleModel} \\`,
+    `    --mode approval-required --disabled`,
+    ...clean(createSchedText.stdout, taskReplacements),
   ];
   const autoFrame2 = [
-    "$ t3c schedule show task-sample-1",
-    ...clean(showSched.stdout, taskReplacements).slice(0, 14),
+    ...autoFrame1,
+    "",
+    "$ t3c schedule list",
+    ...clean(listSched.stdout, taskReplacements),
   ];
   const autoFrame3 = [
-    "$ t3c provider status",
-    ...clean(provStatus.stdout, taskReplacements).slice(0, 14),
+    "$ t3c schedule show task-sample-1",
+    ...clean(showSched.stdout, taskReplacements).slice(0, 14),
   ];
   renderFrames(
     [
       { delay: 240, lines: autoFrame1 },
-      { delay: 300, lines: autoFrame2 },
-      { delay: 360, lines: autoFrame3 },
+      { delay: 280, lines: autoFrame2 },
+      { delay: 380, lines: autoFrame3 },
     ],
     NodePath.join(repository, "docs/user/t3c/assets/automation.gif"),
-    "960x440",
+    "960x520",
   );
+
+  // Create a webhook task for t3mcp webhook inspection capture
+  const webhookCreate = runCli([
+    "schedule",
+    "create",
+    "--title",
+    "Sample webhook",
+    "--prompt",
+    "Summarize {{body.action}}.",
+    "--webhook",
+    "--provider",
+    sampleProvider,
+    "--model",
+    sampleModel,
+    "--mode",
+    "approval-required",
+    "--disabled",
+    "--json",
+  ]);
+  if (webhookCreate.status !== 0)
+    throw new Error(`webhook schedule create failed: ${webhookCreate.stderr}`);
+  const webhookTaskId = JSON.parse(webhookCreate.stdout).data.id;
 
   // 3. t3mcp setup workflow capture (docs/user/t3mcp/assets/t3mcp-setup.gif)
   const mcpToolsRes = NodeChildProcess.spawnSync(process.execPath, [mcpBin, "tools"], {
@@ -338,24 +435,67 @@ try {
         jsonrpc: "2.0",
         id: 4,
         method: "tools/call",
-        params: { name: "scheduled_task_configuration", arguments: { id: taskId } },
+        params: { name: "scheduled_task_endpoint", arguments: { id: webhookTaskId } },
       },
       {
         jsonrpc: "2.0",
         id: 5,
         method: "tools/call",
-        params: { name: "server_storage_cleanup_report", arguments: {} },
+        params: { name: "scheduled_task_deliveries", arguments: { id: webhookTaskId } },
+      },
+      {
+        jsonrpc: "2.0",
+        id: 6,
+        method: "tools/call",
+        params: { name: "rotate_scheduled_task_webhook", arguments: { id: webhookTaskId } },
+      },
+      {
+        jsonrpc: "2.0",
+        id: 7,
+        method: "tools/call",
+        params: { name: "thread_status", arguments: { threadId: sampleThreadId } },
+      },
+      {
+        jsonrpc: "2.0",
+        id: 8,
+        method: "tools/call",
+        params: { name: "thread_queue_resume", arguments: { threadId: sampleThreadId } },
       },
     ],
   );
   const byId = new Map(mcpSession.responses.map((r) => [r.id, r]));
   const providerReply = byId.get(2)?.result?.structuredContent;
   const hostReply = byId.get(3)?.result?.structuredContent;
-  const schedReply = byId.get(4)?.result?.structuredContent;
-  const cleanupReply = byId.get(5)?.result?.structuredContent;
-  if (!providerReply || !hostReply || !schedReply || !cleanupReply) {
+  const endpointReply = byId.get(4)?.result?.structuredContent;
+  const deliveriesReply = byId.get(5)?.result?.structuredContent;
+  const rotatedReply = byId.get(6)?.result?.structuredContent;
+  const threadStatusReply = byId.get(7)?.result?.structuredContent;
+  const queueResumeReply = byId.get(8)?.result?.structuredContent;
+  if (
+    !providerReply ||
+    !hostReply ||
+    !endpointReply ||
+    !deliveriesReply ||
+    !rotatedReply ||
+    !threadStatusReply ||
+    !queueResumeReply
+  ) {
     throw new Error(`Incomplete MCP capture responses: ${JSON.stringify(mcpSession.responses)}`);
   }
+
+  // Validate every displayed field exists on the live tool responses.
+  const providerPreview = {
+    providers: providerReply.providers
+      .slice(0, 2)
+      .map((p) =>
+        requireFields(p, ["instanceId", "driver", "status", "enabled"], "provider_status item"),
+      ),
+  };
+  const hostPreview = requireFields(
+    hostReply,
+    ["cpuUtilization", "cpuCount", "availableMemoryBytes", "totalMemoryBytes"],
+    "server_host_resources",
+  );
 
   const mcpFrame1 = [
     "$ t3code-mcp tools",
@@ -364,26 +504,12 @@ try {
       .map((t) => JSON.stringify(t))
       .join(",")}, ... (${toolList.length} tools)]}`,
   ];
-  const providerPreview = {
-    providers: providerReply.providers.slice(0, 2).map((p) => ({
-      instanceId: p.instanceId,
-      provider: p.provider,
-      status: p.status,
-      enabled: p.enabled,
-    })),
-  };
   const mcpFrame2 = [
     ...mcpFrame1,
     "",
     "$ mcp call provider_status '{}'",
     ...clean(JSON.stringify(providerPreview, null, 2)),
   ];
-  const hostPreview = {
-    cpuUtilization: hostReply.cpuUtilization,
-    cpuCount: hostReply.cpuCount,
-    memoryAvailableBytes: hostReply.memoryAvailableBytes,
-    memoryTotalBytes: hostReply.memoryTotalBytes,
-  };
   const mcpFrame3 = [
     "$ mcp call server_host_resources '{}'",
     ...clean(JSON.stringify(hostPreview, null, 2)),
@@ -395,48 +521,157 @@ try {
       { delay: 360, lines: mcpFrame3 },
     ],
     NodePath.join(repository, "docs/user/t3mcp/assets/t3mcp-setup.gif"),
+    "960x500",
+  );
+
+  // 4. t3mcp webhook inspection & queue recovery capture (docs/user/t3mcp/assets/t3mcp-inspect.gif)
+  const redactWebhookToken = (value, label) =>
+    typeof value === "string"
+      ? value
+          .replace(/\/api\/hooks\/[^/]+\/[^/?#]+/gu, `/api/hooks/task-webhook-1/<${label}>`)
+          .replace(/\/webhooks\/[^/?#]+/gu, `/webhooks/<${label}>`)
+      : value;
+  const endpointPreview = requireFields(
+    endpointReply,
+    ["taskId", "path", "url", "connectUrl", "hasSecret"],
+    "scheduled_task_endpoint",
+  );
+  endpointPreview.path = redactWebhookToken(endpointPreview.path, "token");
+  endpointPreview.url = redactWebhookToken(endpointPreview.url, "token");
+  const rotatedPreview = requireFields(
+    rotatedReply,
+    ["taskId", "path", "url", "hasSecret"],
+    "rotate_scheduled_task_webhook",
+  );
+  rotatedPreview.path = redactWebhookToken(rotatedPreview.path, "rotated-token");
+  rotatedPreview.url = redactWebhookToken(rotatedPreview.url, "rotated-token");
+  const deliveriesPreview = requireFields(
+    deliveriesReply,
+    ["deliveries"],
+    "scheduled_task_deliveries",
+  );
+  const statusPreview = requireFields(
+    threadStatusReply,
+    ["queueHeld", "queuedRuns", "pendingRequests"],
+    "thread_status",
+  );
+  const resumePreview = requireFields(queueResumeReply, ["threadId"], "thread_queue_resume");
+  const webhookReplacements = [[webhookTaskId, "task-webhook-1"]];
+
+  const inspectFrame1 = [
+    '$ mcp call scheduled_task_endpoint \'{"id":"task-webhook-1"}\'',
+    ...clean(JSON.stringify(endpointPreview, null, 2), webhookReplacements),
+    "",
+    '$ mcp call scheduled_task_deliveries \'{"id":"task-webhook-1"}\'',
+    ...clean(JSON.stringify(deliveriesPreview), webhookReplacements),
+  ];
+  const inspectFrame2 = [
+    '$ mcp call rotate_scheduled_task_webhook \'{"id":"task-webhook-1"}\'',
+    ...clean(JSON.stringify(rotatedPreview, null, 2), webhookReplacements),
+  ];
+  const inspectFrame3 = [
+    '$ mcp call thread_status \'{"threadId":"thread-sample-1"}\'',
+    ...clean(JSON.stringify(statusPreview, null, 2)),
+    "",
+    '$ mcp call thread_queue_resume \'{"threadId":"thread-sample-1"}\'',
+    ...clean(JSON.stringify(resumePreview, null, 2)),
+  ];
+  renderFrames(
+    [
+      { delay: 280, lines: inspectFrame1 },
+      { delay: 260, lines: inspectFrame2 },
+      { delay: 360, lines: inspectFrame3 },
+    ],
+    NodePath.join(repository, "docs/user/t3mcp/assets/t3mcp-inspect.gif"),
     "960x440",
   );
 
-  // 4. t3mcp inspect capture (docs/user/t3mcp/assets/t3mcp-inspect.png)
-  const inspectPreview = {
-    id: schedReply.id,
-    title: schedReply.title,
-    enabled: schedReply.enabled,
-    schedule: schedReply.schedule,
-    runtimeMode: schedReply.runtimeMode,
-    interactionMode: schedReply.interactionMode,
-  };
-  const cleanupPreview = {
-    report:
-      cleanupReply.report === null
-        ? null
-        : {
-            trigger: cleanupReply.report.trigger,
-            bytesFreed: cleanupReply.report.bytesFreed ?? 0,
-            entries: Array.isArray(cleanupReply.report.entries)
-              ? cleanupReply.report.entries.length
-              : 0,
-          },
-  };
+  // 5. Dagu workflow capture (docs/user/t3c/assets/dagu-workflow.gif)
+  const daguHome = NodePath.join(root, "dagu-home");
+  await NodeFSP.mkdir(daguHome, { recursive: true });
+  await NodeFSP.copyFile(
+    NodePath.join(repository, "docs/user/t3c/examples/dagu-verification.yaml"),
+    NodePath.join(daguHome, "sample-success.yaml"),
+  );
+  await NodeFSP.copyFile(
+    NodePath.join(repository, "docs/user/t3c/examples/dagu-continuation.yaml"),
+    NodePath.join(daguHome, "sample-continuation.yaml"),
+  );
+  const daguValidate1 = NodeChildProcess.spawnSync(
+    "dagu",
+    ["--dagu-home", daguHome, "validate", NodePath.join(daguHome, "sample-success.yaml")],
+    { env: cleanEnv, encoding: "utf8" },
+  );
+  if (daguValidate1.status !== 0)
+    throw new Error(`dagu validate verification failed: ${daguValidate1.stderr}`);
+  const daguValidate2 = NodeChildProcess.spawnSync(
+    "dagu",
+    ["--dagu-home", daguHome, "validate", NodePath.join(daguHome, "sample-continuation.yaml")],
+    { env: cleanEnv, encoding: "utf8" },
+  );
+  if (daguValidate2.status !== 0)
+    throw new Error(`dagu validate continuation failed: ${daguValidate2.stderr}`);
+  const daguDry = NodeChildProcess.spawnSync(
+    "dagu",
+    [
+      "--dagu-home",
+      daguHome,
+      "dry",
+      "--params",
+      '{"PROJECT":"/workspace/sample","PROMPT":"Reply SAMPLE only.","TIMEOUT":"120s"}',
+      NodePath.join(daguHome, "sample-success.yaml"),
+    ],
+    {
+      env: {
+        ...cleanEnv,
+        SAMPLE_T3_TOKEN: "sample-secret-token",
+        SAMPLE_T3_SERVER_URL: "https://server.example",
+      },
+      encoding: "utf8",
+    },
+  );
+  if (daguDry.status !== 0) {
+    throw new Error(`dagu dry failed: ${daguDry.stderr || daguDry.stdout}`);
+  }
+  const daguDryLines = clean(daguDry.stdout, [[daguHome, "/tmp/sample-dagu"]])
+    .filter(
+      (line) => !line.includes("Creating example DAGs") && !line.includes("Example DAGs created"),
+    )
+    .filter((line) => !line.includes("log: /tmp/sample-dagu/logs/"));
+  const daguVer = NodeChildProcess.spawnSync("dagu", ["version"], {
+    env: cleanEnv,
+    encoding: "utf8",
+  });
+  const daguReplacements = [[daguHome, "/tmp/sample-dagu"]];
+  const daguFrame1 = [
+    "$ dagu version",
+    ...clean(daguVer.stdout || daguVer.stderr, daguReplacements),
+    "",
+    "$ dagu --dagu-home /tmp/sample-dagu validate /tmp/sample-dagu/sample-success.yaml",
+    ...clean(daguValidate1.stdout || "DAG spec is valid", daguReplacements),
+  ];
+  const daguFrame2 = [
+    ...daguFrame1,
+    "",
+    "$ dagu --dagu-home /tmp/sample-dagu validate /tmp/sample-dagu/sample-continuation.yaml",
+    ...clean(daguValidate2.stdout || "DAG spec is valid", daguReplacements),
+  ];
+  const daguFrame3 = [
+    '$ dagu --dagu-home /tmp/sample-dagu dry --params \'{"PROJECT":"/workspace/sample",...}\' \\',
+    "    /tmp/sample-dagu/sample-success.yaml",
+    ...daguDryLines.slice(0, 12),
+  ];
   renderFrames(
     [
-      {
-        delay: 100,
-        lines: [
-          '$ mcp call scheduled_task_configuration \'{"id":"task-sample-1"}\'',
-          ...clean(JSON.stringify(inspectPreview, null, 2), taskReplacements),
-          "",
-          "$ mcp call server_storage_cleanup_report '{}'",
-          ...clean(JSON.stringify(cleanupPreview, null, 2)),
-        ],
-      },
+      { delay: 220, lines: daguFrame1 },
+      { delay: 260, lines: daguFrame2 },
+      { delay: 380, lines: daguFrame3 },
     ],
-    NodePath.join(repository, "docs/user/t3mcp/assets/t3mcp-inspect.png"),
+    NodePath.join(repository, "docs/user/t3c/assets/dagu-workflow.gif"),
     "960x480",
   );
 
-  // 5. Verify library-quickstart.mjs runs cleanly against the isolated server
+  // 6. Library quickstart run + capture (docs/user/t3c/assets/library-quickstart.gif)
   const qsDir = NodePath.join(root, "quickstart-consumer");
   await NodeFSP.mkdir(NodePath.join(qsDir, "node_modules/@wyrd-company"), { recursive: true });
   await NodeFSP.symlink(
@@ -449,19 +684,46 @@ try {
     NodePath.join(repository, "docs/user/t3c/examples/library-quickstart.mjs"),
     qsScript,
   );
+  const qsArgsEnv = {
+    ...cleanEnv,
+    T3_SERVER_URL: serverUrl,
+    T3_TOKEN: adminToken,
+    T3_WORKSPACE: workspace,
+    T3_PROVIDER: stubProvider,
+    T3_MODEL: stubModel,
+    T3_PROMPT: "Reply READY",
+  };
   const quickstartRes = NodeChildProcess.spawnSync(process.execPath, [qsScript], {
     cwd: qsDir,
-    env: {
-      ...cleanEnv,
-      T3_SERVER_URL: serverUrl,
-      T3_TOKEN: adminToken,
-      T3_WORKSPACE: workspace,
-    },
+    env: qsArgsEnv,
     encoding: "utf8",
+    timeout: 90_000,
   });
   if (quickstartRes.status !== 0) {
     throw new Error(`library-quickstart.mjs failed: ${quickstartRes.stderr}`);
   }
+  const qsLines = clean(quickstartRes.stdout);
+  const finalJsonLine = qsLines.at(-1) ?? "";
+  const finalResult = JSON.parse(finalJsonLine);
+  if (finalResult.state !== "completed" || !qsLines.includes("READY")) {
+    throw new Error(
+      `library-quickstart.mjs did not complete a turn cleanly. stdout=${JSON.stringify(qsLines)}`,
+    );
+  }
+  const qsCmd1 = `$ T3_SERVER_URL=https://server.example T3_TOKEN="$SESSION_TOKEN" T3_WORKSPACE=/workspace/sample \\`;
+  const qsCmd2 = `    T3_PROVIDER=${stubProvider} T3_MODEL=${stubModel} T3_PROMPT="Reply READY" node library-quickstart.mjs`;
+  const qsFrame1 = [qsCmd1, qsCmd2, qsLines[0] ?? ""];
+  const qsFrame2 = [qsCmd1, qsCmd2, ...qsLines.slice(0, 2)];
+  const qsFrame3 = [qsCmd1, qsCmd2, ...qsLines];
+  renderFrames(
+    [
+      { delay: 220, lines: qsFrame1 },
+      { delay: 260, lines: qsFrame2 },
+      { delay: 380, lines: qsFrame3 },
+    ],
+    NodePath.join(repository, "docs/user/t3c/assets/library-quickstart.gif"),
+    "960x360",
+  );
 
   console.log(
     JSON.stringify(
@@ -469,11 +731,15 @@ try {
         captures: [
           "docs/user/t3c/assets/auth-profiles.gif",
           "docs/user/t3c/assets/automation.gif",
+          "docs/user/t3c/assets/dagu-workflow.gif",
+          "docs/user/t3c/assets/library-quickstart.gif",
           "docs/user/t3mcp/assets/t3mcp-setup.gif",
-          "docs/user/t3mcp/assets/t3mcp-inspect.png",
+          "docs/user/t3mcp/assets/t3mcp-inspect.gif",
         ],
-        versionOutput: clean(versionRes.stdout),
-        quickstartOutput: clean(quickstartRes.stdout),
+        quickstartRanWithModel: true,
+        quickstartProvider: stubProvider,
+        quickstartModel: stubModel,
+        quickstartOutput: qsLines,
         mcpToolCount: toolList.length,
       },
       null,

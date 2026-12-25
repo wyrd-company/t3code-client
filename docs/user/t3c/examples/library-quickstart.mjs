@@ -51,10 +51,14 @@ try {
       threadId: thread.id,
       text: prompt,
     });
+    let wroteDelta = false;
+    let endedWithNewline = true;
     for await (const item of turn.events()) {
       switch (item.kind) {
         case "assistant-delta":
           process.stdout.write(item.delta);
+          wroteDelta = true;
+          endedWithNewline = item.delta.endsWith("\n");
           break;
         case "approval-requested":
           await client.threads.respondToApproval({
@@ -72,6 +76,7 @@ try {
           break;
       }
     }
+    if (wroteDelta && !endedWithNewline) process.stdout.write("\n");
     const outcome = await turn.completion;
     console.log(JSON.stringify({ threadId: thread.id, state: outcome.state }));
   }

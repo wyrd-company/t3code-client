@@ -6,6 +6,8 @@ assets:
   - t3c/assets/watch-approvals.gif
   - t3c/assets/auth-profiles.gif
   - t3c/assets/automation.gif
+  - t3c/assets/dagu-workflow.gif
+  - t3c/assets/library-quickstart.gif
   - t3c/assets/logo.svg
   - t3c/assets/command-line.cli.json
   - t3c/assets/configuration.schema.v1.json
@@ -14,7 +16,7 @@ assets:
   - t3c/examples/library-quickstart.mjs
   - t3mcp/assets/logo.svg
   - t3mcp/assets/t3mcp-setup.gif
-  - t3mcp/assets/t3mcp-inspect.png
+  - t3mcp/assets/t3mcp-inspect.gif
   - t3mcp/examples/mcp-config.json
 products:
   t3c:
@@ -51,6 +53,8 @@ products:
               - auth
               - watch-approvals
               - automation
+              - webhooks
+              - providers-and-usage
               - dagu
           - group: Explanation
             pages:

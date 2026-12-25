@@ -14,6 +14,7 @@ import {
   rewriteLinks,
 } from "../../packages/t3code-cli/scripts/docsProjection.mjs";
 import { syncReference } from "../../packages/t3code-cli/scripts/docsOutputs.mjs";
+import { renderCommandReference } from "../../packages/t3code-cli/scripts/commandReference.mjs";
 
 const fixture = `# Library API reference
 
@@ -266,19 +267,59 @@ it("wires the command entry point to generate and check the complete output set"
   await expect(NodeFS.stat(NodePath.join(published, "library-old.md"))).rejects.toThrow();
 }, 30_000);
 
-it("generates and checks the MCP tool reference without modifying files in check mode", async () => {
+it("protects placeholders and CLI flags in rendered command notes from raw HTML and smart dashes", () => {
+  const rendered = renderCommandReference({
+    tool: { name: "t3c", summary: "Sample CLI." },
+    "global-options": [],
+    commands: [
+      {
+        name: "run",
+        summary: "Run a prompt.",
+        notes: [
+          "Pass --project <id> or --prompt-file <file> to select inputs.",
+          "Existing `--flag` and `<arg>` stay single-wrapped.",
+        ],
+      },
+    ],
+  });
+  expect(rendered).toContain(
+    "Pass `--project` `<id>` or `--prompt-file` `<file>` to select inputs.",
+  );
+  expect(rendered).toContain("Existing `--flag` and `<arg>` stay single-wrapped.");
+});
+
+it("generates and checks the MCP tool reference without requiring built package dist", async () => {
   const root = await temporary();
   const mcpDir = NodePath.join(root, "packages/t3code-mcp");
   await NodeFS.mkdir(NodePath.join(mcpDir, "scripts"), { recursive: true });
+  await NodeFS.mkdir(NodePath.join(mcpDir, "dist/tools"), { recursive: true });
   await NodeFS.mkdir(NodePath.join(root, "docs/user/t3mcp"), { recursive: true });
   await NodeFS.copyFile(
     new URL("../../packages/t3code-mcp/scripts/docs.mjs", import.meta.url),
     NodePath.join(mcpDir, "scripts/docs.mjs"),
   );
-  await NodeFS.symlink(
-    NodePath.resolve(import.meta.dirname, "../../packages/t3code-mcp/dist"),
-    NodePath.join(mcpDir, "dist"),
-    "dir",
+  await NodeFS.writeFile(
+    NodePath.join(mcpDir, "dist/tools/index.js"),
+    `import { z } from "zod";
+export const tools = [
+  {
+    name: "sample_move",
+    register(server) {
+      server.registerTool("sample_move", {
+        description: "Move a sample item.",
+        inputSchema: z.strictObject({
+          id: z.string().min(1),
+          target: z.discriminatedUnion("type", [
+            z.object({ type: z.literal("project"), projectId: z.string().min(1) }),
+            z.object({ type: z.literal("scratch") }),
+          ]),
+        }),
+        annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: false },
+      });
+    },
+  },
+];
+`,
   );
   await NodeFS.symlink(
     NodePath.resolve(import.meta.dirname, "../../packages/t3code-mcp/node_modules"),
@@ -305,6 +346,10 @@ it("generates and checks the MCP tool reference without modifying files in check
   expect(build.status, build.stderr).toBe(0);
   expect(run(["--check"]).status).toBe(0);
   const toolsPath = NodePath.join(root, "docs/user/t3mcp/tools.md");
+  const generated = await NodeFS.readFile(toolsPath, "utf8");
+  expect(generated).toContain('variant `type: "project"`');
+  expect(generated).toContain('variant `type: "scratch"`');
+  expect(generated).toContain("`projectId` (required");
   await NodeFS.writeFile(toolsPath, "stale\n");
   const stale = run(["--check"]);
   expect(stale.status).toBe(1);

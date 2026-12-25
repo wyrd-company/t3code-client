@@ -16,6 +16,10 @@ We need Node >=22.16, a reachable stock T3 Code 0.1.17 server (orchestration pro
 
 Download the complete runnable script: [`library-quickstart.mjs`](examples/library-quickstart.mjs).
 
+![Running library-quickstart.mjs against an isolated T3 Code server](assets/library-quickstart.gif)
+
+The recording above runs `library-quickstart.mjs` against an isolated T3 Code server, printing the server environment descriptor, ensured project ID, created thread, and turn completion result.
+
 ## 1. Install the library and `ws`
 
 Let's create a project directory and install `@wyrd-company/t3code-lib` together with its optional `ws` peer dependency:
@@ -102,10 +106,14 @@ const turn = await client.threads.startTurn({
   text: "Reply with HELLO only.",
 });
 
+let wroteDelta = false;
+let endedWithNewline = true;
 for await (const item of turn.events()) {
   switch (item.kind) {
     case "assistant-delta":
       process.stdout.write(item.delta);
+      wroteDelta = true;
+      endedWithNewline = item.delta.endsWith("\n");
       break;
     case "approval-requested":
       await client.threads.respondToApproval({
@@ -123,6 +131,7 @@ for await (const item of turn.events()) {
       break;
   }
 }
+if (wroteDelta && !endedWithNewline) process.stdout.write("\n");
 
 const outcome = await turn.completion;
 console.log(JSON.stringify({ threadId: thread.id, state: outcome.state }));

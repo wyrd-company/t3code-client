@@ -12,9 +12,9 @@ relationships:
 
 Use `t3mcp` tools to diagnose scheduled task webhooks, recover stopped or stuck threads, inspect workspace tools and terminals, and poll provider limits or historical usage efficiently. See the [Tool reference](tools.md) for every parameter schema.
 
-![t3code-mcp answers scheduled_task_configuration and server_storage_cleanup_report over stdio](assets/t3mcp-inspect.png)
+![t3code-mcp inspects a webhook endpoint and deliveries, rotates the token, checks thread_status, and resumes a held queue](assets/t3mcp-inspect.gif)
 
-The screenshot above shows structured JSON replies from `scheduled_task_configuration` and `server_storage_cleanup_report` against an isolated T3 Code server.
+The recording above invokes `scheduled_task_endpoint`, `scheduled_task_deliveries`, `rotate_scheduled_task_webhook`, `thread_status`, and `thread_queue_resume` over stdio against an isolated T3 Code server.
 
 ## Inspect and rotate scheduled task webhooks
 

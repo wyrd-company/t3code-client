@@ -76,21 +76,9 @@ url: https://server.example
 
 Notice that `t3c version` reports the CLI, library, and target versions along with the live server version and an informational verdict (`match`, `newer`, or `older`).
 
-## 4. Start a thread and read the reply
+## 4. Start a thread and wait for its reply
 
-Now let's send a prompt to the server and wait for the answer, replacing `<model-slug>` with a model listed by `t3c server info` (for example `gpt-6-luna`):
-
-```sh
-t3c run 'Reply with HELLO only.' --model <model-slug>
-```
-
-```text
-HELLO
-```
-
-Notice that stdout contains only the assistant's reply (`HELLO`), while progress lines and the created thread ID go to stderr. This separation makes `t3c` easy to pipe in shell scripts (see [Execution, output and exit codes](policy.md)).
-
-We can also pipe a prompt over stdin and capture the created thread ID in JSON mode with `t3c thread start`:
+Now let's pipe a prompt over stdin to `t3c thread start` with `--json` so we capture the created thread ID, replacing `<model-slug>` with a model listed by `t3c server info` (for example `gpt-6-luna`):
 
 ```sh
 printf 'List three basic colors.\n' | t3c thread start --model <model-slug> --json
@@ -100,7 +88,7 @@ printf 'List three basic colors.\n' | t3c thread start --model <model-slug> --js
 { "data": { "threadId": "thread-1", "runId": "run-1", "runtimeMode": "auto" }, "exitCode": 0 }
 ```
 
-Now let's wait for that run to finish, replacing `<thread-id>` with the `threadId` printed above:
+Now let's wait for that run to finish, replacing `<thread-id>` with the `threadId` returned above:
 
 ```sh
 t3c thread wait <thread-id>
@@ -110,9 +98,11 @@ t3c thread wait <thread-id>
 Red, blue, and yellow.
 ```
 
-## 5. Continue the thread and inspect results
+Notice that stdout contains only the assistant's reply, while progress lines and the thread ID go to stderr. This separation makes `t3c` easy to pipe in shell scripts (see [Execution, output and exit codes](policy.md)).
 
-Now let's send a follow-up prompt to the same thread with `--thread`:
+## 5. Continue the thread and inspect projects and threads
+
+Now let's send a follow-up prompt to the same thread with `t3c run --thread`:
 
 ```sh
 t3c run --thread <thread-id> 'Put the colors in alphabetical order.'
@@ -122,7 +112,15 @@ t3c run --thread <thread-id> 'Put the colors in alphabetical order.'
 Blue, red, and yellow.
 ```
 
-Finally, let's list the server's threads and read the last assistant message back from our thread:
+Now let's list the projects and threads on the server:
+
+```sh
+t3c project list
+```
+
+```text
+project-1	Scratch	/workspace/scratch
+```
 
 ```sh
 t3c thread list
@@ -131,6 +129,8 @@ t3c thread list
 ```text
 <thread-id>	idle	List three basic colors.
 ```
+
+Finally, let's read the last assistant message back from our thread:
 
 ```sh
 t3c thread read <thread-id> --last
@@ -142,10 +142,10 @@ Blue, red, and yellow.
 
 ## What we built and where to go next
 
-We installed `t3c`, paired a named profile against a T3 Code server, checked connectivity, ran and continued a conversation, and inspected the thread list and transcript.
+We installed `t3c`, paired a named profile against a T3 Code server, checked connectivity, started and continued a conversation, and listed projects, threads, and the final message.
 
 - Manage multiple servers, renewable DPoP sessions, or Vault storage in [Auth and profiles](auth.md).
 - Look up every command, flag, and default in the [Command-line reference](commands.md).
 - Understand JSON envelopes, streaming, signals, and exit codes in [Execution, output and exit codes](policy.md).
-- Automate approval reviews in [Send approvals to a reviewer thread](watch-approvals.md), scheduled tasks in [Schedules, providers and usage](automation.md), or Dagu pipelines in [Dagu harness](dagu.md).
+- Automate approval reviews in [Send approvals to a reviewer thread](watch-approvals.md), scheduled tasks in [Create and update scheduled tasks](automation.md), webhooks in [Inspect webhooks and deliveries](webhooks.md), provider usage in [Check provider limits and historical usage](providers-and-usage.md), or Dagu pipelines in [Dagu harness](dagu.md).
 - Build a Node integration with the TypeScript library in [Library quick start](guide-quick-start.md).

@@ -20,20 +20,33 @@ function escapeCell(text) {
 
 function summarizeType(schema) {
   if (!schema || typeof schema !== "object") return "unknown";
-  if (Array.isArray(schema.enum))
-    return schema.enum.map((v) => `\`${JSON.stringify(v)}\``).join(" \\| ");
   if (schema.const !== undefined) return `\`${JSON.stringify(schema.const)}\``;
-  if (Array.isArray(schema.anyOf)) return schema.anyOf.map(summarizeType).join(" \\| ");
-  if (Array.isArray(schema.oneOf)) return schema.oneOf.map(summarizeType).join(" \\| ");
+  if (Array.isArray(schema.enum)) {
+    return schema.enum.map((v) => `\`${JSON.stringify(v)}\``).join(" \\| ");
+  }
+  const union = schema.oneOf ?? schema.anyOf;
+  if (Array.isArray(union)) {
+    return union.map(summarizeType).join(" \\| ");
+  }
   if (schema.type === "array") {
-    const item = summarizeType(schema.items);
-    return `array<${item}>`;
+    return `array of ${summarizeType(schema.items)}`;
   }
   if (schema.type === "object") {
-    if (schema.properties && Object.keys(schema.properties).length > 0) {
-      return `object (${Object.keys(schema.properties)
+    const props = schema.properties;
+    if (props && Object.keys(props).length > 0) {
+      const discriminator = props.type?.const;
+      if (discriminator !== undefined) {
+        const rest = Object.keys(props).filter((k) => k !== "type");
+        return rest.length > 0
+          ? `\`{ type: ${JSON.stringify(discriminator)}, ${rest.join(", ")} }\``
+          : `\`{ type: ${JSON.stringify(discriminator)} }\``;
+      }
+      return `object (${Object.keys(props)
         .map((k) => `\`${k}\``)
         .join(", ")})`;
+    }
+    if (schema.additionalProperties && typeof schema.additionalProperties === "object") {
+      return `record of \`string\` to ${summarizeType(schema.additionalProperties)}`;
     }
     return "object";
   }
@@ -44,13 +57,83 @@ function summarizeType(schema) {
 function summarizeConstraints(schema) {
   if (!schema || typeof schema !== "object") return "—";
   const parts = [];
+  if (schema.const !== undefined) parts.push(`value \`${JSON.stringify(schema.const)}\``);
+  if (Array.isArray(schema.enum)) {
+    parts.push(`values ${schema.enum.map((v) => `\`${JSON.stringify(v)}\``).join(", ")}`);
+  }
+  if (schema.pattern !== undefined) parts.push(`pattern \`${schema.pattern}\``);
   if (schema.minimum !== undefined) parts.push(`min ${schema.minimum}`);
-  if (schema.maximum !== undefined) parts.push(`max ${schema.maximum}`);
+  if (schema.maximum !== undefined && schema.maximum < Number.MAX_SAFE_INTEGER) {
+    parts.push(`max ${schema.maximum}`);
+  }
   if (schema.minLength !== undefined) parts.push(`minLength ${schema.minLength}`);
   if (schema.maxLength !== undefined) parts.push(`maxLength ${schema.maxLength}`);
   if (schema.maxItems !== undefined) parts.push(`maxItems ${schema.maxItems}`);
   if (schema.description) parts.push(schema.description);
   return parts.length > 0 ? parts.join("; ") : "—";
+}
+
+function hasNestedStructure(schema) {
+  if (!schema || typeof schema !== "object") return false;
+  if (schema.type === "object" && schema.properties && Object.keys(schema.properties).length > 0) {
+    return true;
+  }
+  if (schema.type === "array" && hasNestedStructure(schema.items)) return true;
+  const union = schema.oneOf ?? schema.anyOf;
+  if (Array.isArray(union) && union.some(hasNestedStructure)) return true;
+  return false;
+}
+
+function renderNestedFields(name, schema, lines, indent = "") {
+  const union = schema.oneOf ?? schema.anyOf;
+  if (Array.isArray(union) && union.some(hasNestedStructure)) {
+    lines.push(`${indent}- \`${name}\` variants:`);
+    for (const variant of union) {
+      if (variant.type === "object" && variant.properties) {
+        const reqSet = new Set(variant.required ?? []);
+        const disc = variant.properties.type?.const;
+        const label =
+          disc !== undefined ? `variant \`type: ${JSON.stringify(disc)}\`` : "object variant";
+        lines.push(`${indent}  - ${label}:`);
+        for (const [key, child] of Object.entries(variant.properties)) {
+          const req = reqSet.has(key) ? "required" : "optional";
+          const details = summarizeConstraints(child);
+          const suffix = details === "—" ? "" : ` (${details})`;
+          lines.push(
+            `${indent}    - \`${key}\` (${req}, ${summarizeType(child).replaceAll("\\|", "|")})${suffix}`,
+          );
+          if (hasNestedStructure(child)) {
+            renderNestedFields(`${name}.${key}`, child, lines, `${indent}      `);
+          }
+        }
+      } else {
+        lines.push(`${indent}  - ${summarizeType(variant).replaceAll("\\|", "|")}`);
+        if (hasNestedStructure(variant)) {
+          renderNestedFields(name, variant, lines, `${indent}    `);
+        }
+      }
+    }
+    return;
+  }
+  if (schema.type === "object" && schema.properties) {
+    const reqSet = new Set(schema.required ?? []);
+    lines.push(`${indent}- \`${name}\` fields:`);
+    for (const [key, child] of Object.entries(schema.properties)) {
+      const req = reqSet.has(key) ? "required" : "optional";
+      const details = summarizeConstraints(child);
+      const suffix = details === "—" ? "" : ` (${details})`;
+      lines.push(
+        `${indent}  - \`${key}\` (${req}, ${summarizeType(child).replaceAll("\\|", "|")})${suffix}`,
+      );
+      if (hasNestedStructure(child)) {
+        renderNestedFields(`${name}.${key}`, child, lines, `${indent}    `);
+      }
+    }
+    return;
+  }
+  if (schema.type === "array" && hasNestedStructure(schema.items)) {
+    renderNestedFields(`${name}[]`, schema.items, lines, indent);
+  }
 }
 
 function effectLabel(annotations) {
@@ -136,6 +219,13 @@ export function renderMcpToolsReference(entries) {
         lines.push(
           `| \`${key}\` | ${summarizeType(propSchema)} | ${reqSet.has(key) ? "yes" : "no"} | ${escapeCell(summarizeConstraints(propSchema))} |`,
         );
+      }
+      const nested = propEntries.filter(([, propSchema]) => hasNestedStructure(propSchema));
+      if (nested.length > 0) {
+        lines.push("", "Nested input shapes:", "");
+        for (const [key, propSchema] of nested) {
+          renderNestedFields(key, propSchema, lines);
+        }
       }
     }
   }

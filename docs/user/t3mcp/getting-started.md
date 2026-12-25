@@ -86,7 +86,7 @@ The tool returns structured JSON listing every configured provider's authenticat
   "providers": [
     {
       "instanceId": "codex",
-      "provider": "codex",
+      "driver": "codex",
       "status": "ready",
       "enabled": true
     }
@@ -100,8 +100,8 @@ Next, call `server_host_resources` with `{}` to read the server host's CPU, memo
 {
   "cpuUtilization": 0.12,
   "cpuCount": 8,
-  "memoryAvailableBytes": 12884901888,
-  "memoryTotalBytes": 17179869184
+  "availableMemoryBytes": 12884901888,
+  "totalMemoryBytes": 17179869184
 }
 ```
 

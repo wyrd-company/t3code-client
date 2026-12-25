@@ -13,6 +13,10 @@ relationships:
 
 Configure Dagu to invoke `t3c run` with prompts on stdin, masked `T3_TOKEN` and `T3_SERVER_URL` secrets, pushback continuation on the same thread, and distinct timeout exit codes. See the [Command-line reference](commands.md) for `t3c run` flags and [Execution, output and exit codes](policy.md) for exit code semantics.
 
+![Dagu validates both sample workflows and dry-runs the new-thread harness with masked secrets in an isolated Dagu home](assets/dagu-workflow.gif)
+
+The recording above copies the published `dagu-verification.yaml` and `dagu-continuation.yaml` examples into an isolated Dagu home, validates both files with `dagu validate`, and dry-runs the new-thread workflow with masked `T3_TOKEN` and `T3_SERVER_URL` secrets.
+
 ## Configure the harness block
 
 The Dagu custom harness starts one `t3c run` process, supplies its prompt on stdin, and reads the final assistant message from stdout. Progress and thread IDs go to stderr, and `t3c` preserves distinct exit codes (`0` through `10`); exit code `124` remains Dagu's own timeout code.

@@ -4,6 +4,7 @@
 // ---
 import * as NodeChildProcess from "node:child_process";
 import * as NodeFS from "node:fs";
+import * as NodeOS from "node:os";
 import * as NodePath from "node:path";
 import { parse } from "yaml";
 import { expect, it } from "vite-plus/test";
@@ -76,11 +77,24 @@ function extractPageTargets(markdown: string): string[] {
     }
     if (fence !== undefined) continue;
     const line = rawLine.replace(/`[^`]*`/gu, "");
+    const refDef = line.match(/^\s{0,3}\[[^\]]+\]:\s*<?([^\s>]+)>?/u);
+    if (refDef?.[1]) targets.push(refDef[1]);
     for (const match of line.matchAll(/!?\[[^\]]*\]\(\s*<?([^)\s>]+)>?(?:\s+[^)]*)?\)/gu)) {
       if (match[1]) targets.push(match[1]);
     }
     for (const match of line.matchAll(/\s(?:src|href)\s*=\s*["']([^"']+)["']/giu)) {
       if (match[1]) targets.push(match[1]);
+    }
+    for (const match of line.matchAll(/<(https?:\/\/[^>\s]+)>/giu)) {
+      if (match[1]) targets.push(match[1]);
+    }
+    // Strip already-captured inline links, HTML attributes, and autolinks before scanning bare URLs.
+    const remainder = line
+      .replace(/!?\[[^\]]*\]\(\s*<?[^)\s>]+>?(?:\s+[^)]*)?\)/gu, " ")
+      .replace(/\s(?:src|href)\s*=\s*["'][^"']+["']/giu, " ")
+      .replace(/<https?:\/\/[^>\s]+>/giu, " ");
+    for (const match of remainder.matchAll(/(?:^|[\s(])(https?:\/\/[^\s<>)\]]+)/giu)) {
+      if (match[1]) targets.push(match[1].replace(/[.,;:]+$/u, ""));
     }
   }
   return targets;
@@ -264,12 +278,62 @@ it("registers valid SVG marks, GIF recordings, PNG captures, definitions and exa
       },
     },
   });
-  const syntaxCheck = NodeChildProcess.spawnSync(
-    process.execPath,
-    ["--check", NodePath.join(user, "t3c/examples/library-quickstart.mjs")],
-    { encoding: "utf8" },
-  );
-  expect(syntaxCheck.status, syntaxCheck.stderr).toBe(0);
+  const tmpDir = NodeFS.mkdtempSync(NodePath.join(NodeOS.tmpdir(), "t3c-example-check-"));
+  try {
+    const tsconfigPath = NodePath.join(tmpDir, "tsconfig.json");
+    NodeFS.writeFileSync(
+      tsconfigPath,
+      JSON.stringify({
+        extends: NodePath.join(repository, "packages/t3code-lib/tsconfig.json"),
+        compilerOptions: {
+          noEmit: true,
+          allowJs: true,
+          checkJs: true,
+          noPropertyAccessFromIndexSignature: false,
+          typeRoots: [
+            NodePath.join(repository, "node_modules/@types"),
+            NodePath.join(repository, "packages/t3code-lib/node_modules/@types"),
+          ],
+          paths: {
+            "@wyrd-company/t3code-lib": [
+              NodePath.join(repository, "packages/t3code-lib/src/index.ts"),
+            ],
+          },
+        },
+        include: [],
+        files: [NodePath.join(user, "t3c/examples/library-quickstart.mjs")],
+      }),
+    );
+    const typeCheck = NodeChildProcess.spawnSync("pnpm", ["exec", "tsc", "-p", tsconfigPath], {
+      cwd: repository,
+      encoding: "utf8",
+    });
+    expect(typeCheck.status, `${typeCheck.stdout}\n${typeCheck.stderr}`).toBe(0);
+  } finally {
+    NodeFS.rmSync(tmpDir, { recursive: true, force: true });
+  }
+}, 45_000);
+
+it("keeps generated CLI, config and MCP references free of raw HTML placeholders and unescaped flags", () => {
+  for (const page of ["t3c/commands.md", "t3c/credential-settings.md", "t3mcp/tools.md"]) {
+    let fence: string | undefined;
+    const body = read(page).replace(/^---\n[\s\S]*?\n---\n/u, "");
+    for (const [index, rawLine] of body.split(/\r?\n/u).entries()) {
+      const marker = rawLine.match(/^\s{0,3}(`{3,}|~{3,})/u)?.[1];
+      if (marker !== undefined && (fence === undefined || marker.startsWith(fence))) {
+        fence = fence === undefined ? marker : undefined;
+        continue;
+      }
+      if (fence !== undefined) continue;
+      const line = rawLine.replace(/<!--[\s\S]*?-->/gu, "").replace(/`[^`]*`/gu, "");
+      const rawPlaceholder = line.match(/<[A-Za-z][^>\n]*>/u);
+      expect(rawPlaceholder, `${page}:${index + 1} raw HTML placeholder in: ${rawLine}`).toBeNull();
+      if (page === "t3c/commands.md") {
+        const bareFlag = line.match(/(?<![A-Za-z0-9_-])--[a-z][a-z0-9-]*/u);
+        expect(bareFlag, `${page}:${index + 1} bare --flag in: ${rawLine}`).toBeNull();
+      }
+    }
+  }
 });
 
 it("follows the canonical specification-definition layout in docs/specifications", () => {
