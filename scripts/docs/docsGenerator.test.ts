@@ -265,3 +265,51 @@ it("wires the command entry point to generate and check the complete output set"
   expect(run([]).status).toBe(0);
   await expect(NodeFS.stat(NodePath.join(published, "library-old.md"))).rejects.toThrow();
 }, 30_000);
+
+it("generates and checks the MCP tool reference without modifying files in check mode", async () => {
+  const root = await temporary();
+  const mcpDir = NodePath.join(root, "packages/t3code-mcp");
+  await NodeFS.mkdir(NodePath.join(mcpDir, "scripts"), { recursive: true });
+  await NodeFS.mkdir(NodePath.join(root, "docs/user/t3mcp"), { recursive: true });
+  await NodeFS.copyFile(
+    new URL("../../packages/t3code-mcp/scripts/docs.mjs", import.meta.url),
+    NodePath.join(mcpDir, "scripts/docs.mjs"),
+  );
+  await NodeFS.symlink(
+    NodePath.resolve(import.meta.dirname, "../../packages/t3code-mcp/dist"),
+    NodePath.join(mcpDir, "dist"),
+    "dir",
+  );
+  await NodeFS.symlink(
+    NodePath.resolve(import.meta.dirname, "../../packages/t3code-mcp/node_modules"),
+    NodePath.join(mcpDir, "node_modules"),
+    "dir",
+  );
+  await NodeFS.symlink(
+    NodePath.resolve(import.meta.dirname, "../../node_modules"),
+    NodePath.join(root, "node_modules"),
+    "dir",
+  );
+  await NodeFS.writeFile(
+    NodePath.join(root, "package.json"),
+    '{"name":"mcp-docs-fixture","private":true}',
+  );
+  const run = (args: string[]) =>
+    NodeCP.spawnSync(process.execPath, [NodePath.join(mcpDir, "scripts/docs.mjs"), ...args], {
+      encoding: "utf8",
+    });
+  const missing = run(["--check"]);
+  expect(missing.status).toBe(1);
+  expect(missing.stderr).toContain("Missing generated MCP tool reference");
+  const build = run([]);
+  expect(build.status, build.stderr).toBe(0);
+  expect(run(["--check"]).status).toBe(0);
+  const toolsPath = NodePath.join(root, "docs/user/t3mcp/tools.md");
+  await NodeFS.writeFile(toolsPath, "stale\n");
+  const stale = run(["--check"]);
+  expect(stale.status).toBe(1);
+  expect(stale.stderr).toContain("Generated MCP tool reference differs");
+  expect(await NodeFS.readFile(toolsPath, "utf8")).toBe("stale\n");
+  expect(run([]).status).toBe(0);
+  expect(run(["--check"]).status).toBe(0);
+}, 30_000);
