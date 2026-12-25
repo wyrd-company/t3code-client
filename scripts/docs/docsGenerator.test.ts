@@ -96,12 +96,12 @@ it("rewrites API fragments, published links and both HTML quote styles while rej
   const owners = new Map([["ThreadsApi+get", "library-threads.md"]]);
   const body = `[local](#ThreadsApi%2Bget) <a href='api.md#ThreadsApi+get'>get</a>
 [external](https://example.test/path#part) <a href="//example.test/path">remote</a>
-[profiles](user/t3c/profiles.md#configuration) [home](./api.md)
+[profiles](user/t3c/profiles-and-credentials.md#configuration) [home](./api.md)
 [page](library-threads.md#ThreadsApi+get)`;
   expect(rewriteLinks(body, "library-client.md", owners))
     .toBe(`[local](library-threads.md#ThreadsApi%2Bget) <a href='library-threads.md#ThreadsApi+get'>get</a>
 [external](https://example.test/path#part) <a href="//example.test/path">remote</a>
-[profiles](profiles.md#configuration) [home](library-reference.md)
+[profiles](profiles-and-credentials.md#configuration) [home](library-reference.md)
 [page](library-threads.md#ThreadsApi+get)`);
   expect(rewriteLinks("[get](#ThreadsApi+get)", "library-threads.md", owners)).toBe(
     "[get](#ThreadsApi+get)",

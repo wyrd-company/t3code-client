@@ -7,11 +7,9 @@ relationships:
     [command-line, docs/specifications/command-line.cli.json, automation-capabilities, profiles]
 ---
 
-# Schedules, providers and usage
+# Manage schedules, providers and usage
 
-These commands use the selected server [profile](auth.md). Text output uses
-concise tab-separated lines. `--json` returns one `{data, exitCode, error?}`
-object. Normal [exit codes](policy.md) apply.
+Use `t3c` to create and update scheduled tasks, inspect webhook endpoints and deliveries, check live provider status and quota limits, and query historical usage summaries. Every command uses the selected server [profile](auth.md), prints tab-separated lines in text mode or `{data, exitCode, error?}` with `--json`, and follows the standard [exit codes](policy.md). See the [Command-line reference](commands.md#t3c-schedule) for every flag.
 
 ## Scheduled tasks
 

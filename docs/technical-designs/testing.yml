@@ -227,7 +227,7 @@ proposed-design:
     Staged package versions remain `0.0.0` until release finalization.
   lifecycle-evidence-scope: The live harness records its process roster at readiness. Teardown evidence checks absence of the recorded launcher, native server and monitor identities and removal of owned homes. Provider descendants created after readiness are outside that roster. This evidence does not establish exhaustive descendant cleanup.
   dagu-fixture-verification: |
-    The [Dagu guide](../user/t3c/dagu.md#run-the-committed-fixtures) owns the consumer
+    The [Dagu guide](../user/t3c/dagu.md#run-the-sample-dagu-workflows) owns the consumer
     invocation recipe for `scripts/dagu/verification.yaml` and
     `scripts/dagu/continuation.yaml`: installed matching package consumer, existing
     absolute project, explicit compatible server/environment prerequisites,

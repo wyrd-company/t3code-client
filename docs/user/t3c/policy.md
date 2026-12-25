@@ -9,161 +9,87 @@ relationships:
     - releasing
 ---
 
-# Execution, output and failures
+# Execution, output and exit codes
 
-The [CLI specification](https://github.com/wyrd-company/t3code-client/blob/main/docs/specifications/command-line.yml)
-and its native command asset define the command contract. This guide explains its use.
+`t3c` separates human-readable answers from diagnostics and preserves distinct exit codes so shell scripts and automation harnesses can distinguish completed runs, timeouts, pending approvals, network outages, and authentication failures. See the [Command-line reference](commands.md) for every command and flag.
 
-## Output
+## Output streams and JSON envelopes
 
-In text execution mode stdout contains only the assistant message. Progress,
-thread id and warnings go to stderr. A failure ends stderr with one short error
-line; Dagu displays the last 1024 bytes. Diagnostic output redacts credentials.
-Successful `thread start` without `--wait` prints the thread id as its result.
-Inspection, auth and version commands print their requested information.
-Non-execution JSON uses `{data, exitCode, error?}`; `thread start` without
-`--wait` places its thread/run ids in `data`.
+In text execution mode, stdout carries only the assistant's final answer. Progress messages, thread IDs, and warnings go to stderr. When a command fails, stderr ends with one short error line (fitting inside Dagu's 1024-byte error tail), and diagnostic output redacts credentials.
 
-Non-streaming commands print one object on stdout with `--json`. Execution
-results contain `threadId`, `runId`, `state`, `assistantMessage`,
-`pendingRequests`, `exitCode` and `durationMs`, plus `error` on failure.
-Dispatch results also report `runtimeMode`, the mode sent by this invocation, or
-null when no mode was sent. Waiting on an existing run sends no mode. Nonwaiting
-`thread start` includes `runtimeMode` in `data`. The sent mode is printed on
-stderr only at `info` or `debug` log level.
-This execution envelope applies to `run`, `thread start --wait`, `thread send`
-and `thread wait`. Unavailable ids are null.
-`durationMs` is elapsed invocation time. Known thread/run identities remain
-available on failures after dispatch. Pre-dispatch failures carry no created
-thread identity. The object reports the actual observed state, including an
-active run at detach and pending requests at exit `7`.
+- `t3c thread start` without `--wait` prints the created thread ID on stdout (and `{ "data": { "threadId", "runId", "runtimeMode" }, "exitCode": 0 }` with `--json`).
+- Inspection, auth, config, and version commands print their requested output on stdout in text mode, or `{ "data", "exitCode", "error?" }` with `--json`.
+- Execution commands (`run`, `thread start --wait`, `thread send`, and `thread wait`) print one JSON object on stdout with `--json` (without `--stream`): `threadId`, `runId`, `state`, `assistantMessage`, `pendingRequests`, `exitCode`, `durationMs`, plus `runtimeMode` on dispatch commands (the mode sent, or `null` when none was sent) and `error` on failure.
 
-`--stream` writes assistant deltas in text mode and newline-delimited events in
-JSON mode. JSON streaming is the explicit exception to the one-object output
-contract. Stream consumers receive the final execution result with its exit
-code. Text streaming does not append a duplicate copy of the final answer.
+Unavailable IDs are `null`. `durationMs` records elapsed invocation time. Failures after dispatch preserve known thread and run IDs, whereas pre-dispatch failures carry no created thread ID. The JSON object always reflects the observed state, including an active run on detach (exit `5`) or pending requests (exit `7`).
 
-The final answer source is the turn outcome's assistant message. When it is
-absent, the CLI falls back to the last assistant item in the transcript.
-Oversized-transcript fallback uses the detail route as defined in
-[command behavior](commands.md).
+`--stream` emits incremental assistant text deltas in text mode (without duplicating the final answer at completion) and newline-delimited JSON events ending with the final `result` event in `--json` mode. JSON streaming (including `requests watch`) is the explicit exception to the single-object `--json` contract.
 
-## Run lifecycle
+The final answer comes from the turn outcome's assistant message, falling back to the last assistant item in the transcript (and to the HTTP detail route if the transcript route reports `thread_transcript_too_large`).
 
-`run` has no default run timeout. `--timeout` bounds waiting on `run`,
-`thread wait` and `thread send`. `--on-timeout detach|interrupt` defaults to
-`interrupt` for `run` and `thread send`, and `detach` for `thread wait`.
+## Run lifecycle, timeouts, and signals
 
-Detach leaves the run active, reports the thread id and exits `5`.
-Interrupt calls the library interrupt with `holdQueue`, waits up to five seconds after the interrupt request
-for terminal state and exits `6` whether or not terminal confirmation arrives.
-The JSON result reports the last observed state. Connection/auth failures while requesting
-interruption retain their mapped error and known thread/run identity.
+`t3c run` has no default run timeout. `--timeout <duration>` bounds waiting on `run`, `thread wait`, and `thread send`, while `--connect-timeout <duration>` (default `30s`) bounds only the initial connection handshake.
 
-One SIGTERM/SIGINT scope spans prompt reading, preflight, dispatch and following
-for `run`, `thread start` (with or without `--wait`) and `thread send`.
-During preflight, the first signal exits `4`, creates no thread or run and
-reports null identities (`data: null` for nonwaiting `thread start`).
-Once a mutation is sent, the CLI retains its acknowledgement without aborting
-or retrying that request. After a signal, it sends no further mutation in the
-dispatch pipeline. A thread creation or title update links no run: after its
-acknowledgement the CLI exits `4`, reports the known thread identity with a null
-run id, and sends no interrupt. For a run-linking mutation (`startTurn` or
-`launch`), the CLI waits for the linked run through the existing handle, interrupts
-that exact run with `holdQueue`, and exits `4` with the thread and run identities
-on stderr and in the envelope. An acknowledgement or link failure exits `4`
-with the known thread identity and the failure in `error`.
-A second signal exits immediately, including while a receipt or run link is pending.
+`--on-timeout` accepts `detach` or `interrupt`:
 
-During following, the first signal interrupts the run and exits `4`.
-When the run is already terminal, the first signal aborts
-the remaining read and sends no interrupt. Exit `4` means the CLI was
-interrupted before it finished its work; the envelope's `state` carries what
-the run did. Signal handlers retain the thread id for recovery and
-close the client's local resources. Closing the client does not delete a
-thread or its history.
+- Defaults to `interrupt` for `run` and `thread send`, and `detach` for `thread wait`.
+- `detach` leaves the run active, reports the thread ID, and exits `5`.
+- `interrupt` sends a library interrupt with `holdQueue`, waits up to five seconds for terminal confirmation, and exits `6` whether or not confirmation arrives. Connection or auth failures during interruption preserve their mapped error and known IDs.
 
-Pending user-input or approval requests during `run` fail fast by default:
-exit `7`, print human-readable questions with request ids on stderr in text
-mode or in `pendingRequests` in JSON mode, and leave the thread open.
-`--on-request wait` keeps waiting until the run timeout, when one is present.
-`--approve accept|reject` applies the selected decision only to approval
-requests. User-input questions are never auto-answered. Interactive prompts
-are gated on a TTY; non-TTY harness execution follows the specified policy.
+One `SIGINT` / `SIGTERM` scope covers prompt reading, preflight, dispatch, and following for `run`, `thread start` (with or without `--wait`), and `thread send`:
+
+- During preflight, the first signal exits `4` without creating a thread or run (`null` IDs).
+- Once a mutation is sent, `t3c` retains its acknowledgement without aborting or retrying it and sends no further mutations. If thread creation or title update completed with no linked run, `t3c` reports the thread ID with a `null` run ID and exits `4`. If a run-linking mutation (`startTurn` or `launch`) was sent, `t3c` waits for the linked run, interrupts that exact run with `holdQueue`, reports both IDs, and exits `4`.
+- During following, the first signal interrupts an active run and exits `4`. If the run is already terminal, `t3c` skips interruption, aborts remaining reads, and exits `4` while keeping the run's actual `state` in the JSON envelope.
+- A second signal exits immediately. Closing the client frees local resources without deleting any server thread or history.
+
+Pending user-input questions or approval requests fail fast by default: `t3c` exits `7`, prints the request IDs and prompts on stderr (or in `pendingRequests` with `--json`), and leaves the thread open. Pass `--on-request wait` to keep waiting until `--timeout` (if set), or `--approve accept|reject` to auto-decide approvals. User-input questions are never auto-answered; answer them explicitly with `t3c thread respond`.
 
 ## Request watch lifecycle
 
-`requests watch` streams newline-delimited request objects on stdout in both
-output modes. Readiness and reconnect progress go to stderr at `info` level.
-Thread and decode warnings, hook output and the short final error also go to
-stderr. A hook failure leaves the watch running and has no effect on its exit code.
+`t3c requests watch` prints one JSON line per pending request on stdout in both text and `--json` modes. Readiness, reconnects (at `--log-level info`), decode warnings, hook output, and the final error line go to stderr. Hook failures never stop the watcher or change its exit code.
 
-On the first SIGINT or SIGTERM the watch stops reporting, drains hooks for
-lines already printed, and exits `4`. A second signal stops active hooks,
-reports them as stopped and queued hooks as not run, and exits `4` immediately.
-A terminal watch error also drains hooks. Connection loss during a recoverable
-outage leaves the watch running. An error that ends the watch exits `1`, `2`,
-`8`, `9` or `10` according to the table below. Credential rejection after
-preflight exits `8`.
-
-With `--json`, an end after arguments parse adds a final `type: "result"`
-line with `data: {reported, hooks}`, `exitCode` and `error`. The hook totals
-are `{succeeded, failed, stopped, notRun}`. The value of `hooks` is null
-when `--exec` was omitted.
+- On the first `SIGINT` or `SIGTERM`, the watcher stops reporting, drains hooks for already-printed lines, and exits `4`.
+- On a second signal, active hooks are stopped immediately (counted as `stopped`, queued hooks as `notRun`) and the watcher exits `4`.
+- Recoverable connection drops keep the watcher running and re-sync pending requests on reconnect. A terminal watch error drains hooks and exits `1`, `2`, `8`, `9`, or `10` (credential rejection after preflight exits `8`).
+- With `--json`, a clean or error end after argument parsing appends a final `{ "type": "result", "data": { "reported", "hooks" }, "exitCode", "error?" }` line, where `hooks` is `{ "succeeded", "failed", "stopped", "notRun" }` when `--exec` was used or `null` otherwise.
 
 ## Exit codes
 
-| Code | Meaning                                         |
-| ---- | ----------------------------------------------- |
-| 0    | Completed                                       |
-| 1    | Unexpected CLI error                            |
-| 2    | Usage error                                     |
-| 3    | Run failed or rolled back                       |
-| 4    | Interrupted or cancelled, including by signal   |
-| 5    | Timed out, run still active; thread id reported |
-| 6    | Timed out and the CLI interrupted the run       |
-| 7    | Blocked on user-input or approval request       |
-| 8    | Server unreachable or connection lost           |
-| 9    | Credential rejected or scope missing            |
-| 10   | Thread, project or model not found              |
+| Code | Meaning                                            |
+| ---- | -------------------------------------------------- |
+| `0`  | Completed                                          |
+| `1`  | Unexpected CLI or storage error                    |
+| `2`  | Usage error                                        |
+| `3`  | Run failed or rolled back                          |
+| `4`  | Interrupted or cancelled, including by signal      |
+| `5`  | Timed out; run still active and thread ID reported |
+| `6`  | Timed out and the CLI interrupted the run          |
+| `7`  | Blocked on a user-input or approval request        |
+| `8`  | Server unreachable or connection lost              |
+| `9`  | Credential rejected or required scope missing      |
+| `10` | Thread, project, or model not found                |
 
-The CLI never emits `124`. Failures `2`, `8`, `9` and `10` detected before
-dispatch create no thread. Errors after launch preserve any created thread id;
-a failed command is not evidence that no thread exists. The CLI does not retry
-a launch blindly after an ambiguous transport failure.
+`t3c` never emits exit code `124`. Pre-dispatch failures (`2`, `8`, `9`, `10`) create no thread. Post-dispatch failures preserve any created thread ID and never blindly retry a launch after an ambiguous transport error.
 
 ## Failure mapping
 
-The CLI branches on library error classes, stable codes and typed records,
-rather than message text. The library uses `T3StorageError` (`storage`) for
-profile/config and credential backend I/O, and `T3DecodeError` for malformed
-stored credentials. These failures exit `1`; server transport
-`T3ConnectionError` (`connection`) exits `8`.
-Configuration and input checks precede dispatch;
-server reachability, authentication, required scopes and explicitly selected
-resources are resolved before a new thread is launched.
+`t3c` maps errors by library error class, stable code, and typed record rather than message text (see [Errors API](library-errors.md)). Local config and credential backend I/O (`T3StorageError`, code `storage`) and malformed stored credentials (`T3DecodeError`) exit `1`, while transport failures (`T3ConnectionError`, code `connection`) exit `8`. Stored token contents are never printed.
 
-| Surface                                                                                                    | Library/error evidence                                                                          | CLI result                                                                                          |
-| ---------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| Bad command, flag, duration, conflicting/present blank input                                               | commander validation or caller-input `T3PreconditionError`                                      | 2; no dispatch                                                                                      |
-| Missing connection/current profile, unknown switch/logout profile, invalid URL or malformed profile config | profile-operation `T3PreconditionError`                                                         | 2; no dispatch                                                                                      |
-| Unreadable prompt/config/credential file or failed config/credential persistence                           | profile/config `T3StorageError` (`storage`), credential-file `T3DecodeError`, or CLI file error | 1; preserve any existing profile/thread identity                                                    |
-| Rejected or expired token, denied grant                                                                    | `T3AuthError`, `auth_invalid` or `insufficient_scope`; typed auth failure                       | 9; include required scope when available                                                            |
-| Missing selected thread/project/model                                                                      | `T3NotFoundError` or typed resource-not-found RPC result                                        | 10                                                                                                  |
-| Network, failed open, closed/lost connection, unusable protocol                                            | `T3ConnectionError`                                                                             | 8                                                                                                   |
-| Connect deadline                                                                                           | transport `open_failed` or connection-wait `T3TimeoutError`                                     | 8                                                                                                   |
-| Run deadline                                                                                               | CLI run deadline or run-wait `T3TimeoutError`                                                   | 5 for detach; 6 after interruption                                                                  |
-| Caller cancellation or signal                                                                              | `T3InterruptedError` or observed interrupted/cancelled outcome                                  | 4                                                                                                   |
-| Failed or rolled-back execution                                                                            | `TurnOutcome.state`                                                                             | 3                                                                                                   |
-| Pending question or approval                                                                               | pending runtime request                                                                         | 7 unless the requested policy resolves it or keeps waiting                                          |
-| Typed dispatch refusal                                                                                     | `T3RpcError`                                                                                    | 9/10 for typed auth/resource failures; 3 for execution failure; 1 for unclassified dispatch failure |
-| Server HTTP failure, malformed response, RPC defect                                                        | `T3HttpError`, `T3DecodeError`, `T3RpcDefectError`                                              | 1 unless a specific mapping above applies                                                           |
-| Unexpected local failure                                                                                   | CLI error boundary                                                                              | 1                                                                                                   |
-
-A transport failure after dispatch leaves the server outcome unknown and exits
-`8` with known identities. A watch decode error is reported through library
-stream semantics; an unusable result fails through the CLI error boundary.
-`auth status` retains every profile's result. Its exit follows the effective
-selection when a flag or environment override is supplied, otherwise the current
-profile. No current and no override exits 0. Profile config and credential I/O
-errors use the library `storage` code and exit 1; `connection` errors exit 8. Errors never print stored token contents.
+| Surface                                                                                                  | Library or error evidence                                                       | CLI result                                                            |
+| -------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| Bad command, flag, duration, or conflicting/blank input                                                  | Commander validation or caller-input `T3PreconditionError`                      | `2`; no dispatch                                                      |
+| Missing connection/current profile, unknown switch/logout name, invalid URL, or malformed profile config | Profile-operation `T3PreconditionError`                                         | `2`; no dispatch                                                      |
+| Unreadable prompt/config/credential file or failed config/credential write                               | `T3StorageError` (`storage`), credential `T3DecodeError`, or CLI file I/O error | `1`; preserve known profile/thread identity                           |
+| Rejected or expired token, or denied grant                                                               | `T3AuthError`, `auth_invalid`, or `insufficient_scope`                          | `9`; include required scope when available                            |
+| Missing selected thread, project, or model                                                               | `T3NotFoundError` or typed resource-not-found RPC record                        | `10`                                                                  |
+| Network outage, failed open, closed/lost connection, or unusable protocol                                | `T3ConnectionError`                                                             | `8`                                                                   |
+| Connect deadline exceeded                                                                                | Transport `open_failed` or connection-wait `T3TimeoutError`                     | `8`                                                                   |
+| Run deadline exceeded                                                                                    | CLI run deadline or run-wait `T3TimeoutError`                                   | `5` for detach; `6` after interruption                                |
+| Caller cancellation or signal                                                                            | `T3InterruptedError` or observed interrupted/cancelled state                    | `4`                                                                   |
+| Failed or rolled-back execution                                                                          | `TurnOutcome.state`                                                             | `3`                                                                   |
+| Pending question or approval                                                                             | Pending runtime request                                                         | `7` unless `--on-request wait` or `--approve` handles it              |
+| Typed dispatch refusal                                                                                   | `T3RpcError`                                                                    | `9`/`10` for auth/not-found; `3` for execution failure; `1` otherwise |
+| Server HTTP failure, malformed response, or RPC defect                                                   | `T3HttpError`, `T3DecodeError`, or `T3RpcDefectError`                           | `1` unless a specific mapping above applies                           |
+| Unexpected local failure                                                                                 | CLI error boundary                                                              | `1`                                                                   |

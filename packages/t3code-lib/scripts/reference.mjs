@@ -88,7 +88,7 @@ for (const [id] of signatures) {
 }
 const reference = await jsdoc2md.render({ data: publicData });
 const types = `\n## Profile and credential types\n\n\`\`\`ts\n${profileTypes.join("\n\n")}\n\`\`\`\n`;
-const header = `---\nrelationships:\n  references: [library, profiles]\n---\n\n# Library API reference\n\nGenerated with \`task lib:docs\`. Import public symbols from \`@wyrd-company/t3code-lib\`.\nThe library targets stock T3 Code ${TARGET_T3_CODE_VERSION} with orchestration protocol 2.\nSee [profiles and credentials](user/t3c/profiles.md) for profile configuration and [the library overview](user/t3c/guide-overview.md) for how the facades fit together.\nTypeScript declarations ship with the package.\n\n`;
+const header = `---\nrelationships:\n  references: [library, profiles]\n---\n\n# Library API reference\n\nGenerated with \`task lib:docs\`. Import public symbols from \`@wyrd-company/t3code-lib\`.\nThe library targets stock T3 Code ${TARGET_T3_CODE_VERSION} with orchestration protocol 2.\nSee [profiles and credentials](user/t3c/profiles-and-credentials.md) for profile configuration and [the library overview](user/t3c/guide-overview.md) for how the facades fit together.\nTypeScript declarations ship with the package.\n\n`;
 const output = NodeChildProcess.execFileSync(
   "pnpm",
   ["exec", "vp", "fmt", "--stdin-filepath=docs/api.md"],

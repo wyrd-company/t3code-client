@@ -9,15 +9,13 @@ relationships:
     - releasing
 ---
 
-# Dagu custom harness
+# Run `t3c` as a Dagu custom harness
 
-The [CLI specification](https://github.com/wyrd-company/t3code-client/blob/main/docs/specifications/command-line.yml)
-and its native command asset define the command contract. This guide explains its use.
+Configure Dagu to invoke `t3c run` with prompts on stdin, masked `T3_TOKEN` and `T3_SERVER_URL` secrets, pushback continuation on the same thread, and distinct timeout exit codes. See the [Command-line reference](commands.md) for `t3c run` flags and [Execution, output and exit codes](policy.md) for exit code semantics.
 
-The Dagu custom harness starts one `t3c run` process, supplies its prompt on
-stdin, and consumes the final assistant message on stdout. Progress and thread
-identity go to stderr. The exit code preserves run, request, transport and
-credential outcomes; `124` belongs to Dagu.
+## Configure the harness block
+
+The Dagu custom harness starts one `t3c run` process, supplies its prompt on stdin, and reads the final assistant message from stdout. Progress and thread IDs go to stderr, and `t3c` preserves distinct exit codes (`0` through `10`); exit code `124` remains Dagu's own timeout code.
 
 ```yaml
 binary: t3c
@@ -29,51 +27,36 @@ with:
   timeout: 5m
 ```
 
-Dagu supplies `T3_TOKEN` and `T3_SERVER_URL` through masked secrets. The CLI
-resolves these through the library profile module. An explicit `--server` or
-`--credentials` overrides the corresponding environment input. `T3_TOKEN` alone
-uses the current profile's server. The process uses the same profile and
-credential contract as other library consumers.
+Pass `T3_TOKEN` and `T3_SERVER_URL` through Dagu's masked `secrets` entries. `t3c` resolves them through the shared profile contract (see [Profiles and credentials](profiles-and-credentials.md)). An explicit `--server` or `--credentials` flag overrides the corresponding environment variable, and `T3_TOKEN` alone uses the current profile's server.
 
-Pushback continues the existing conversation with `t3c run --thread <id>` and
-a new stdin prompt. Thread ids emitted on stderr remain available when the
-process detaches, times out, blocks on a request, or loses its connection.
+To continue an existing conversation in a pushback step, pass `thread: <thread-id>` instead of `project-path`. Thread IDs printed on stderr remain available even when a run detaches, times out, blocks on a request, or loses its connection.
 
-Without `--timeout`, `run` waits without a run deadline. The Dagu timeout and
-the CLI run timeout are separate controls. CLI timeout interruption uses the
-library's interrupt operation with `holdQueue`; Dagu can also terminate the
-process with a signal. A signal reports exit `4` and the first signal requests
-interruption. User-input requests require explicit responses through
-`thread respond`; an automated harness does not invent answers.
+Without `--timeout`, `t3c run` waits indefinitely. The CLI `--timeout` (which interrupts the run with `holdQueue` and exits `6`) and Dagu's own timeout (which signals the process, exiting `4` on the first signal) are independent controls. User-input requests always require explicit replies via `t3c thread respond`.
 
-## Run the committed fixtures
+## Run the sample Dagu workflows
 
-The repository provides [new-run](https://github.com/wyrd-company/t3code-client/blob/main/scripts/dagu/verification.yaml) and
-[continuation](https://github.com/wyrd-company/t3code-client/blob/main/scripts/dagu/continuation.yaml) fixtures. They require Dagu
-with `harness.run` support, an installed matching CLI/library consumer with its
-`node_modules/.bin` first on `PATH`, an available protocol 2 server, and provider
-access for `gpt-6-luna`. The recorded fixture verification used Dagu 2.20.1,
-Node 24.22.0 and stock T3 0.1.0. These are the tested versions.
+Download the two sample workflow files:
 
-Supply `SAMPLE_T3_TOKEN` and `SAMPLE_T3_SERVER_URL` to the Dagu process through
-your existing environment setup. The fixtures resolve these as masked
-`T3_TOKEN` and `T3_SERVER_URL` secrets. Keep their values out of command
-arguments, YAML and collected output. For isolated testing, use an owned server,
-profile and project directory, a fresh external Dagu home, and an environment
-without inherited operational `DAGU_*`, `T3_LIVE_*`, direct `T3_TOKEN`,
-`T3_SERVER_URL` or `T3CODE_HOME` overrides. The setup supplies the two
-`SAMPLE_*` environment inputs in memory before invoking Dagu.
+- [New-run workflow (`dagu-verification.yaml`)](examples/dagu-verification.yaml)
+- [Continuation workflow (`dagu-continuation.yaml`)](examples/dagu-continuation.yaml)
 
-From the repository root, copy the fixtures into the owned Dagu home. The
-example uses an existing absolute project directory `/workspace/sample`;
-replace that JSON value with your owned project directory. Pass each JSON
-object as one argument.
+### Prerequisites
 
-```bash
+- Dagu with `harness.run` support (verified with Dagu 2.20.1, Node 24.22.0, and stock T3 Code).
+- `t3c` on `PATH` and an available protocol 2 T3 Code server with provider access for `gpt-6-luna`.
+- `SAMPLE_T3_TOKEN` and `SAMPLE_T3_SERVER_URL` exported in your shell environment from your secret store. The sample workflows map those variables to masked `T3_TOKEN` and `T3_SERVER_URL` secrets so token values stay out of command arguments, YAML, and logs.
+
+For isolated testing, run against a dedicated server, profile, project directory, and fresh temporary Dagu home with inherited `DAGU_*`, `T3_LIVE_*`, `T3_TOKEN`, `T3_SERVER_URL`, and `T3CODE_HOME` variables cleared.
+
+### 1. Run a new-thread workflow
+
+Copy the downloaded sample files into a fresh temporary Dagu home, replacing `/workspace/sample` with an existing absolute project directory on your server:
+
+```sh
 dagu_home=$(mktemp -d /tmp/sample-dagu-XXXXXX)
-cp scripts/dagu/verification.yaml "$dagu_home/sample-success.yaml"
-cp scripts/dagu/continuation.yaml "$dagu_home/sample-continuation.yaml"
-cp scripts/dagu/verification.yaml "$dagu_home/sample-timeout.yaml"
+cp dagu-verification.yaml "$dagu_home/sample-success.yaml"
+cp dagu-continuation.yaml "$dagu_home/sample-continuation.yaml"
+cp dagu-verification.yaml "$dagu_home/sample-timeout.yaml"
 
 dagu --dagu-home "$dagu_home" validate "$dagu_home/sample-success.yaml"
 dagu --dagu-home "$dagu_home" start --run-id sample-success \
@@ -82,16 +65,13 @@ dagu --dagu-home "$dagu_home" start --run-id sample-success \
 dagu --dagu-home "$dagu_home" history sample-success --format json
 ```
 
-The new-run fixture requires `PROJECT`; its blank default is not a project.
-The harness sends the prompt on stdin and invokes `t3c run --model gpt-6-luna
---project-path <project> --timeout 120s`. Success yields `SAMPLE` on stdout,
-a `Thread:` identity on stderr, and a successful Dagu step and run.
+`dagu-verification.yaml` requires `PROJECT` (its blank default is not a valid project). Dagu sends the prompt on stdin to `t3c run --model gpt-6-luna --project-path <project> --timeout 120s`. A successful run prints `SAMPLE` on stdout, a `Thread:` ID on stderr, and a succeeded Dagu step.
 
-Read that new thread identity from stderr. Replace `<thread-id>` in the next
-JSON object with it. Continuation requires `THREAD` and omits `PROJECT` and
-`project-path` so that the conversation retains its workspace.
+### 2. Continue the same thread
 
-```bash
+Read the `Thread:` ID from stderr of the first run and replace `<thread-id>` below. `dagu-continuation.yaml` requires `THREAD` and omits `PROJECT` and `project-path` so the thread keeps its workspace:
+
+```sh
 dagu --dagu-home "$dagu_home" validate "$dagu_home/sample-continuation.yaml"
 dagu --dagu-home "$dagu_home" start --run-id sample-continuation \
   --params '{"THREAD":"<thread-id>","PROMPT":"Pushback: replace the answer with NEXT only.","TIMEOUT":"120s"}' \
@@ -99,14 +79,13 @@ dagu --dagu-home "$dagu_home" start --run-id sample-continuation \
 dagu --dagu-home "$dagu_home" history sample-continuation --format json
 ```
 
-Expect `NEXT` on stdout and the same thread identity. Dagu can warn that the
-continuation has no working directory; the CLI uses the thread's workspace.
-The recorded library assertions verified two distinct completed runs in that
-thread.
+Expect `NEXT` on stdout and the same thread ID on stderr. Dagu may warn that the continuation step has no `working_dir`; `t3c` uses the existing thread's workspace on the server.
 
-The timeout case uses the new-run fixture and the same existing project:
+### 3. Verify timeout interruption
 
-```bash
+Run the new-run workflow with a 1-second CLI timeout against the same project directory:
+
+```sh
 dagu --dagu-home "$dagu_home" validate "$dagu_home/sample-timeout.yaml"
 dagu --dagu-home "$dagu_home" start --run-id sample-timeout \
   --params '{"PROJECT":"/workspace/sample","PROMPT":"Use the shell tool to sleep 30 seconds, then reply SAMPLE only.","TIMEOUT":"1s"}' \
@@ -114,23 +93,8 @@ dagu --dagu-home "$dagu_home" start --run-id sample-timeout \
 dagu --dagu-home "$dagu_home" history sample-timeout --format json
 ```
 
-Default timeout interruption returns CLI exit `6`, empty stdout, a thread
-identity and the final stderr line `t3c: Timed out; interruption requested.`.
-Dagu records a failed step with `exit status 6` in its error and returns outer
-launcher exit `1` for the failed DAG. These exits are distinct; neither is
-`124`. No Dagu `timeout_sec` is added. The recorded fixture verification did
-not separately exercise detach exit `5`.
+Default timeout interruption exits `6` from `t3c` with empty stdout, a `Thread:` ID, and the final stderr line `t3c: Timed out; interruption requested.`. Dagu records a failed step with `exit status 6` and returns outer launcher exit `1` (neither is `124`).
 
-These fixtures invoke the CLI. They do not start a server, issue credentials,
-or assert server projections. The recorded verification used a separate test
-launcher and the installed library to check prompt/model/project linkage,
-thread identity, completed runs and interrupted timeout state. That launcher
-is not a tracked repository tool. See [testing design](https://github.com/wyrd-company/t3code-client/blob/main/docs/technical-designs/testing.yml)
-for the verification and cleanup boundary.
+### Clean up
 
-Keep only sanitized invocation, stdout/stderr and run records. An entire Dagu
-home includes generated authentication material and is not an evidence bundle.
-After testing, stop or delete owned subject threads through the library, close
-the client, stop the owned server, and remove the owned Dagu, server, profile
-and project roots. Keep sanitized evidence separately. Use a fresh home and
-new subjects for each attempt.
+Keep only sanitized invocation logs and run records—an entire Dagu home contains generated authentication material and should not be archived as evidence. After testing, delete or stop test threads on your server and remove the temporary `$dagu_home` directory.

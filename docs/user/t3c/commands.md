@@ -14,7 +14,7 @@ relationships:
 
 Drive stock T3 Code threads from Node and automation harnesses. `t3c` requires Node >=22.16 and targets stock T3 Code 0.1.17 (orchestration protocol 2).
 
-See [Profiles and credentials](profiles.md) for server and credential resolution, [Credential settings](credential-settings.md) for YAML/environment/flag configuration, and [Execution, output and exit codes](policy.md) for envelopes, streaming, signals and failure mapping.
+See [Profiles and credentials](profiles-and-credentials.md) for server and credential resolution, [Credential settings](credential-settings.md) for YAML/environment/flag configuration, and [Execution, output and exit codes](policy.md) for envelopes, streaming, signals and failure mapping.
 
 Download the [command-line specification (JSON)](assets/command-line.cli.json).
 
