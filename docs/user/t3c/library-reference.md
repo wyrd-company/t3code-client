@@ -12,68 +12,79 @@ relationships:
 
 Generated with `task lib:docs`. Import public symbols from `@wyrd-company/t3code-lib`.
 The library targets stock T3 Code 0.1.17 with orchestration protocol 2.
-See [profiles](https://github.com/wyrd-company/t3code-client/blob/main/docs/profiles.md) for configuration and [design](https://github.com/wyrd-company/t3code-client/blob/main/docs/technical-designs/library.yml) for the library contract.
+See [profiles and credentials](profiles.md) for profile configuration and [the library overview](guide-overview.md) for how the facades fit together.
 TypeScript declarations ship with the package.
 
 ## Classes
 
-- [Client and transport](https://wyrd.foo/docs/t3c/library-client)
-- [Authentication API](https://wyrd.foo/docs/t3c/library-authentication)
-- [Profiles and credentials](https://wyrd.foo/docs/t3c/library-profiles)
-- [Errors](https://wyrd.foo/docs/t3c/library-errors)
-- [Shared types and constants](https://wyrd.foo/docs/t3c/library-types)
-- [Projects API](https://wyrd.foo/docs/t3c/library-projects)
-- [Threads API](https://wyrd.foo/docs/t3c/library-threads)
-- [Shell API](https://wyrd.foo/docs/t3c/library-shell)
-- [Server API summary](https://wyrd.foo/docs/t3c/library-server-summary)
-- [Scheduled tasks API](https://wyrd.foo/docs/t3c/library-schedules)
-- [Peer links API](https://wyrd.foo/docs/t3c/library-peer-links)
-- [Guest shares API](https://wyrd.foo/docs/t3c/library-guest-shares)
-- [Version control API](https://wyrd.foo/docs/t3c/library-vcs)
-- [Terminal API](https://wyrd.foo/docs/t3c/library-terminal)
+- [Client and transport](library-client.md)
+- [Authentication API](library-authentication.md)
+- [Profiles and credentials](library-profiles.md)
+- [Errors](library-errors.md)
+- [Shared types and constants](library-types.md)
+- [Projects API](library-projects.md)
+- [Threads API](library-threads.md)
+- [Shell API](library-shell.md)
+- [Server API summary](library-server-summary.md)
+- [Scheduled tasks API](library-schedules.md)
+- [Peer links API](library-peer-links.md)
+- [Guest shares API](library-guest-shares.md)
+- [Version control API](library-vcs.md)
+- [Terminal API](library-terminal.md)
 
 ## Members
 
-- [Shared types and constants](https://wyrd.foo/docs/t3c/library-types)
-- [Thread state and helpers](https://wyrd.foo/docs/t3c/library-thread-state)
+- [Shared types and constants](library-types.md)
+- [Thread state and helpers](library-thread-state.md)
 
 ## Constants
 
-- [Client and transport](https://wyrd.foo/docs/t3c/library-client)
-- [Authentication API](https://wyrd.foo/docs/t3c/library-authentication)
-- [Errors](https://wyrd.foo/docs/t3c/library-errors)
-- [Shared types and constants](https://wyrd.foo/docs/t3c/library-types)
-- [Thread state and helpers](https://wyrd.foo/docs/t3c/library-thread-state)
-- [Scheduled tasks API](https://wyrd.foo/docs/t3c/library-schedules)
+- [Client and transport](library-client.md)
+- [Authentication API](library-authentication.md)
+- [Errors](library-errors.md)
+- [Shared types and constants](library-types.md)
+- [Thread state and helpers](library-thread-state.md)
+- [Scheduled tasks API](library-schedules.md)
 
 ## Functions
 
-- [Client and transport](https://wyrd.foo/docs/t3c/library-client)
-- [Authentication API](https://wyrd.foo/docs/t3c/library-authentication)
-- [Profiles and credentials](https://wyrd.foo/docs/t3c/library-profiles)
-- [Errors](https://wyrd.foo/docs/t3c/library-errors)
-- [Shared types and constants](https://wyrd.foo/docs/t3c/library-types)
-- [Thread state and helpers](https://wyrd.foo/docs/t3c/library-thread-state)
+- [Client and transport](library-client.md)
+- [Authentication API](library-authentication.md)
+- [Profiles and credentials](library-profiles.md)
+- [Errors](library-errors.md)
+- [Shared types and constants](library-types.md)
+- [Thread state and helpers](library-thread-state.md)
 
 ## Reference pages
 
-- [Client and transport](https://wyrd.foo/docs/t3c/library-client)
-- [Authentication API](https://wyrd.foo/docs/t3c/library-authentication)
-- [Profiles and credentials](https://wyrd.foo/docs/t3c/library-profiles)
-- [Errors](https://wyrd.foo/docs/t3c/library-errors)
-- [Shared types and constants](https://wyrd.foo/docs/t3c/library-types)
-- [Shared types and constants (2)](https://wyrd.foo/docs/t3c/library-types-2)
-- [Projects API](https://wyrd.foo/docs/t3c/library-projects)
-- [Threads API](https://wyrd.foo/docs/t3c/library-threads)
-- [Thread lifecycle API](https://wyrd.foo/docs/t3c/library-thread-lifecycle)
-- [Thread runs and inspection](https://wyrd.foo/docs/t3c/library-thread-runs)
-- [Thread state and helpers](https://wyrd.foo/docs/t3c/library-thread-state)
-- [Shell API](https://wyrd.foo/docs/t3c/library-shell)
-- [Server API summary](https://wyrd.foo/docs/t3c/library-server-summary)
-- [Server API](https://wyrd.foo/docs/t3c/library-server)
-- [Server API methods](https://wyrd.foo/docs/t3c/library-server-methods)
-- [Scheduled tasks API](https://wyrd.foo/docs/t3c/library-schedules)
-- [Peer links API](https://wyrd.foo/docs/t3c/library-peer-links)
-- [Guest shares API](https://wyrd.foo/docs/t3c/library-guest-shares)
-- [Version control API](https://wyrd.foo/docs/t3c/library-vcs)
-- [Terminal API](https://wyrd.foo/docs/t3c/library-terminal)
+### Library
+
+- [Client and transport](library-client.md)
+- [Authentication API](library-authentication.md)
+- [Profiles and credentials](library-profiles.md)
+- [Errors](library-errors.md)
+- [Shared types and constants](library-types.md)
+- [Shared types and constants (2)](library-types-2.md)
+
+### Workspace facades
+
+- [Projects API](library-projects.md)
+- [Version control API](library-vcs.md)
+- [Terminal API](library-terminal.md)
+
+### Threads
+
+- [Threads API](library-threads.md)
+- [Thread lifecycle API](library-thread-lifecycle.md)
+- [Thread runs and inspection](library-thread-runs.md)
+- [Thread state and helpers](library-thread-state.md)
+- [Shell API](library-shell.md)
+
+### Server and automation
+
+- [Server API summary](library-server-summary.md)
+- [Server API](library-server.md)
+- [Server API methods](library-server-methods.md)
+- [Scheduled tasks API](library-schedules.md)
+- [Peer links API](library-peer-links.md)
+- [Guest shares API](library-guest-shares.md)

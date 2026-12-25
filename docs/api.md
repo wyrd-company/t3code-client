@@ -7,7 +7,7 @@ relationships:
 
 Generated with `task lib:docs`. Import public symbols from `@wyrd-company/t3code-lib`.
 The library targets stock T3 Code 0.1.17 with orchestration protocol 2.
-See [profiles](profiles.md) for configuration and [design](technical-designs/library.yml) for the library contract.
+See [profiles and credentials](user/t3c/profiles.md) for profile configuration and [the library overview](user/t3c/guide-overview.md) for how the facades fit together.
 TypeScript declarations ship with the package.
 
 ## Classes

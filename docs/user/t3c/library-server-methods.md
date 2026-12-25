@@ -20,7 +20,7 @@ Probe server health through RPC.
 async probe(signal?: AbortSignal): Promise<void>;
 ```
 
-**Kind**: instance method of [<code>ServerApi</code>](https://wyrd.foo/docs/t3c/library-server#ServerApi)  
+**Kind**: instance method of [<code>ServerApi</code>](library-server.md#ServerApi)  
 <a name="ServerApi+getConfig"></a>
 
 ### serverApi.getConfig()
@@ -31,7 +31,7 @@ Read server configuration, including provider instances and models.
 getConfig(signal?: AbortSignal): Promise<RpcSuccess<RpcMethods, "server.getConfig">>;
 ```
 
-**Kind**: instance method of [<code>ServerApi</code>](https://wyrd.foo/docs/t3c/library-server#ServerApi)  
+**Kind**: instance method of [<code>ServerApi</code>](library-server.md#ServerApi)  
 <a name="ServerApi+getSettings"></a>
 
 ### serverApi.getSettings()
@@ -42,7 +42,7 @@ Read server settings, which the server serves as part of its configuration.
 async getSettings(signal?: AbortSignal): Promise<ServerSettings>;
 ```
 
-**Kind**: instance method of [<code>ServerApi</code>](https://wyrd.foo/docs/t3c/library-server#ServerApi)  
+**Kind**: instance method of [<code>ServerApi</code>](library-server.md#ServerApi)  
 <a name="ServerApi+refreshProviders"></a>
 
 ### serverApi.refreshProviders()
@@ -63,7 +63,7 @@ refreshProviders(
   ): Promise<RpcSuccess<RpcMethods, "server.refreshProviders">>;
 ```
 
-**Kind**: instance method of [<code>ServerApi</code>](https://wyrd.foo/docs/t3c/library-server#ServerApi)  
+**Kind**: instance method of [<code>ServerApi</code>](library-server.md#ServerApi)  
 <a name="ServerApi+getProviderRuntimeModeLimits"></a>
 
 ### serverApi.getProviderRuntimeModeLimits()
@@ -77,7 +77,7 @@ getProviderRuntimeModeLimits(
   ): Promise<RpcSuccess<RpcMethods, "server.getProviderRuntimeModeLimits">>;
 ```
 
-**Kind**: instance method of [<code>ServerApi</code>](https://wyrd.foo/docs/t3c/library-server#ServerApi)  
+**Kind**: instance method of [<code>ServerApi</code>](library-server.md#ServerApi)  
 <a name="ServerApi+getNpmRelease"></a>
 
 ### serverApi.getNpmRelease()
@@ -94,7 +94,7 @@ getNpmRelease(
   ): Promise<RpcSuccess<RpcMethods, "server.getNpmRelease">>;
 ```
 
-**Kind**: instance method of [<code>ServerApi</code>](https://wyrd.foo/docs/t3c/library-server#ServerApi)  
+**Kind**: instance method of [<code>ServerApi</code>](library-server.md#ServerApi)  
 <a name="ServerApi+prepareTriage"></a>
 
 ### serverApi.prepareTriage()
@@ -111,7 +111,7 @@ prepareTriage(
   ): Promise<RpcSuccess<RpcMethods, "server.prepareTriage">>;
 ```
 
-**Kind**: instance method of [<code>ServerApi</code>](https://wyrd.foo/docs/t3c/library-server#ServerApi)  
+**Kind**: instance method of [<code>ServerApi</code>](library-server.md#ServerApi)  
 <a name="ServerApi+watchConfig"></a>
 
 ### serverApi.watchConfig()
@@ -124,7 +124,7 @@ async *watchConfig(
   ): AsyncIterable<DecodedStreamItem<ServerConfigWatchEvent>>;
 ```
 
-**Kind**: instance method of [<code>ServerApi</code>](https://wyrd.foo/docs/t3c/library-server#ServerApi)  
+**Kind**: instance method of [<code>ServerApi</code>](library-server.md#ServerApi)  
 <a name="ServerApi+watchLifecycle"></a>
 
 ### serverApi.watchLifecycle()
@@ -137,7 +137,7 @@ watchLifecycle(
   ): AsyncIterable<DecodedStreamItem<RpcSuccess<RpcMethods, "subscribeServerLifecycle">>>;
 ```
 
-**Kind**: instance method of [<code>ServerApi</code>](https://wyrd.foo/docs/t3c/library-server#ServerApi)  
+**Kind**: instance method of [<code>ServerApi</code>](library-server.md#ServerApi)  
 <a name="ServerApi+watchDatabaseStorage"></a>
 
 ### serverApi.watchDatabaseStorage()
@@ -150,7 +150,7 @@ watchDatabaseStorage(
   ): AsyncIterable<DecodedStreamItem<RpcSuccess<RpcMethods, "server.getDatabaseStorage">>>;
 ```
 
-**Kind**: instance method of [<code>ServerApi</code>](https://wyrd.foo/docs/t3c/library-server#ServerApi)  
+**Kind**: instance method of [<code>ServerApi</code>](library-server.md#ServerApi)  
 <a name="ServerApi+environment"></a>
 
 ### serverApi.environment()
@@ -161,7 +161,7 @@ Read the public environment descriptor over HTTP.
 environment(signal?: AbortSignal): Promise<ExecutionEnvironmentDescriptorType>;
 ```
 
-**Kind**: instance method of [<code>ServerApi</code>](https://wyrd.foo/docs/t3c/library-server#ServerApi)  
+**Kind**: instance method of [<code>ServerApi</code>](library-server.md#ServerApi)  
 <a name="ServerApi+providers"></a>
 
 ### serverApi.providers()
@@ -172,7 +172,7 @@ List configured provider instances.
 async providers(signal?: AbortSignal): Promise<ServerProvider[]>;
 ```
 
-**Kind**: instance method of [<code>ServerApi</code>](https://wyrd.foo/docs/t3c/library-server#ServerApi)  
+**Kind**: instance method of [<code>ServerApi</code>](library-server.md#ServerApi)  
 <a name="ServerApi+providerStatus"></a>
 
 ### serverApi.providerStatus()
@@ -186,7 +186,7 @@ install, refresh or consume reset credits.
 async providerStatus(instanceId?: string, signal?: AbortSignal): Promise<ServerProvider[]>;
 ```
 
-**Kind**: instance method of [<code>ServerApi</code>](https://wyrd.foo/docs/t3c/library-server#ServerApi)  
+**Kind**: instance method of [<code>ServerApi</code>](library-server.md#ServerApi)  
 <a name="ServerApi+usageSummary"></a>
 
 ### serverApi.usageSummary()
@@ -202,7 +202,7 @@ holds the filter a user saved, and the result echoes the filter applied.
 usageSummary(input: UsageSummaryInput, signal?: AbortSignal): Promise<UsageSummary>;
 ```
 
-**Kind**: instance method of [<code>ServerApi</code>](https://wyrd.foo/docs/t3c/library-server#ServerApi)  
+**Kind**: instance method of [<code>ServerApi</code>](library-server.md#ServerApi)  
 <a name="ServerApi+findModel"></a>
 
 ### serverApi.findModel()
@@ -218,4 +218,4 @@ async findModel(
   >;
 ```
 
-**Kind**: instance method of [<code>ServerApi</code>](https://wyrd.foo/docs/t3c/library-server#ServerApi)
+**Kind**: instance method of [<code>ServerApi</code>](library-server.md#ServerApi)

@@ -84,51 +84,51 @@ message, <code>finished</code> answers <code>finish</code>, and <code>error</cod
 <dt><a href="#HomeWidgetApplyEditsInput">HomeWidgetApplyEditsInput</a></dt>
 <dd><p>Absolute checkbox and counter values. Stock skips a tap whose position and text no longer match.</p>
 </dd>
-<dt><a href="https://wyrd.foo/docs/t3c/library-types-2#ORCHESTRATION_PROTOCOL_VERSION">ORCHESTRATION_PROTOCOL_VERSION</a></dt>
+<dt><a href="library-types-2.md#ORCHESTRATION_PROTOCOL_VERSION">ORCHESTRATION_PROTOCOL_VERSION</a></dt>
 <dd><p>The orchestration wire protocol this client speaks; the server refuses others.</p>
 </dd>
-<dt><a href="https://wyrd.foo/docs/t3c/library-types-2#ORCHESTRATION_PROTOCOL_QUERY_PARAM">ORCHESTRATION_PROTOCOL_QUERY_PARAM</a></dt>
+<dt><a href="library-types-2.md#ORCHESTRATION_PROTOCOL_QUERY_PARAM">ORCHESTRATION_PROTOCOL_QUERY_PARAM</a></dt>
 <dd><p>Query parameter on the <code>/ws</code> upgrade that names the protocol.</p>
 </dd>
-<dt><a href="https://wyrd.foo/docs/t3c/library-types-2#ORCHESTRATION_PROTOCOL_HEADER">ORCHESTRATION_PROTOCOL_HEADER</a></dt>
+<dt><a href="library-types-2.md#ORCHESTRATION_PROTOCOL_HEADER">ORCHESTRATION_PROTOCOL_HEADER</a></dt>
 <dd><p>Header on orchestration HTTP routes that names the protocol.</p>
 </dd>
-<dt><a href="https://wyrd.foo/docs/t3c/library-types-2#CLIENT_CAPABILITIES_QUERY_PARAM">CLIENT_CAPABILITIES_QUERY_PARAM</a></dt>
+<dt><a href="library-types-2.md#CLIENT_CAPABILITIES_QUERY_PARAM">CLIENT_CAPABILITIES_QUERY_PARAM</a></dt>
 <dd><p>Query parameter on the <code>/ws</code> upgrade that lists the wire shapes a client understands, comma-separated.</p>
 </dd>
-<dt><a href="https://wyrd.foo/docs/t3c/library-types-2#SETTINGS_SECRET_REFERENCES_CAPABILITY">SETTINGS_SECRET_REFERENCES_CAPABILITY</a></dt>
+<dt><a href="library-types-2.md#SETTINGS_SECRET_REFERENCES_CAPABILITY">SETTINGS_SECRET_REFERENCES_CAPABILITY</a></dt>
 <dd><p>Secret settings fields may hold a secret provider reference in place of a
 string. A client that omits it sees a reference as a saved, redacted secret.</p>
 </dd>
-<dt><a href="https://wyrd.foo/docs/t3c/library-types-2#HTTP_USAGE_LIMIT_SOURCES_CAPABILITY">HTTP_USAGE_LIMIT_SOURCES_CAPABILITY</a></dt>
+<dt><a href="library-types-2.md#HTTP_USAGE_LIMIT_SOURCES_CAPABILITY">HTTP_USAGE_LIMIT_SOURCES_CAPABILITY</a></dt>
 <dd><p>Usage limit sources may be of kind <code>http</code>, not only <code>cliproxy</code>; without it they are left out.</p>
 </dd>
-<dt><a href="https://wyrd.foo/docs/t3c/library-types-2#McpGatewayServersInput">McpGatewayServersInput</a></dt>
+<dt><a href="library-types-2.md#McpGatewayServersInput">McpGatewayServersInput</a></dt>
 <dd><p>With a project id, reads that project&#39;s own servers.</p>
 </dd>
-<dt><a href="https://wyrd.foo/docs/t3c/library-types-2#McpGatewayServers">McpGatewayServers</a></dt>
+<dt><a href="library-types-2.md#McpGatewayServers">McpGatewayServers</a></dt>
 <dd><p>A scoped response echoes the project id. Older servers may return the environment&#39;s servers.</p>
 </dd>
-<dt><a href="https://wyrd.foo/docs/t3c/library-types-2#IssueSummariesInput">IssueSummariesInput</a></dt>
+<dt><a href="library-types-2.md#IssueSummariesInput">IssueSummariesInput</a></dt>
 <dd><p>One bounded batch of issue keys from the same tracker project. Unresolved keys are omitted.</p>
 </dd>
-<dt><a href="https://wyrd.foo/docs/t3c/library-types-2#IssueSummary">IssueSummary</a></dt>
+<dt><a href="library-types-2.md#IssueSummary">IssueSummary</a></dt>
 <dd><p>One row of a listing. Carries everything a list needs and nothing a detail needs.</p>
 </dd>
-<dt><a href="https://wyrd.foo/docs/t3c/library-types-2#OrchestrationProjectShell">OrchestrationProjectShell</a></dt>
+<dt><a href="library-types-2.md#OrchestrationProjectShell">OrchestrationProjectShell</a></dt>
 <dd><p>Project summary shared by the shell and the application project APIs.</p>
 </dd>
-<dt><a href="https://wyrd.foo/docs/t3c/library-types-2#ProjectMutation">ProjectMutation</a></dt>
+<dt><a href="library-types-2.md#ProjectMutation">ProjectMutation</a></dt>
 <dd><p>What <code>projects.mutate</code> and <code>POST /api/projects/mutate</code> accept.</p>
 </dd>
-<dt><a href="https://wyrd.foo/docs/t3c/library-types-2#UsageDay">UsageDay</a></dt>
+<dt><a href="library-types-2.md#UsageDay">UsageDay</a></dt>
 <dd><p>Calendar day as <code>YYYY-MM-DD</code>.</p>
 </dd>
-<dt><a href="https://wyrd.foo/docs/t3c/library-types-2#UsageTokenTotals">UsageTokenTotals</a></dt>
+<dt><a href="library-types-2.md#UsageTokenTotals">UsageTokenTotals</a></dt>
 <dd><p>Cached and cache-creation input tokens are disjoint from uncached input
 tokens. <code>reasoningTokens</code> is a subset of <code>outputTokens</code>; never add it on top.</p>
 </dd>
-<dt><a href="https://wyrd.foo/docs/t3c/library-types-2#ServerProviderDelta">ServerProviderDelta</a></dt>
+<dt><a href="library-types-2.md#ServerProviderDelta">ServerProviderDelta</a></dt>
 <dd><p>A provider whose lists are absent when they equal the reader&#39;s. No defaults fill them.</p>
 </dd>
 </dl>
@@ -136,32 +136,32 @@ tokens. <code>reasoningTokens</code> is a subset of <code>outputTokens</code>; n
 ## Functions
 
 <dl>
-<dt><a href="https://wyrd.foo/docs/t3c/library-types-2#vaultCredentialSource">vaultCredentialSource()</a></dt>
+<dt><a href="library-types-2.md#vaultCredentialSource">vaultCredentialSource()</a></dt>
 <dd><p>Store profile credentials in OpenBao or Vault KV v2, including proof-bound keys.</p>
 <pre><code class="language-ts">export function vaultCredentialSource(options: VaultCredentialSourceOptions): CredentialSource;
 </code></pre>
 </dd>
-<dt><a href="https://wyrd.foo/docs/t3c/library-types-2#normalizeVaultAddress">normalizeVaultAddress()</a></dt>
+<dt><a href="library-types-2.md#normalizeVaultAddress">normalizeVaultAddress()</a></dt>
 <dd><p>Canonicalize an HTTPS origin and optional base path, or resolve a Unix socket path.</p>
 <pre><code class="language-ts">export function normalizeVaultAddress(address: string, directory = process.cwd()): string;
 </code></pre>
 </dd>
-<dt><a href="https://wyrd.foo/docs/t3c/library-types-2#assetUrlParams">assetUrlParams()</a></dt>
+<dt><a href="library-types-2.md#assetUrlParams">assetUrlParams()</a></dt>
 <dd><p>The <code>assets.read</code> params of a <code>relativeUrl</code> from <code>assets.createUrl</code>.</p>
 <pre><code class="language-ts">export function assetUrlParams(relativeUrl: string): { token: string; path: string };
 </code></pre>
 </dd>
-<dt><a href="https://wyrd.foo/docs/t3c/library-types-2#attachmentUploadUrlParams">attachmentUploadUrlParams()</a></dt>
+<dt><a href="library-types-2.md#attachmentUploadUrlParams">attachmentUploadUrlParams()</a></dt>
 <dd><p>The <code>attachments.upload</code> params of a <code>relativeUrl</code> from <code>attachments.createUploadUrl</code>.</p>
 <pre><code class="language-ts">export function attachmentUploadUrlParams(relativeUrl: string): { token: string };
 </code></pre>
 </dd>
-<dt><a href="https://wyrd.foo/docs/t3c/library-types-2#webhookUrlParams">webhookUrlParams()</a></dt>
+<dt><a href="library-types-2.md#webhookUrlParams">webhookUrlParams()</a></dt>
 <dd><p>The route params of a webhook endpoint&#39;s <code>path</code>, from <code>scheduledTasks.webhookEndpoint</code>.</p>
 <pre><code class="language-ts">export function webhookUrlParams(path: string): { hookId: string; token: string };
 </code></pre>
 </dd>
-<dt><a href="https://wyrd.foo/docs/t3c/library-types-2#encodeSpeechPcmRequest">encodeSpeechPcmRequest()</a></dt>
+<dt><a href="library-types-2.md#encodeSpeechPcmRequest">encodeSpeechPcmRequest()</a></dt>
 <dd><p>Frames 16 kHz mono PCM with its recognition options as the body of <code>voice.transcribe</code>
 or <code>voice.transcribeCloud</code>. Raises <code>T3PreconditionError</code> for invalid options, for audio that is
 not whole samples and for options over <code>SPEECH_MAX_OPTIONS_BYTES</code>.</p>
@@ -171,12 +171,12 @@ not whole samples and for options over <code>SPEECH_MAX_OPTIONS_BYTES</code>.</p
 ): Uint8Array&lt;ArrayBuffer&gt;;
 </code></pre>
 </dd>
-<dt><a href="https://wyrd.foo/docs/t3c/library-types-2#mcpClientScopes">mcpClientScopes()</a></dt>
+<dt><a href="library-types-2.md#mcpClientScopes">mcpClientScopes()</a></dt>
 <dd><p>The scopes an MCP client at <code>access</code> holds, as <code>mcpClientScopes</code> in upstream <code>auth.ts</code>.</p>
 <pre><code class="language-ts">export function mcpClientScopes(access: AuthMcpClientAccess): readonly AuthEnvironmentScope[];
 </code></pre>
 </dd>
-<dt><a href="https://wyrd.foo/docs/t3c/library-types-2#applyServerProviderDeltas">applyServerProviderDeltas()</a></dt>
+<dt><a href="library-types-2.md#applyServerProviderDeltas">applyServerProviderDeltas()</a></dt>
 <dd><p>Rebuilds the provider list from the one held and the deltas received. A provider whose list
 the reader never held cannot be rebuilt and is left out, as upstream drops it.</p>
 <pre><code class="language-ts">export function applyServerProviderDeltas(

@@ -24,11 +24,11 @@ async function fixture() {
   const path = NodePath.join(root, "docs.yml");
   await NodeFSP.writeFile(
     path,
-    "# Keep this comment.\nschemaVersion: 1\nproducts:\n  t3c:\n    version: 0.1.0\n    platforms: [macos, linux]\n    nav:\n      - section: Reference\n        groups: [{group: Commands, pages: [commands]}]\n  t3mcp:\n    version: 0.0.0\n",
+    "# Keep this comment.\nschemaVersion: 1\nproducts:\n  t3c:\n    version: 0.1.0\n    platforms: [macos, linux]\n    nav:\n      - section: Users\n        groups: [{group: References, pages: [commands]}]\n      - section: Developers\n        groups:\n          - group: Tutorials\n            pages: [guide-quick-start]\n  t3mcp:\n    version: 0.0.0\n",
   );
   return path;
 }
-it("generates the Developers groups and preserves authored navigation and versions", async () => {
+it("generates the Developers References group and preserves authored sections, groups and versions", async () => {
   const path = await fixture();
   await syncNavigation(path, pages);
   const source = await NodeFSP.readFile(path, "utf8");
@@ -38,12 +38,15 @@ it("generates the Developers groups and preserves authored navigation and versio
   expect(manifest.products.t3c.version).toBe("0.1.0");
   expect(manifest.products.t3mcp).toEqual({ version: "0.0.0" });
   expect(manifest.products.t3c.nav).toEqual([
-    { section: "Reference", groups: [{ group: "Commands", pages: ["commands"] }] },
+    { section: "Users", groups: [{ group: "References", pages: ["commands"] }] },
     {
       section: "Developers",
       groups: [
-        { group: "Library", pages: ["library-reference", "library-client"] },
-        { group: "Threads", pages: ["library-threads"] },
+        { group: "Tutorials", pages: ["guide-quick-start"] },
+        {
+          group: "References",
+          pages: ["library-reference", "library-client", "library-threads"],
+        },
       ],
     },
   ]);
@@ -63,6 +66,8 @@ it("check mode detects missing and stale page navigation without writing", async
   await syncNavigation(path, expanded);
   await expect(syncNavigation(path, expanded, true)).resolves.toBeUndefined();
   expect(parse(await NodeFSP.readFile(path, "utf8")).products.t3c.nav[1].groups[1].pages).toEqual([
+    "library-reference",
+    "library-client",
     "library-threads",
     "library-threads-2",
   ]);
@@ -72,7 +77,8 @@ it("refuses malformed metadata rather than replacing it", async () => {
   for (const source of [
     "products: [",
     "products: {t3c: {nav: {}}}",
-    "products: {t3c: {nav: [{section: Developers}, {section: Developers}]}} ",
+    "products: {t3c: {nav: [{section: Developers, groups: []}, {section: Developers, groups: []}]}}",
+    "products: {t3c: {nav: [{section: Developers, groups: [{group: References, pages: []}, {group: References, pages: []}]}]}}",
   ]) {
     await NodeFSP.writeFile(path, source);
     await expect(syncNavigation(path, pages)).rejects.toThrow();

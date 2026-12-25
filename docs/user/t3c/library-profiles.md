@@ -91,7 +91,7 @@ async requestWatchDefaults(name: string): Promise<RequestWatchFilters>;
 **Kind**: instance method of [<code>ProfileManager</code>](#ProfileManager)  
 **Throws**:
 
-- [<code>T3PreconditionError</code>](https://wyrd.foo/docs/t3c/library-errors#T3PreconditionError) The profile does not exist or its watch defaults are malformed.
+- [<code>T3PreconditionError</code>](library-errors.md#T3PreconditionError) The profile does not exist or its watch defaults are malformed.
 
 <a name="ProfileManager+resolveProfile"></a>
 
@@ -106,7 +106,7 @@ async resolveProfile(name: string): Promise<ResolvedProfile>;
 **Kind**: instance method of [<code>ProfileManager</code>](#ProfileManager)  
 **Throws**:
 
-- [<code>T3NotFoundError</code>](https://wyrd.foo/docs/t3c/library-errors#T3NotFoundError) The named profile does not exist.
+- [<code>T3NotFoundError</code>](library-errors.md#T3NotFoundError) The named profile does not exist.
 
 <a name="ProfileManager+resolve"></a>
 

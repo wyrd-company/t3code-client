@@ -107,7 +107,7 @@ Missing usage is not zero; session counts overlap across time buckets.
 Use [the tools reference](tools.md) to read explicit queue entries and pending
 push-hook approval details.
 
-If you used the companion `thread_stop` tool, give your MCP host access to native T3 Code MCP and call its `t3_thread_interrupt` tool with `{"threadId":"sample-thread","stop":true}`. Then call companion `thread_status` for the same thread and environment to see the resulting run, queue and background-work state. [See the Stop migration and queue recovery details](tools.md#queue-recovery).
+If you used the companion `thread_stop` tool, give your MCP host access to native T3 Code MCP and call its `t3_thread_interrupt` tool with `{"threadId":"sample-thread","stop":true}`. Then call companion `thread_status` for the same thread and environment to see the resulting run, queue and background-work state. [See the Stop migration and queue recovery details](inspect-and-recover.md#migrate-from-thread_stop-and-recover-held-queues).
 
 `thread_queue_resume` releases the hold. `thread_queue_start` selects a queued plain user message by `runId` and releases the queue hold, so other queued messages can follow. Get IDs from `thread_status` or the stock queue tools. Both companion queue tools require `orchestration:operate` and return dispatch acknowledgements. Stock queue editing, cancellation, reordering and promotion are available through native T3 Code MCP.
 

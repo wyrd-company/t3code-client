@@ -168,22 +168,22 @@ function anchors(body) {
   });
 }
 
-const renderedPage = (filename) => `https://wyrd.foo/docs/t3c/${filename.replace(/\.md$/u, "")}`;
-
 export function rewriteLinks(body, filename, owners) {
   const filenames = new Set(owners.values());
   function rewrite(href) {
     if (/^(?:[a-z][a-z\d+.-]*:|\/\/)/iu.test(href)) return href;
-    const [path, anchor] = href.split("#");
-    if (filenames.has(path))
-      return `${renderedPage(path)}${anchor === undefined ? "" : `#${anchor}`}`;
-    if (!path || NodePath.posix.normalize(path) === "api.md") {
-      if (!anchor) return renderedPage("library-reference.md");
+    const [rawPath, anchor] = href.split("#");
+    const path = rawPath ? NodePath.posix.normalize(rawPath) : "";
+    const suffix = anchor === undefined ? "" : `#${anchor}`;
+    if (filenames.has(path)) return `${path}${suffix}`;
+    if (path.startsWith("user/t3c/")) return `${path.slice("user/t3c/".length)}${suffix}`;
+    if (!path || path === "api.md") {
+      if (!anchor) return "library-reference.md";
       const owner = owners.get(decodeURIComponent(anchor));
       if (!owner) throw new Error(`Unresolved API anchor: ${href}`);
-      return `${owner === filename ? "" : renderedPage(owner)}#${anchor}`;
+      return `${owner === filename ? "" : owner}#${anchor}`;
     }
-    return `https://github.com/wyrd-company/t3code-client/blob/main/${NodePath.posix.normalize(`docs/${path}`)}${anchor === undefined ? "" : `#${anchor}`}`;
+    throw new Error(`Unpublished link in generated reference: ${href}`);
   }
   let output = "";
   let cursor = 0;
@@ -243,7 +243,16 @@ export function projectReference(content, maxLines = 480) {
     landing.body += "\n";
   }
   landing.body += "## Reference pages\n\n";
-  for (const page of pages) landing.body += `- [${page.title}](${page.filename})\n`;
+  const byGroup = new Map();
+  for (const page of pages) {
+    if (!byGroup.has(page.group)) byGroup.set(page.group, []);
+    byGroup.get(page.group).push(page);
+  }
+  for (const [group, groupPages] of byGroup) {
+    landing.body += `### ${group}\n\n`;
+    for (const page of groupPages) landing.body += `- [${page.title}](${page.filename})\n`;
+    landing.body += "\n";
+  }
   pages.unshift(landing);
   const owners = new Map();
   // The landing retains category heading anchors. Child summary headings are local navigation.

@@ -58,11 +58,12 @@ it("keeps every generated page fresh, bounded and in the t3c product", () => {
     expect(page.order).toBeGreaterThanOrEqual(6);
     expect(page.content.split("\n").length, page.filename).toBeLessThanOrEqual(500);
   }
-  expect(read("library-reference.md").split("\n").length).toBeLessThan(100);
+  expect(read("library-reference.md").split("\n").length).toBeLessThan(120);
   expect(read("library-reference.md")).not.toContain("<dd>");
+  expect(read("library-reference.md")).toContain("### Workspace facades");
 });
 
-it("resolves every markdown and HTML API link to its actual page and anchor", () => {
+it("resolves every markdown and HTML API link to its actual relative page and anchor", () => {
   const contents = new Map(pages.map(({ filename }) => [filename, read(filename)]));
   let crossPage = 0;
   let htmlLinks = 0;
@@ -70,13 +71,12 @@ it("resolves every markdown and HTML API link to its actual page and anchor", ()
     for (const [, markdown, html] of body.matchAll(/\]\(([^)]+)\)|href=["']([^"']+)["']/gu)) {
       const href = (markdown ?? html)!;
       if (html) htmlLinks++;
-      const sitePrefix = "https://wyrd.foo/docs/t3c/";
-      const isRendered = href.startsWith(sitePrefix);
-      if (!isRendered && /^[a-z]+:/iu.test(href)) continue;
-      const [route, fragment] = (isRendered ? href.slice(sitePrefix.length) : href).split("#");
-      if (isRendered) expect(route).not.toMatch(/\.md$/u);
-      const file = isRendered ? `${route}.md` : route;
-      const target = contents.get(file || filename);
+      expect(href, `${filename}: ${href}`).not.toContain("https://wyrd.foo/docs/t3c/");
+      if (/^[a-z]+:/iu.test(href)) continue;
+      const [file, fragment] = href.split("#");
+      const target =
+        contents.get(file || filename) ??
+        (file && NodeFS.existsSync(new URL(`user/t3c/${file}`, docs)) ? read(file) : undefined);
       expect(target, `${filename}: ${href}`).toBeDefined();
       if (fragment) {
         const explicit = [...target!.matchAll(/<a (?:name|id)="([^"]+)"/gu)].map(
