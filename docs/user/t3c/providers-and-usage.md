@@ -14,6 +14,10 @@ relationships:
 
 Inspect live provider authentication, availability, and quota limits with `t3c provider status`, and query historical token and cost buckets with `t3c usage summary`. See the [Command-line reference](commands.md#t3c-provider-status) for all flags and exit codes.
 
+![t3c lists provider status, inspects one provider instance, and queries a historical usage summary](assets/providers-and-usage.gif)
+
+The recording above runs `t3c provider status`, inspects a single provider instance with `--json`, and queries daily historical usage with `t3c usage summary` against an isolated T3 Code server.
+
 ## Prerequisites
 
 - A paired server [profile](auth.md) with `orchestration:read` for `provider status` and `diagnostics:read` for `usage summary`.

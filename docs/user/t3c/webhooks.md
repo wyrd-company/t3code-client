@@ -14,6 +14,10 @@ relationships:
 
 Read a webhook task's direct endpoint URL, inspect recorded webhook deliveries, and rotate the endpoint token with `t3c`. See [Create and update scheduled tasks](automation.md) to create a webhook task and the [Command-line reference](commands.md#t3c-schedule-endpoint) for every flag.
 
+![t3c reads a webhook endpoint, lists deliveries, and rotates the webhook token](assets/webhooks.gif)
+
+The recording above reads a webhook task's endpoint URL with `t3c schedule endpoint --json`, lists its deliveries with `t3c schedule delivery list`, and rotates the endpoint token with `t3c schedule rotate-token --json` against an isolated T3 Code server (with endpoint tokens redacted).
+
 ## Prerequisites
 
 - A paired server [profile](auth.md) with the `orchestration:operate` scope. Read-only credentials do not receive webhook endpoints or delivery records.

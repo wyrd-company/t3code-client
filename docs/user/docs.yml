@@ -6,6 +6,8 @@ assets:
   - t3c/assets/watch-approvals.gif
   - t3c/assets/auth-profiles.gif
   - t3c/assets/automation.gif
+  - t3c/assets/webhooks.gif
+  - t3c/assets/providers-and-usage.gif
   - t3c/assets/dagu-workflow.gif
   - t3c/assets/library-quickstart.gif
   - t3c/assets/logo.svg

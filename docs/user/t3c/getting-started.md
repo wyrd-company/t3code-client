@@ -119,7 +119,7 @@ t3c project list
 ```
 
 ```text
-project-1	Scratch	/workspace/scratch
+project-1	No project	/workspace/scratch
 ```
 
 ```sh
@@ -127,7 +127,7 @@ t3c thread list
 ```
 
 ```text
-<thread-id>	idle	List three basic colors.
+<thread-id>	completed	List three basic colors.
 ```
 
 Finally, let's read the last assistant message back from our thread:

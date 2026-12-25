@@ -149,8 +149,8 @@ Nested input shapes:
               - `id` (required, `string`) (minLength 1)
               - `value` (required, `string` | `boolean`)
           - any
-  - `runtimeMode` (optional, `string`)
-  - `interactionMode` (optional, `string`)
+  - `runtimeMode` (optional, `string`) (known values `"approval-required"`, `"auto-accept-edits"`, `"auto"`, `"full-access"`)
+  - `interactionMode` (optional, `string`) (known values `"default"`, `"plan"`)
 
 ### `thread_force_stop`
 

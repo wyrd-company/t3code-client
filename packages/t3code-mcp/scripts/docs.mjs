@@ -61,6 +61,9 @@ function summarizeConstraints(schema) {
   if (Array.isArray(schema.enum)) {
     parts.push(`values ${schema.enum.map((v) => `\`${JSON.stringify(v)}\``).join(", ")}`);
   }
+  if (Array.isArray(schema.examples) && schema.examples.length > 0) {
+    parts.push(`known values ${schema.examples.map((v) => `\`${JSON.stringify(v)}\``).join(", ")}`);
+  }
   if (schema.pattern !== undefined) parts.push(`pattern \`${schema.pattern}\``);
   if (schema.minimum !== undefined) parts.push(`min ${schema.minimum}`);
   if (schema.maximum !== undefined && schema.maximum < Number.MAX_SAFE_INTEGER) {
