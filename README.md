@@ -43,19 +43,21 @@ task cli:check
 task mcp:check
 ```
 
-User guide: [getting started](docs/user/t3c/getting-started.md),
-[profiles](docs/user/t3c/auth.md),
-[command behavior](docs/user/t3c/commands.md),
+User documentation: [getting started](docs/user/t3c/getting-started.md),
+[auth and profiles](docs/user/t3c/auth.md),
+[profiles and credentials](docs/user/t3c/profiles-and-credentials.md),
+[command-line reference](docs/user/t3c/commands.md),
+[credential settings](docs/user/t3c/credential-settings.md),
 [schedules, providers and usage](docs/user/t3c/automation.md),
 [output and exits](docs/user/t3c/policy.md),
 [Dagu](docs/user/t3c/dagu.md),
 [MCP setup](docs/user/t3mcp/getting-started.md),
 [MCP tools](docs/user/t3mcp/tools.md),
+[library quick start](docs/user/t3c/guide-quick-start.md),
 [library API](docs/user/t3c/library-reference.md).
 
-`task docs` generates the JSDoc library API and published reference.
-The public guides belong to `t3c` and `t3mcp` in their own `docs/user/` folders.
-The generated library pages are grouped in the t3c **Developers** section.
+`task docs` generates the CLI reference, credential configuration reference, library API reference, and MCP tool reference under `docs/user/`.
+The public guides belong to `t3c` and `t3mcp` in their own `docs/user/` folders, grouped by audience (`Users`, `Developers`) and kind (`Tutorials`, `How-to guides`, `Explanation`, `References`).
 `task demo` records real commands with a fresh pinned server home and
 `gpt-6-luna`, writing `docs/user/t3c/assets/demo.gif`.
 

@@ -4,118 +4,108 @@ title: Getting started
 install: true
 order: 1
 relationships:
-  references: [mcp, automation-capabilities, profiles]
+  references:
+    - mcp
+    - automation-capabilities
+    - profiles
 ---
 
-# Getting started with t3mcp
+# Set up `t3mcp` and run your first tool
 
-`@wyrd-company/t3code-mcp` supplies stdio tools for scheduler endpoints, webhook
-diagnostics, execution configuration, structured thread inspection, provider
-status, historical usage and Stop/queue recovery. Use it beside the built-in
-MCP tools in stock T3 Code 0.1.17 (orchestration protocol 2).
-Stock tools handle ordinary schedule CRUD, run-now, launches, global thread
-search, questions, model discovery and queued-message editing.
+In this tutorial, we verify that `@wyrd-company/t3code-mcp` runs locally, connect it to a paired `t3c` server profile in Claude Code, and call `provider_status` and `server_host_resources` to inspect our T3 Code server.
 
-Use Node >=22.16 and the same saved profiles as t3c. Configure your MCP host
-to launch the npm package with `npx`:
+We need Node >=22.16 and a stock T3 Code 0.1.17 server (orchestration protocol 2).
+
+## 1. Pair a `t3c` profile
+
+`t3mcp` connects using the same saved profiles as `t3c`.
+
+t3mcp uses the direct route: pair its profile with the server's own address. If people share the server through [t3c-proxy](https://github.com/wyrd-company/t3code-proxy), do not pair t3mcp with a person's hostname, because a hostname is for the messages of one person.
+
+If we do not have a saved profile yet, let's pair one with `t3c` (replacing `<pairing-link>` with a link from `t3 pair` or `t3 auth pairing create`):
+
+```sh
+t3c auth pair '<pairing-link>' --name sample --renewable
+```
+
+```text
+Paired sample (https://server.example).
+```
+
+Passing `--renewable` on a compatible server lets `t3mcp` automatically renew eligible tokens whenever it authenticates.
+
+## 2. Check the `t3code-mcp` executable
+
+Now let's verify that `npx` can run `@wyrd-company/t3code-mcp` and print its tool inventory without opening a network connection:
+
+```sh
+npx -y @wyrd-company/t3code-mcp tools
+```
+
+```json
+{"tools":["scheduled_task_endpoint","scheduled_task_deliveries",...,"provider_status","usage_summary"]}
+```
+
+Notice that `t3code-mcp tools` prints one JSON object listing all 31 companion tools and exits `0`.
+
+## 3. Add `t3mcp` to your MCP host
+
+Now let's add `t3mcp` to Claude Code's project configuration file (`.mcp.json`), replacing `sample` with our saved profile name (or use the install selector above for Claude Desktop, Codex, Cursor, OpenCode, Pi, Antigravity, or generic JSON):
 
 ```json
 {
-  "command": "npx",
-  "args": ["-y", "@wyrd-company/t3code-mcp", "--profile", "sample"]
+  "mcpServers": {
+    "t3mcp": {
+      "command": "npx",
+      "args": ["-y", "@wyrd-company/t3code-mcp", "--profile", "sample"]
+    }
+  }
 }
 ```
 
-You can also install the executable with `npm install -g
-@wyrd-company/t3code-mcp` and use `t3code-mcp --profile sample`.
+See [Configure MCP hosts and profiles](configure-hosts.md) for every host's configuration file path, global installs, direct `--server`/`--credentials` overrides, and building from source.
 
-The install selector provides configurations for Claude Code, Claude Desktop,
-Codex, Cursor, OpenCode, Pi and Antigravity, plus generic JSON. Select your host
-and merge its configuration into the host's MCP configuration file:
+## 4. Call a companion tool
 
-| Host           | Configuration file                                                              |
-| -------------- | ------------------------------------------------------------------------------- |
-| Claude Code    | `.mcp.json` in the project                                                      |
-| Claude Desktop | `claude_desktop_config.json` (Settings, Developer, Edit Config)                 |
-| Codex          | `~/.codex/config.toml`                                                          |
-| Cursor         | `.cursor/mcp.json` in the project, or `~/.cursor/mcp.json`                      |
-| OpenCode       | `opencode.json` in the project                                                  |
-| Pi             | `~/.pi/agent/mcp.json`, or `.pi/mcp.json` in the project                        |
-| Antigravity    | `~/.gemini/config/mcp_config.json`, or `.agents/mcp_config.json` in the project |
+Now restart or reload our MCP host so it discovers the `t3mcp` server. `t3mcp` connects lazily on the first tool call.
 
-Replace `sample` with your saved profile name. All entries launch the same stdio
-server with `npx -y @wyrd-company/t3code-mcp --profile sample`; Codex uses TOML
-and OpenCode uses a local command array.
+Ask our MCP host to call `provider_status` with `{}` (no arguments):
 
-Pair the profile with `t3c auth pair` first. To create a renewable profile, use
-a link from `t3 pair` or `t3 auth pairing create` and pass `--renewable` to t3c.
-The MCP server renews eligible saved profiles when it authenticates and saves
-the new token for later use. `--profile` selects an exact saved
-profile and ignores environment overrides. Alternatively, `--server` and
-`--credentials` use the same resolution as t3c. A named profile conflicts with
-direct flags. Without a named profile, `T3_SERVER_URL`, `T3_TOKEN` and the current
-t3c profile apply. The process connects when a tool first needs the server.
-`t3code-mcp tools` lists the tool names without connecting.
+```json
+{}
+```
 
-t3mcp uses the direct route: pair its profile with the server's own address. If people
-share the server through [t3c-proxy](https://github.com/wyrd-company/t3code-proxy), do not pair
-t3mcp with a person's hostname, because a hostname is for the messages of one person.
+The tool returns structured JSON listing every configured provider's authentication, availability, and usage limits:
 
-| Tools                                                      | Result                                                                                    |
-| ---------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| `scheduled_task_endpoint`                                  | Relative token-bearing path, direct URL, optional Connect URL and signing-secret presence |
-| `scheduled_task_deliveries`, `scheduled_task_delivery`     | Delivery outcomes, errors and request details                                             |
-| `rotate_scheduled_task_webhook`                            | New endpoint; the previous URL stops working                                              |
-| `scheduled_task_configuration`, `configure_scheduled_task` | Configuration, timed gate and run diagnostics. Execution-only updates.                    |
-| `thread_status`, `thread_approvals`                        | Run/queue/background-work state and pending approvals for human review                    |
-| `thread_usage`, `thread_diff`, `thread_search_content`     | Usage ownership, checkpoint diff or within-thread search                                  |
-| `thread_family`, `worktree_threads`                        | A thread's family or worktree owners at or under a path, including archived threads       |
-| `thread_tag`, `tagged_threads`                             | Add or remove a thread tag, or list the threads that carry a tag                          |
-| `thread_terminals`, `terminal_output`                      | A thread's terminals, or the recent plain-text output of one                              |
-| `server_traces`, `server_processes`                        | The server's trace summary, or its backend descendant processes                           |
-| `server_host_resources`, `server_resource_history`         | Host CPU, memory and disk, or server resource use over a window                           |
-| `server_storage_cleanup_report`                            | The latest storage cleanup report                                                         |
-| `local_servers`, `stop_local_server`                       | Local servers and their owning threads, or stop one that a thread's agent started         |
-| `thread_queue_resume`, `thread_queue_start`                | Queue release or selected queued-message start                                            |
-| `thread_force_stop`                                        | Force stop of an agent that ignored Stop                                                  |
-| `provider_status`, `usage_summary`                         | Current provider state/limits or historical usage buckets                                 |
+```json
+{
+  "providers": [
+    {
+      "instanceId": "codex",
+      "provider": "codex",
+      "status": "ready",
+      "enabled": true
+    }
+  ]
+}
+```
 
-Every tool returns matching structured data and JSON text. Failures set
-`isError` and return a stable code with fixed text. Protocol cancellation reaches
-the library operation. The server adds no per-tool deadline.
+Next, call `server_host_resources` with `{}` to read the server host's CPU, memory, and disk availability:
 
-Scheduler endpoints, deliveries and mutations require `orchestration:operate`;
-usage summaries require `diagnostics:read`. The selected credential controls
-access. The server withholds webhook endpoints from read-only credentials. A
-direct URL is useful without Connect, but it is reachable only where the selected
-server is reachable. Delivery bodies, headers and rendered prompts are untrusted
-request data. Signing secrets remain write-only.
+```json
+{
+  "cpuUtilization": 0.12,
+  "cpuCount": 8,
+  "memoryAvailableBytes": 12884901888,
+  "memoryTotalBytes": 17179869184
+}
+```
 
-`configure_scheduled_task` accepts `{id, configuration}`. Its configuration
-contains projectId, nullable threadId, workspaceStrategy, modelSelection,
-runtimeMode and interactionMode. Omitted settings stay unchanged; null threadId
-starts a fresh thread per run. The update reads then writes and can overwrite a
-concurrent edit. Use stock tools for trigger, prompt, title and enablement changes.
-Changing the project or thread validates that the resulting bound thread belongs
-to the resulting project before saving.
+## What we built and where to go next
 
-`thread_diff` accepts an optional range with fromTurnCount and toTurnCount; zero
-means the thread start. Within-thread search returns a count and a selected match
-with native navigation positions. Usage results keep source and pricing metadata.
-Missing usage is not zero; session counts overlap across time buckets.
+We verified `@wyrd-company/t3code-mcp`, wired it into our MCP host against a paired `t3c` profile, and inspected live provider status and host resources.
 
-Use [the tools reference](tools.md) to read explicit queue entries and pending
-push-hook approval details.
-
-If you used the companion `thread_stop` tool, give your MCP host access to native T3 Code MCP and call its `t3_thread_interrupt` tool with `{"threadId":"sample-thread","stop":true}`. Then call companion `thread_status` for the same thread and environment to see the resulting run, queue and background-work state. [See the Stop migration and queue recovery details](inspect-and-recover.md#migrate-from-thread_stop-and-recover-held-queues).
-
-`thread_queue_resume` releases the hold. `thread_queue_start` selects a queued plain user message by `runId` and releases the queue hold, so other queued messages can follow. Get IDs from `thread_status` or the stock queue tools. Both companion queue tools require `orchestration:operate` and return dispatch acknowledgements. Stock queue editing, cancellation, reordering and promotion are available through native T3 Code MCP.
-
-`thread_force_stop` is for an agent that ignored native Stop. It ends the turn and kills or releases the agent process, and returns the outcome and the threads that share that process. With `runId`, it fails with code `superseded` when another run is the latest.
-
-## Build from source
-
-From a repository checkout, run `task install` and `task build`. Configure the
-host to run `node` with the absolute path to
-`packages/t3code-mcp/dist/cli.js`, followed by `--profile sample`. Source builds
-use the same connection settings and tool inventory as the npm package.
+- Configure other MCP hosts, profile overrides, or a source build in [Configure MCP hosts and profiles](configure-hosts.md).
+- Diagnose scheduled task webhooks, migrate from `thread_stop`, recover held queues, and poll usage efficiently in [Inspect webhooks and recover queues](inspect-and-recover.md).
+- Understand the boundary between stock T3 Code MCP and `t3mcp`, required scopes, and untrusted data handling in [How t3mcp complements stock T3 Code MCP](overview.md).
+- Look up every tool's exact input schema and effect in the [Tool reference](tools.md).

@@ -3,76 +3,105 @@ product: t3c
 title: Library quick start
 order: 40
 relationships:
-  references: [library, api]
+  references:
+    - library
+    - api
 ---
 
-# Library quick start
+# Build your first `@wyrd-company/t3code-lib` client
 
-TypeScript client for the [T3 Code](https://github.com/pingdotgg/t3code) server:
-the HTTP API, WebSocket RPC, and the auth control plane. It lets a Node program
-dispatch, manage, and monitor agent sessions that a person can also open in a
-normal T3 Code client.
+In this tutorial, we install `@wyrd-company/t3code-lib`, connect to a T3 Code server, ensure a project and thread exist, send a prompt while streaming turn events, and close the client cleanly.
 
-## What to expect
+We need Node >=22.16, a reachable stock T3 Code 0.1.17 server (orchestration protocol 2), and a valid session token (for example from `t3 auth session issue --ttl 1h --token-only`). See [How the TypeScript library is structured](guide-overview.md) for the client architecture and facade list.
 
-- No Effect dependency. The library speaks the server's wire formats directly
-  and models them with `zod`; the surface is `Promise` and `AsyncIterable`.
-- Forward compatible. Unknown keys pass through, unknown union members decode
-  as `{ unknown: true, raw }`, and a stream keeps flowing when one item fails
-  to decode.
-- One credential. An access token, plain or bound to a DPoP key, obtained by
-  exchanging a pairing or desktop bootstrap token or issued by
-  `t3 auth session issue`.
-- Orchestration protocol 2. The socket upgrade and the orchestration HTTP
-  routes name the protocol the server requires.
+Download the complete runnable script: [`library-quickstart.mjs`](examples/library-quickstart.mjs).
 
-This is an independent project, not part of T3 Code. Each release targets the
-latest T3 Code release; the version it is tested against is the `t3` entry in
-`devDependencies`.
+## 1. Install the library and `ws`
 
-## Install
+Let's create a project directory and install `@wyrd-company/t3code-lib` together with its optional `ws` peer dependency:
 
-```bash
-pnpm add @wyrd-company/t3code-lib
+```sh
+pnpm init
+pnpm add @wyrd-company/t3code-lib ws
 ```
 
-Node 22.16 or newer. Install the optional peer dependency `ws` as well:
+Installing `ws` lets the client receive large compressed shell and thread snapshots reliably across Node versions (see [WebSocket transport](guide-overview.md#websocket-transport)).
 
-```bash
-pnpm add ws
-```
+## 2. Connect and read the server environment
 
-The client uses `ws` when it is installed and the built-in `WebSocket`
-otherwise. `ws` accepts the large shell and thread snapshots a busy server
-sends; the built-in `WebSocket` of some Node builds (undici 7.24, Node 25.9)
-drops any compressed message over 4 MiB. Pass `webSocket` to choose
-an implementation yourself.
+Now let's create `quickstart.mjs` and connect to the server using `T3Client.create`. Replace `http://127.0.0.1:3773` with your server URL and supply your token through `T3_TOKEN`:
 
-## Quick start
-
-```ts
-import { T3Client, fileCredentialStore, providerInstanceId } from "@wyrd-company/t3code-lib";
+```js
+import crypto from "node:crypto";
+import { T3Client, providerInstanceId, threadId } from "@wyrd-company/t3code-lib";
 
 const client = T3Client.create({
-  baseUrl: "http://127.0.0.1:3773",
-  credentials: fileCredentialStore("/var/lib/example-app/t3-credentials.json"),
+  baseUrl: process.env.T3_SERVER_URL ?? "http://127.0.0.1:3773",
+  accessToken: process.env.T3_TOKEN,
   clientLabel: "example-app",
 });
 
-// First run: exchange a pairing token (from `t3 auth pairing create`).
-await client.auth.exchangePairingToken("ABCDEF123456");
-// Or: await client.auth.setAccessToken(process.env.T3_TOKEN);
+try {
+  const environment = await client.server.environment();
+  console.log(
+    JSON.stringify({
+      label: environment.label,
+      serverVersion: environment.serverVersion,
+      protocol: environment.orchestrationProtocolVersion,
+    }),
+  );
+} finally {
+  await client.close();
+}
+```
 
-const project = await client.projects.ensure({ workspaceRoot: "/srv/sample", title: "sample" });
+Run it with `T3_SERVER_URL` and `T3_TOKEN` set in your environment:
+
+```sh
+T3_SERVER_URL=http://127.0.0.1:3773 T3_TOKEN="$SESSION_TOKEN" node quickstart.mjs
+```
+
+```json
+{ "label": "sample-environment", "serverVersion": "0.1.17", "protocol": 2 }
+```
+
+Notice that `client.close()` runs inside `finally` so the WebSocket transport and timers shut down cleanly even on error.
+
+## 3. Ensure a project and thread
+
+Now let's extend the `try` block to resolve or create a project for a workspace directory on the server (`T3_WORKSPACE`) and ensure a thread inside it. Replace `<provider-instance-id>` and `<model-slug>` with values from your server's provider catalog (for example `codex` and `gpt-6-luna`):
+
+```js
+const project = await client.projects.ensure({
+  workspaceRoot: process.env.T3_WORKSPACE ?? "/srv/sample",
+  title: "sample",
+});
+console.log(JSON.stringify({ projectId: project.id, title: project.title }));
+
 const thread = await client.threads.ensure({
-  threadId: stableThreadId, // a ThreadId you generate and remember
+  threadId: threadId(`thread-${crypto.randomUUID()}`),
   projectId: project.id,
-  title: "Summarize the changes",
-  modelSelection: { instanceId: providerInstanceId("codex"), model: "gpt-5.6-luna" },
+  title: "Sample conversation",
+  modelSelection: {
+    instanceId: providerInstanceId("<provider-instance-id>"),
+    model: "<model-slug>",
+  },
   runtimeMode: "auto",
 });
+```
 
-const turn = await client.threads.startTurn({ threadId: thread.id, text: "Summarize the diff." });
+`projects.ensure` is idempotent on `workspaceRoot`, and `threads.ensure` is idempotent on the `threadId` we supply.
+
+## 4. Start a turn and stream events
+
+Now let's dispatch a prompt with `client.threads.startTurn`, stream assistant deltas as they arrive, handle any approval or user-input requests, and await `turn.completion`:
+
+```js
+const turn = await client.threads.startTurn({
+  threadId: thread.id,
+  text: "Reply with HELLO only.",
+});
+
 for await (const item of turn.events()) {
   switch (item.kind) {
     case "assistant-delta":
@@ -94,45 +123,30 @@ for await (const item of turn.events()) {
       break;
   }
 }
-const outcome = await turn.completion; // { state: "completed" | "interrupted" | "failed" | ..., assistantMessage, run, projection }
 
-await client.close();
+const outcome = await turn.completion;
+console.log(JSON.stringify({ threadId: thread.id, state: outcome.state }));
 ```
 
-A thread can also be launched into its own worktree with a first message in
-one call:
+Run the complete script:
 
-```ts
-const launched = await client.threads.launch({
-  projectId: project.id,
-  title: "Fix the flaky test",
-  modelSelection: { instanceId: providerInstanceId("codex"), model: "gpt-5.6-luna" },
-  workspace: { type: "worktree", baseRef: "main" },
-  initialMessage: { text: "Find and fix the flaky test." },
-});
+```sh
+T3_SERVER_URL=http://127.0.0.1:3773 T3_TOKEN="$SESSION_TOKEN" T3_WORKSPACE=/srv/sample \
+  T3_PROVIDER=codex T3_MODEL=gpt-6-luna node quickstart.mjs
 ```
 
-## Vocabulary
+```text
+{"label":"sample-environment","serverVersion":"0.1.17","protocol":2}
+{"projectId":"project-1","title":"sample"}
+HELLO
+{"threadId":"thread-1","state":"completed"}
+```
 
-T3 Code speaks orchestration protocol 2: a thread holds **runs**, a run is
-one prompt's execution made of **turn items** (messages, reasoning, tool
-calls, approvals, questions, errors), and a **projection** is a thread's whole
-state. In this library a **turn** is one run: `startTurn` sends a message and
-the handle follows the run the server links to it.
+## What we built and where to go next
 
-## What is where
+We connected a Node program to a T3 Code server with `@wyrd-company/t3code-lib`, ensured a project and thread, streamed a live turn, and shut down the client cleanly.
 
-| Facade                  | Purpose                                                                                                       |
-| ----------------------- | ------------------------------------------------------------------------------------------------------------- |
-| `client.auth`           | Session state, pairing-token exchange, tickets, pairing links, connected clients, scopes.                     |
-| `client.server`         | Environment descriptor, config and provider catalog, provider status, usage summary, settings, streams.       |
-| `client.projects`       | List, get, snapshot, ensure, create, update, delete projects; Scratch and named new projects; project files.  |
-| `client.threads`        | List, get, detail, projection, ensure, launch, update, archive, delete; turns, interrupts, approvals; watch.  |
-| `client.shell`          | Lightweight snapshot (active and archived threads) and live streams.                                          |
-| `client.vcs`            | Refs, status, worktrees, branches.                                                                            |
-| `client.terminal`       | Open, attach, write, resize, close terminals.                                                                 |
-| `client.scheduledTasks` | List, get, create, update, enable, delete, run, watch scheduled tasks; webhook endpoints, tokens, deliveries. |
-| `client.peerLinks`      | List, link, unlink peer environments; answer an agent's link request.                                         |
-| `client.guestShares`    | Create and close a thread's guest link; send or dismiss a guest's message.                                    |
-| `client.rpc`            | Typed `call` and `stream` for every registered method, plus `callRaw` and `streamRaw` for a newer server.     |
-| `client.routes`         | Typed `call` and `stream` for every registered HTTP route, by name.                                           |
+- Understand the library's design principles, vocabulary, and complete facade list in [How the TypeScript library is structured](guide-overview.md).
+- Use `ProfileManager`, DPoP-bound sessions, scopes, and typed `T3Error` handling in [Sessions, scopes and errors](guide-sessions-and-errors.md).
+- Launch worktrees, inspect thread runs, and use durable workflows in [Working with threads](guide-threads.md).
+- Look up every class, method signature, and exported type in the [Library API](library-reference.md).

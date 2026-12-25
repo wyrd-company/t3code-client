@@ -9,6 +9,7 @@ assets:
   - t3c/assets/configuration.schema.v1.json
   - t3c/examples/dagu-verification.yaml
   - t3c/examples/dagu-continuation.yaml
+  - t3c/examples/library-quickstart.mjs
   - t3mcp/assets/logo.svg
   - t3mcp/examples/mcp-config.json
 products:
