@@ -405,9 +405,7 @@ proposed-design:
     them back; the thread watch does this before it yields the snapshot, so a
     watch consumer always sees the whole list.
 
-    A thread stream starts with `{kind:"snapshot", snapshotSequence, projection}`
-    unless `afterSequence` is given, in which case persisted events after it are
-    replayed when the cursor can be resumed. The server sends a replacement snapshot when the replay is unavailable or too large. `requestCompletionMarker` puts a `{kind:"synchronized", eventLogId?}` between catch-up and live delivery for both thread and shell subscriptions. A shell marker can also carry `throughSequence` to advance past events the subscription filtered out. Stock 0.1.18 omits the marker's `eventLogId` when the input already named the current event log. Thread socket snapshots carry the sequence, and bounded HTTP thread snapshots can carry `eventLogId`. Shell snapshots can also carry `eventLogId`.
+    A thread stream starts with `{kind:"snapshot", snapshotSequence, projection}` unless `afterSequence` is given, in which case persisted events after it are replayed when the cursor can be resumed. The server sends a replacement snapshot when the replay is unavailable or too large. `requestCompletionMarker` puts a `{kind:"synchronized", eventLogId?}` between catch-up and live delivery for both thread and shell subscriptions. A shell marker can also carry `throughSequence` to advance past events the subscription filtered out. Stock 0.1.18 omits the marker's `eventLogId` when the input already named the current event log. Thread socket snapshots carry the sequence, and bounded HTTP thread snapshots can carry `eventLogId`. Shell snapshots can also carry `eventLogId`.
 
     Each event is
     `{kind:"event", sequence, event}` where the event is an

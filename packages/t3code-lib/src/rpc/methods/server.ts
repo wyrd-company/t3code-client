@@ -200,10 +200,9 @@ export const serverMethods = {
     scope: "settings:write",
   }),
   /**
-   * The patch determines its scopes. Provider-only settings such as `autoUpdateProviders`
-   * use `providers:manage`. Setting or removing a project MCP server needs both scopes.
-   * An eager command server can start with each session. `deleteOldToolCalls`
-   * permits history pruning under database storage pressure.
+   * The patch determines its scopes. Provider-only settings such as `autoUpdateProviders` use `providers:manage`. Setting or removing a project MCP server needs `settings:write` and `providers:manage`.
+   *
+   * An eager command server can start with each session. `deleteOldToolCalls` permits history pruning under database storage pressure.
    */
   "server.updateSettings": defineOptInMethod({
     payload: ServerUpdateSettingsInput,

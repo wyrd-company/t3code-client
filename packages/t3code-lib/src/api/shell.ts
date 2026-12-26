@@ -145,17 +145,11 @@ export class ShellApi {
   }
 
   /**
-   * Subscribes with `orchestration.subscribeShell`; resubscribes after a dropped socket from the
-   * last cursor and yields `reconnected` first. The cursor moves on an authoritative snapshot,
-   * a sequenced update, or a `synchronized` marker with a verified `throughSequence`.
+   * Subscribes with `orchestration.subscribeShell`. After a dropped socket it resubscribes from the last cursor and yields `reconnected` first. The cursor moves on an authoritative snapshot, a sequenced update, or a `synchronized` marker with a verified `throughSequence`.
    *
-   * Options: `afterSequence` replays the changes after that cursor instead of sending a snapshot;
-   * `httpSnapshotFallback` (with a cursor) answers a gap the server cannot replay with one
-   * `snapshot-required` item, after which the subscription ends: read `snapshot()` and watch again
-   * with its `snapshotSequence` as `afterSequence` and its `eventLogId` when present.
-   * Without `httpSnapshotFallback` the server sends a socket snapshot instead.
-   * `omitIdleSubagents` and `omitOlderSettled` leave rows out as `snapshot` does; `signal` ends
-   * the watch quietly.
+   * Start from `afterSequence` to replay changes from a cursor. If the server cannot replay the gap, it sends a socket snapshot by default. With `httpSnapshotFallback`, it sends one `snapshot-required` item and ends the subscription. Read `snapshot()` and watch again with its `snapshotSequence` as `afterSequence` and its `eventLogId` when present.
+   *
+   * `omitIdleSubagents` and `omitOlderSettled` leave rows out as `snapshot` does. Abort with `signal` to end the watch quietly.
    */
   watch(options: ShellWatchOptions = {}): AsyncIterable<ShellWatchItem> {
     const rpc = this.rpc;

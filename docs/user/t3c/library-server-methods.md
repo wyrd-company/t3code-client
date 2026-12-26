@@ -47,9 +47,7 @@ async getSettings(signal?: AbortSignal): Promise<ServerSettings>;
 
 ### serverApi.getWrappedHistory()
 
-Read this host's annual activity and estimated API-price spend (`diagnostics:read`
-and `orchestration:read`). Rows use indexes into `threads` and `models`.
-The server can fetch public model prices when its cached table is stale.
+Read this host's annual activity and estimated API-price spend with `diagnostics:read` and `orchestration:read`. Rows use indexes into `threads` and `models`. The server can fetch public model prices when its cached table is stale and omits `spend` when rates are unavailable.
 
 ```ts
 getWrappedHistory(
@@ -62,9 +60,7 @@ getWrappedHistory(
 
 ### serverApi.reportClientError()
 
-Report a web or desktop error (`orchestration:read`). At Full telemetry the
-server can queue the error class and app frames for delivery to T3 Code.
-The reply says whether it queued the report. Pass an error class as `errorTag`.
+Report a web or desktop error with `orchestration:read`. Pass an error class as `errorTag`. At Full telemetry the server can queue the error class and app frames for delivery to T3 Code. The result is false below Full or when the server throttles a repeat.
 
 ```ts
 reportClientError(
@@ -78,9 +74,7 @@ reportClientError(
 
 ### serverApi.setTelemetryTier()
 
-Save the host's telemetry choice (`settings:write`). The server drops queued
-data the lower tier disallows. Set `raise` after the user opts into more data
-being sent from this host. An environment or policy lock yields `TelemetryLockedError`.
+Save the host's telemetry choice with `settings:write`. The server drops queued data the lower tier disallows. Set `raise` after the user opts into more data being sent from this host. An environment or policy lock yields `TelemetryLockedError`.
 
 ```ts
 setTelemetryTier(
@@ -164,9 +158,8 @@ prepareTriage(
 ### serverApi.watchConfig()
 
 Watch configuration changes with inline model options. Decode failures remain stream items.
-Use `serverConfigSnapshotDigest` with the same subscription options to reuse a full snapshot.
-If stock replies with `snapshotUnchanged`, apply it to the cached config with
-`expandSnapshotUnchangedConfig`.
+
+Use `serverConfigSnapshotDigest` with the same subscription options to reuse a full snapshot. If stock replies with `snapshotUnchanged`, apply it to the cached config with `expandSnapshotUnchangedConfig`.
 
 ```ts
 async *watchConfig(

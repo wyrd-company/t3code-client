@@ -2698,17 +2698,11 @@ olderSettledThreads(
 
 ### shellApi.watch()
 
-Subscribes with `orchestration.subscribeShell`; resubscribes after a dropped socket from the
-last cursor and yields `reconnected` first. The cursor moves on an authoritative snapshot,
-a sequenced update, or a `synchronized` marker with a verified `throughSequence`.
+Subscribes with `orchestration.subscribeShell`. After a dropped socket it resubscribes from the last cursor and yields `reconnected` first. The cursor moves on an authoritative snapshot, a sequenced update, or a `synchronized` marker with a verified `throughSequence`.
 
-Options: `afterSequence` replays the changes after that cursor instead of sending a snapshot;
-`httpSnapshotFallback` (with a cursor) answers a gap the server cannot replay with one
-`snapshot-required` item, after which the subscription ends: read `snapshot()` and watch again
-with its `snapshotSequence` as `afterSequence` and its `eventLogId` when present.
-Without `httpSnapshotFallback` the server sends a socket snapshot instead.
-`omitIdleSubagents` and `omitOlderSettled` leave rows out as `snapshot` does; `signal` ends
-the watch quietly.
+Start from `afterSequence` to replay changes from a cursor. If the server cannot replay the gap, it sends a socket snapshot by default. With `httpSnapshotFallback`, it sends one `snapshot-required` item and ends the subscription. Read `snapshot()` and watch again with its `snapshotSequence` as `afterSequence` and its `eventLogId` when present.
+
+`omitIdleSubagents` and `omitOlderSettled` leave rows out as `snapshot` does. Abort with `signal` to end the watch quietly.
 
 ```ts
 watch(options: ShellWatchOptions = {}): AsyncIterable<ShellWatchItem>;
@@ -3193,9 +3187,7 @@ async getSettings(signal?: AbortSignal): Promise<ServerSettings>;
 
 ### serverApi.getWrappedHistory()
 
-Read this host's annual activity and estimated API-price spend (`diagnostics:read`
-and `orchestration:read`). Rows use indexes into `threads` and `models`.
-The server can fetch public model prices when its cached table is stale.
+Read this host's annual activity and estimated API-price spend with `diagnostics:read` and `orchestration:read`. Rows use indexes into `threads` and `models`. The server can fetch public model prices when its cached table is stale and omits `spend` when rates are unavailable.
 
 ```ts
 getWrappedHistory(
@@ -3208,9 +3200,7 @@ getWrappedHistory(
 
 ### serverApi.reportClientError()
 
-Report a web or desktop error (`orchestration:read`). At Full telemetry the
-server can queue the error class and app frames for delivery to T3 Code.
-The reply says whether it queued the report. Pass an error class as `errorTag`.
+Report a web or desktop error with `orchestration:read`. Pass an error class as `errorTag`. At Full telemetry the server can queue the error class and app frames for delivery to T3 Code. The result is false below Full or when the server throttles a repeat.
 
 ```ts
 reportClientError(
@@ -3224,9 +3214,7 @@ reportClientError(
 
 ### serverApi.setTelemetryTier()
 
-Save the host's telemetry choice (`settings:write`). The server drops queued
-data the lower tier disallows. Set `raise` after the user opts into more data
-being sent from this host. An environment or policy lock yields `TelemetryLockedError`.
+Save the host's telemetry choice with `settings:write`. The server drops queued data the lower tier disallows. Set `raise` after the user opts into more data being sent from this host. An environment or policy lock yields `TelemetryLockedError`.
 
 ```ts
 setTelemetryTier(
@@ -3310,9 +3298,8 @@ prepareTriage(
 ### serverApi.watchConfig()
 
 Watch configuration changes with inline model options. Decode failures remain stream items.
-Use `serverConfigSnapshotDigest` with the same subscription options to reuse a full snapshot.
-If stock replies with `snapshotUnchanged`, apply it to the cached config with
-`expandSnapshotUnchangedConfig`.
+
+Use `serverConfigSnapshotDigest` with the same subscription options to reuse a full snapshot. If stock replies with `snapshotUnchanged`, apply it to the cached config with `expandSnapshotUnchangedConfig`.
 
 ```ts
 async *watchConfig(
