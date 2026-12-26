@@ -77,8 +77,12 @@ it("sends one grouped review request and retains the single-file request", async
     expect(sent(server, "review.getDiffPreview")).toEqual([input, grouped]);
     const schema = rpcMethods["review.getDiffPreview"].payload;
     expect(schema.safeParse({ cwd: input.cwd, files: [] }).success).toBe(false);
-    expect(schema.safeParse({ cwd: input.cwd, files: Array(32).fill(file) }).success).toBe(true);
-    expect(schema.safeParse({ cwd: input.cwd, files: Array(33).fill(file) }).success).toBe(false);
+    const candidates = Array.from({ length: 33 }, (_, index) => ({
+      ...file,
+      path: `sample-${index}.txt`,
+    }));
+    expect(schema.safeParse({ cwd: input.cwd, files: candidates.slice(0, 32) }).success).toBe(true);
+    expect(schema.safeParse({ cwd: input.cwd, files: candidates }).success).toBe(false);
   });
 });
 
