@@ -53,6 +53,7 @@ export const gitMethods = {
     stream: false,
     scope: "filesystem:read",
   }),
+  /** Read Git diff sources with `filesystem:read`. Send `files` only with the `reviewFileGroups` capability. */
   "review.getDiffPreview": defineMethod({
     payload: ReviewDiffPreviewInput,
     success: ReviewDiffPreviewResult,

@@ -85,6 +85,7 @@ function dispatchScopes(command: z.infer<typeof OrchestrationV2Command>) {
 }
 
 export const orchestrationMethods = {
+  /** Dispatch with `orchestration:operate`. Stock 0.1.18 can record `stoppedBy` on stops and `answeredBy` on recorded answers to user-input questions. */
   "orchestration.dispatchCommand": defineMethod({
     payload: OrchestrationV2Command,
     success: OrchestrationV2DispatchCommandResult,

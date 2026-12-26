@@ -152,6 +152,8 @@ export const ScheduledTaskUpsertInput = z.looseObject({
   gateScript: TrimmedNonEmptyString.nullable().optional(),
   createdBy: OrchestrationV2Actor.optional(),
   creationSource: OrchestrationV2CreationSource.optional(),
+  /** Stock 0.1.18 records the originating thread when creating a task and preserves it on later saves. */
+  createdFrom: OrchestrationV2ThreadReference.optional(),
 });
 export type ScheduledTaskUpsertInput = z.infer<typeof ScheduledTaskUpsertInput>;
 

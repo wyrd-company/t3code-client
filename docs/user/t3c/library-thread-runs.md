@@ -214,7 +214,8 @@ search(input: ThreadSearchInput, signal?: AbortSignal): Promise<ThreadSearchResu
 
 ### threadsApi.searchContent()
 
-The server's find-within-thread: the selected match, its ordinal and the total.
+Find the selected match, ordinal and total within a thread with `orchestration:read`.
+With `threadFind` on stock 0.1.18, `noneSelectedLabel` changes the searchable label of empty answers.
 
 ```ts
 searchContent(
@@ -264,7 +265,8 @@ phase(thread: OrchestrationV2ThreadShell): ThreadPhase;
 
 ### threadsApi.dispatch()
 
-Any orchestration command, validated locally and sent over the socket.
+Send an orchestration command over the socket with `orchestration:operate`.
+Stock 0.1.18 records `stoppedBy` on stops and `answeredBy` on recorded user-input answers.
 
 ```ts
 dispatch(command: OrchestrationV2Command, signal?: AbortSignal): Promise<DispatchResult>;

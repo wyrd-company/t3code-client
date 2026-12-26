@@ -13,6 +13,9 @@ import { unwrapStreamItems, type DecodedStreamItem } from "./streamItems.ts";
  * `reason`: a growing set of Git failure tags such as `branch_already_exists`
  * or `ref_not_found`. Omission means the server did not recognise the cause;
  * an unknown reason string is preserved.
+ *
+ * With `reviewFileGroups`, call `review.getDiffPreview` with `files` and
+ * `filesystem:read` to read patches for up to 32 files of one comparison.
  */
 export class VcsApi {
   readonly rpc: RpcClient<RpcMethods>;
@@ -49,7 +52,11 @@ export class VcsApi {
     return this.rpc.call("vcs.refreshStatus", input, signal);
   }
 
-  /** Create a worktree in the server's managed folder. Supply `path: null`. */
+  /**
+   * Create a worktree in the server's managed folder with `source-control:write`. Supply `path: null`.
+   * With `createWorktreeAhead`, `ahead: true` prepares a checkout and waits for use or cleanup.
+   * `startFromOrigin: true` on that request can fetch from the branch's upstream remote or origin.
+   */
   createWorktree(
     input: RpcPayload<RpcMethods, "vcs.createWorktree">,
     signal?: AbortSignal,

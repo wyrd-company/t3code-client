@@ -37,7 +37,7 @@ import {
   OrchestrationV2OutputSchema,
   OrchestrationV2ThreadLaunchWorkspaceStrategy,
 } from "../runs.ts";
-import { OrchestrationV2LinkedSender } from "../threadLink.ts";
+import { OrchestrationV2LinkedSender, OrchestrationV2ThreadReference } from "../threadLink.ts";
 import { OrchestrationV2ProviderFailure } from "../turnItemParts.ts";
 
 const stamped = { commandId: CommandId, threadId: ThreadId } as const;
@@ -135,6 +135,8 @@ export const RunInterruptCommand = z.looseObject({
   type: z.literal("run.interrupt"),
   ...run,
   reason: z.string().optional(),
+  /** On stock 0.1.18, attach the initiating thread to the stop record. */
+  stoppedBy: OrchestrationV2ThreadReference.optional(),
   /** The Stop button: also holds the queue, ends pull request watches, and stops delegated tasks. */
   holdQueue: z.boolean().optional(),
 });
@@ -190,6 +192,8 @@ export const RuntimeRequestRespondCommand = z.looseObject({
   /** Stock WebSocket clients are stamped as user by the server. */
   createdBy: OrchestrationV2Actor.optional(),
   creationSource: OrchestrationV2CreationSource.optional(),
+  /** On stock 0.1.18, attach the answering thread to the record for a user-input question. */
+  answeredBy: OrchestrationV2ThreadReference.optional(),
 });
 export type RuntimeRequestRespondCommand = z.infer<typeof RuntimeRequestRespondCommand>;
 export const ThreadUserInputDismissCommand = z.looseObject({

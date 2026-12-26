@@ -17,6 +17,7 @@ import {
   type OrchestrationV2CommandOfType,
   type OrchestrationV2CommandType,
 } from "./orchestration/commands.ts";
+import type { OrchestrationV2ThreadReference } from "./orchestration/threadLink.ts";
 
 describe("public thread.stop command", () => {
   it("types the thread.stop member through schemas and union helpers", () => {
@@ -26,6 +27,7 @@ describe("public thread.stop command", () => {
       commandId: CommandId;
       threadId: ThreadId;
       reason?: string | undefined;
+      stoppedBy?: OrchestrationV2ThreadReference | undefined;
       stopDelegatedTasks?: boolean | undefined;
     };
     expectTypeOf<ThreadStopCommand>().toEqualTypeOf<Expected>();

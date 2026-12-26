@@ -27,6 +27,8 @@ export const OrchestrationV2SearchThreadInput = z.looseObject({
     .max(1_000)
     .optional(),
   query: TrimmedNonEmptyString.max(200),
+  /** Stock 0.1.18 indexes this translated label for answered cards with nothing selected. The default is "None selected". */
+  noneSelectedLabel: z.string().max(200).optional(),
   theme: z.enum(["dark", "light"]).optional(),
   index: NonNegativeInt.optional(),
   /** Select relative to `start`, so updates before it do not shift navigation. */

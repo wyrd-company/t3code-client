@@ -7,6 +7,8 @@
  * `T3_LIVE_AGENT=1` a real agent's request, saved and declined.
  */
 import * as NodeCrypto from "node:crypto";
+import * as NodeFSP from "node:fs/promises";
+import * as NodePath from "node:path";
 import { afterAll, describe, expect, it } from "vite-plus/test";
 import type { schemas } from "../../src/index.ts";
 import { threadId, turnItemId } from "../../src/schemas/common.ts";
@@ -22,6 +24,66 @@ import {
   turnEnded,
   waitFor,
 } from "./liveClient.ts";
+import {
+  loginShellWithoutProfile,
+  pathWith,
+  startScratchServer,
+  withScopes,
+} from "./peerServer.ts";
+
+it.skipIf(!hasLiveServer || process.platform === "win32")(
+  "stores pasted values and references through isolated stock",
+  async () => {
+    const server = await startScratchServer("t3code-pasted-secret-", async (home) => {
+      await NodeFSP.writeFile(
+        NodePath.join(home, "op"),
+        '#!/bin/sh\n[ "$*" = "--cache=false read --account=sample --no-newline op://vault/item/field" ] || exit 1\nprintf %s sample-reference-value\n',
+        { mode: 0o755 },
+      );
+      const accountVariables = Object.fromEntries(
+        Object.keys(process.env)
+          .filter((name) => name.startsWith("OP_"))
+          .map((name) => [name, undefined]),
+      );
+      return {
+        ...accountVariables,
+        ...pathWith(home),
+        SHELL: await loginShellWithoutProfile(home),
+      };
+    });
+    try {
+      const client = server.client;
+      expect((await client.server.getConfig()).pastedSecretReferences).toBe(true);
+      await client.rpc.call("server.updateSettings", {
+        patch: {
+          secretProviders: {
+            sample: { kind: "one_password", label: "Sample", config: { account: "sample" } },
+          },
+        },
+      });
+      const id = threadId("sample-thread");
+      const method = "secrets.storePasted";
+      const input = {
+        threadId: id,
+        reference: { provider: "sample", reference: "op://vault/item/field" },
+      };
+      await withScopes(server, ["orchestration:operate"], async (operator) => {
+        const { file } = await operator.rpc.call(method, { threadId: id, value: "sample-paste" });
+        expect(await NodeFSP.readFile(file, "utf8")).toBe("sample-paste");
+        expect(await refusal(operator.rpc.callRaw(method, input))).toMatchObject({
+          _tag: "EnvironmentAuthorizationError",
+        });
+      });
+      await withScopes(server, ["orchestration:operate", "providers:manage"], async (operator) => {
+        const { file } = await operator.rpc.call(method, input);
+        expect(await NodeFSP.readFile(file, "utf8")).toBe("sample-reference-value");
+        expect((await NodeFSP.stat(file)).mode & 0o077).toBe(0);
+      });
+    } finally {
+      await server.stop();
+    }
+  },
+);
 
 describe.skipIf(!hasLiveServer)("secret request refusals", () => {
   const client = connect();

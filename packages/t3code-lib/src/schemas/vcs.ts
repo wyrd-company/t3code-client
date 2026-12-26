@@ -88,6 +88,10 @@ export const VcsCreateWorktreeInput = z.looseObject({
   baseRefName: GitRefName.optional(),
   /** Required on the wire; the server selects the managed worktree folder. */
   path: z.null(),
+  /** On a server with `createWorktreeAhead`, prepare a Git checkout for the next new thread and wait until stock consumes or discards it. */
+  ahead: z.boolean().optional(),
+  /** With `ahead: true`, try fetching the starting ref from its upstream remote or origin before preparing the checkout. */
+  startFromOrigin: z.boolean().optional(),
 });
 export type VcsCreateWorktreeInput = z.infer<typeof VcsCreateWorktreeInput>;
 export const VcsRemoveWorktreeInput = z.looseObject({

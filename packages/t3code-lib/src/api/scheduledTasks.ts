@@ -92,6 +92,7 @@ export class ScheduledTasksApi {
    * Omit the script to keep the stored one, or pass null to clear it. Manual runs and webhook deliveries bypass the gate.
    * For a task that continues a thread, sendMode "auto" allows a later delivery to steer an eligible active run.
    * Omit sendMode to keep the stored mode or default to "queue" for a new task.
+   * Stock 0.1.18 records `createdFrom` on creation and keeps it on subsequent saves.
    */
   async upsert(input: ScheduledTaskUpsertInput, signal?: AbortSignal): Promise<ScheduledTask> {
     return (await this.rpc.call("scheduledTasks.upsert", input, signal)).task;

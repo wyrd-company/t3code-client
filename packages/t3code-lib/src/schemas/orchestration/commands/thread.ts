@@ -26,6 +26,7 @@ import {
 } from "../model.ts";
 import { OrchestrationV2ProviderThreadNativeMetadata } from "../providerState.ts";
 import { ThreadLinkedPullRequest } from "../pullRequest.ts";
+import { OrchestrationV2ThreadReference } from "../threadLink.ts";
 import { ThreadTag } from "../threadTags.ts";
 import {
   OrchestrationV2LimitRecoveryUpdate,
@@ -44,6 +45,8 @@ export const ThreadStopCommand = z.looseObject({
   type: z.literal("thread.stop"),
   ...stamped,
   reason: z.string().optional(),
+  /** On stock 0.1.18, attach the initiating thread to the stop record. */
+  stoppedBy: OrchestrationV2ThreadReference.optional(),
   /** False when the caller stops the delegated tasks itself. Otherwise stop also stops them. */
   stopDelegatedTasks: z.boolean().optional(),
 });

@@ -633,7 +633,10 @@ export class ThreadsApi {
     return searchThreads(this.rpc, input, signal);
   }
 
-  /** The server's find-within-thread: the selected match, its ordinal and the total. */
+  /**
+   * Find the selected match, ordinal and total within a thread with `orchestration:read`.
+   * With `threadFind` on stock 0.1.18, `noneSelectedLabel` changes the searchable label of empty answers.
+   */
   searchContent(
     input: ThreadContentSearchInput,
     signal?: AbortSignal,
@@ -662,7 +665,10 @@ export class ThreadsApi {
     return threadPhase(thread);
   }
 
-  /** Any orchestration command, validated locally and sent over the socket. */
+  /**
+   * Send an orchestration command over the socket with `orchestration:operate`.
+   * Stock 0.1.18 records `stoppedBy` on stops and `answeredBy` on recorded user-input answers.
+   */
   dispatch(command: OrchestrationV2Command, signal?: AbortSignal): Promise<DispatchResult> {
     return this.dispatcher.dispatch(command, signal);
   }

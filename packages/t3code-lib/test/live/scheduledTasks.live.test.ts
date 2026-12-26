@@ -16,6 +16,7 @@ import {
   T3RpcError,
   providerInstanceId,
   scheduledTaskId,
+  threadId,
   type ScheduledTaskUpsertInput,
 } from "../../src/index.ts";
 import type { WebSocketConstructor } from "../../src/internal/websocket.ts";
@@ -59,11 +60,13 @@ describe.skipIf(!baseUrl || !token)("live scheduled tasks", () => {
     const client = T3Client.create({ baseUrl: baseUrl!, accessToken: token!, webSocket });
     try {
       const base = await baseInput(client);
+      const createdFrom = { threadId: threadId("sample-schedule-origin") };
       const created = await client.scheduledTasks.upsert({
         ...base,
         title: "Sample interval",
         schedule: { type: "fixed_time", timeOfDay: "03:15", weekdays: [0] },
         creationSource: "mcp",
+        createdFrom,
         sendMode: "auto",
       });
       try {
@@ -71,6 +74,7 @@ describe.skipIf(!baseUrl || !token)("live scheduled tasks", () => {
           enabled: false,
           runCount: 0,
           lastRunStatus: "never",
+          createdFrom,
           sendMode: "auto",
         });
         expect(created.webhook).toBeUndefined();
@@ -85,6 +89,7 @@ describe.skipIf(!baseUrl || !token)("live scheduled tasks", () => {
           enabled: false,
           schedule: { type: "fixed_time", timeOfDay: "03:15", weekdays: [0] },
           creationSource: "mcp",
+          createdFrom,
           runtimeMode: "approval-required",
           sendMode: "auto",
         });

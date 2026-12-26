@@ -287,12 +287,15 @@ export const serverMethods = {
   /**
    * Writes a new owner-only file for each pasted value. Stock removes it during
    * a sweep after 24 hours. Requires `orchestration:operate`.
+   * On servers with `pastedSecretReferences`, a reference reads once from a configured
+   * secret provider before writing the file and also needs `providers:manage`.
    */
   "secrets.storePasted": defineMethod({
     payload: SecretStorePastedInput,
     success: SecretStorePastedResult,
     stream: false,
     scope: "orchestration:operate",
+    payloadScopes: ({ reference }) => (reference === undefined ? [] : ["providers:manage"]),
   }),
   // A reference answer also needs providers:manage on 0.1.12. 0.1.11 allowed it without, so
   // the server checks it, not this client.

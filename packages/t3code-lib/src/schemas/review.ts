@@ -22,6 +22,14 @@ export type ReviewDiffPreviewSourceKind = z.infer<typeof ReviewDiffPreviewSource
 const ReviewMergeBase = z.string().regex(/^(?:[0-9a-f]{40}|[0-9a-f]{64}|HEAD)$/);
 const ReviewDiffChangeType = z.enum(["change", "rename-pure", "rename-changed", "new", "deleted"]);
 
+const ReviewDiffFileInput = z.looseObject({
+  path: z.string().min(1),
+  previousPath: z.string().min(1).nullable(),
+  sourceKind: ReviewDiffPreviewSourceKindInput,
+  /** The preview's change type; the server still confirms a tracked path. */
+  changeType: ReviewDiffChangeType.optional(),
+});
+
 export const ReviewDiffPreviewInput = z.looseObject({
   cwd: NonBlankString,
   baseRef: GitRefName.optional(),
@@ -40,15 +48,9 @@ export const ReviewDiffPreviewInput = z.looseObject({
   includeFileFingerprints: z.boolean().optional(),
   /** Return file stats without patches; `patchesDeferred` marks such a source. */
   metadataOnly: z.boolean().optional(),
-  file: z
-    .looseObject({
-      path: z.string().min(1),
-      previousPath: z.string().min(1).nullable(),
-      sourceKind: ReviewDiffPreviewSourceKindInput,
-      /** The preview's change type; the server still confirms a tracked path. */
-      changeType: ReviewDiffChangeType.optional(),
-    })
-    .optional(),
+  file: ReviewDiffFileInput.optional(),
+  /** Read 1–32 files from one comparison when the server advertises `reviewFileGroups`. Stock returns one source per file it can read in the group. */
+  files: z.array(ReviewDiffFileInput).min(1).max(32).optional(),
 });
 export type ReviewDiffPreviewInput = z.infer<typeof ReviewDiffPreviewInput>;
 export const ReviewBranchCommitsInput = z.looseObject({

@@ -71,6 +71,25 @@ need `filesystem:read`.
 
 On 0.1.14, `workspace.listFolders` can report `hasCommits: false` for a Git folder with no commit to base a worktree on. Paths returned by filesystem browsing and project file listings can have leading or trailing spaces. Use the paths as returned. Project file reads and writes and filesystem metadata accept paths up to 4,096 characters. When `projects.readFile` returns `readOnly: true`, a symlink crosses the workspace boundary and the server refuses a write through it.
 
+When the environment advertises `base64FileTransfer`, send `encoding: "base64"` to `client.projects.files.read` or `.write` to read or replace exact bytes. Read with `filesystem:read` and write with `filesystem:write`. Decode the returned `contents` only after checking `truncated`.
+
+On stock 0.1.18, use `ifRevisions` when writing an edit based on an earlier read. Compute each revision from the read's `contents` in the same encoding you will write. The format is the string's UTF-16 length, a colon, and the SHA-256 digest of its UTF-8 bytes as lowercase hex. Stock accepts an unchanged revision or a file that already contains the submitted contents. A changed or deleted file returns `ProjectWriteFileError` with `failure: "changed_on_disk"` and keeps the filesystem state. Confirm stock support before depending on this guard.
+
+```ts
+import { createHash } from "node:crypto";
+
+const path = { cwd, relativePath: "notes.txt" };
+const previous = await client.projects.files.read(path);
+if (!previous.truncated) {
+  const digest = createHash("sha256").update(previous.contents, "utf8").digest("hex");
+  await client.projects.files.write({
+    ...path,
+    contents: "Updated notes\n",
+    ifRevisions: [`${previous.contents.length}:${digest}`],
+  });
+}
+```
+
 On stock 0.1.17, `projects.searchEntries` can match path globs such as `src/*.ts` in its existing `query` field. The call requires `filesystem:read`. Keep a selected entry by its returned path if it is still present after the search refreshes, since the server can return a different ordering.
 
 Use `trackedFolders` on project creation or to replace the entire list of added
@@ -217,6 +236,10 @@ for await (const item of client.rpc.stream("git.runStackedAction", {
 const { commits } = await client.rpc.call("review.getBranchCommits", { cwd, baseRef: "main" });
 const { sources } = await client.rpc.call("review.getDiffPreview", { cwd, baseRef: "main" });
 ```
+
+When the environment advertises `reviewFileGroups`, read patches for 1–32 files in one comparison by sending `files` to `review.getDiffPreview` with `filesystem:read`. Pass `path`, `previousPath` (null if absent), `sourceKind`, and the preview's `changeType` if available. Stock still checks tracked paths. If a file has no source in the response, request it separately using `file`. Servers without the capability ignore `files` and diff the full comparison.
+
+`client.vcs.createWorktree` creates a managed checkout with `source-control:write`. Send `path: null` so the host chooses the folder. On Git repositories with `createWorktreeAhead`, set `ahead: true` to prepare a checkout for the next new thread. The call stays pending until the checkout is used or discarded. Add `startFromOrigin: true` to let the host fetch the starting ref from its upstream remote or origin. It can fall back to the local ref.
 
 `subscribeVcsBranch` streams the checked-out branch of `cwd` as `{ refName }`,
 `null` when HEAD is detached. It sends the current branch first and then each
@@ -367,6 +390,8 @@ reference answers also need `providers:manage`. The server keeps the saved
 values, and the thread learns only the status.
 
 When `server.getConfig` reports `pastedSecretFiles`, `secrets.storePasted` takes `{ threadId, value }` and requires `orchestration:operate`. Each call writes a new owner-only file on the T3 Code host and returns its path as `file`. Stock removes files older than 24 hours during startup and hourly sweeps. Use the path for the current work and submit the value again for a later run. Keep the pasted value out of chat and logs.
+
+If the config also reports `pastedSecretReferences`, you can send `{ threadId, reference }` with both `orchestration:operate` and `providers:manage`. The server reads the configured secret provider once and stores the value in the same kind of owner-only file. The reply carries the file path.
 
 A credential setting, such as a usage limit source's `managementKey` or an EAS
 host's `accessToken`, takes either the literal or a secret provider reference

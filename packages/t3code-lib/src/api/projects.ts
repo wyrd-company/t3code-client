@@ -79,9 +79,12 @@ export interface ProjectFilesApi {
     input: ProjectListIgnoredFilesInput,
     signal?: AbortSignal,
   ): Promise<ProjectListIgnoredFilesResult>;
-  /** Read a file; `allowMissing` returns an empty result with `exists: false` for an absent file. */
+  /** Read with `filesystem:read`. `allowMissing` reports absence. With `base64FileTransfer`, `encoding: "base64"` reads file bytes. */
   read(input: ProjectReadFileInput, signal?: AbortSignal): Promise<ProjectReadFileResult>;
-  /** Write a workspace file. */
+  /**
+   * Write a workspace file with `filesystem:write`. `encoding: "base64"` writes file bytes on servers
+   * with `base64FileTransfer`. On stock 0.1.18, `ifRevisions` leaves a changed or deleted file as it is.
+   */
   write(input: ProjectWriteFileInput, signal?: AbortSignal): Promise<ProjectWriteFileResult>;
   /** Search workspace entry names. */
   searchEntries(
@@ -118,6 +121,10 @@ export function normalizeWorkspaceRoot(workspaceRoot: string): string {
  * absent file. Omitted or false `allowMissing` retains the missing-file error.
  * The optional boolean result field `exists` can be omitted by the server;
  * omission does not mean that the file is absent.
+ *
+ * With `base64FileTransfer`, set `encoding: "base64"` to read or write
+ * file bytes. Stock 0.1.18 accepts `ifRevisions` to keep a changed or deleted
+ * file as it is, returning `changed_on_disk` when the write is refused.
  *
  * `projects.files.listIgnored({ cwd })` lists the untracked files git ignores
  * under `cwd`. Each entry has a nonempty `path` that preserves leading and trailing whitespace and a nonnegative integer `byteLength`.

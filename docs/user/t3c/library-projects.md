@@ -27,6 +27,9 @@ empty contents, zero byteLength, truncated false and <code>exists: false</code> 
 absent file. Omitted or false <code>allowMissing</code> retains the missing-file error.
 The optional boolean result field <code>exists</code> can be omitted by the server;
 omission does not mean that the file is absent.</p>
+<p>With <code>base64FileTransfer</code>, set <code>encoding: &quot;base64&quot;</code> to read or write
+file bytes. Stock 0.1.18 accepts <code>ifRevisions</code> to keep a changed or deleted
+file as it is, returning <code>changed_on_disk</code> when the write is refused.</p>
 <p><code>projects.files.listIgnored({ cwd })</code> lists the untracked files git ignores
 under <code>cwd</code>. Each entry has a nonempty <code>path</code> that preserves leading and trailing whitespace and a nonnegative integer <code>byteLength</code>.
 The server leaves out wholly ignored folders and ignored
@@ -57,6 +60,10 @@ empty contents, zero byteLength, truncated false and `exists: false` for an
 absent file. Omitted or false `allowMissing` retains the missing-file error.
 The optional boolean result field `exists` can be omitted by the server;
 omission does not mean that the file is absent.
+
+With `base64FileTransfer`, set `encoding: "base64"` to read or write
+file bytes. Stock 0.1.18 accepts `ifRevisions` to keep a changed or deleted
+file as it is, returning `changed_on_disk` when the write is refused.
 
 `projects.files.listIgnored({ cwd })` lists the untracked files git ignores
 under `cwd`. Each entry has a nonempty `path` that preserves leading and trailing whitespace and a nonnegative integer `byteLength`.

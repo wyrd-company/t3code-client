@@ -41,6 +41,8 @@ is the server's within-thread find and requires `orchestration:read`. When resum
 
 To read only selected records, call `orchestration.getThreadProjection` with `fields`. The thread record still comes back, with empty arrays for unrequested records. Use `subagentId` to narrow the `subagents` slice and `omitCheckpointFiles` when checkpoint IDs and ordinals are sufficient. For within-thread find, pass `providerInstanceId` to choose which provider's catalog supplies skill labels. Explicit `skills` take precedence.
 
+With `threadFind` on stock 0.1.18, pass `noneSelectedLabel` to search for the translated label on answered cards with no selection. The default is “None selected”. The option also works with `orchestration.searchThreadStream` and requires `orchestration:read`.
+
 ## Watching threads
 
 `T3Client.create` accepts optional connection timing: `backoff` (the exported
@@ -88,6 +90,8 @@ later automatic agent message into the active run while that queue entry waits.
 Mention paths and review comment paths keep their leading and trailing spaces.
 
 When you dispatch `runtime-request.respond` directly with `orchestration:operate`, stock WebSocket access stamps `createdBy: "user"`. It takes the supplied `creationSource` or defaults it to `web`. For live questions, a recorded answer with text carries that attribution. An ordinary approval decision resolves the request.
+
+On stock 0.1.18, send an optional `answeredBy` thread reference with a user-input answer to record where it came from. Use `stoppedBy` on a direct `run.interrupt` or `thread.stop` to record the initiating thread on a stop item. These commands require `orchestration:operate`, and `thread.stop` also needs a server that advertises `threadStop`. A reference can include the environment ID and title alongside the thread ID.
 
 When a push needs approval to run repository hooks, an `approval-requested`
 event can carry `item.pushHooks` with the branch, hook files and configured
@@ -241,6 +245,8 @@ Check `environment.capabilities.scheduledTaskGateScripts` before relying on a ga
 When reading a scheduled task, use `sendMode ?? "queue"` for the stored mode, including on older servers. Stock 0.1.17 uses that mode only when continuing a thread. New-thread and fresh-session runs queue. If `lastRunStatus` is `succeeded`, also check `lastRunQueued` and `lastRunInProgress` before showing the turn as complete.
 
 When the server advertises `scheduledTaskSendMode`, set `sendMode: "auto"` in an upsert or update to let future deliveries steer an eligible active run in the continuing thread. Set `"queue"` to queue instead, or omit the field to keep the stored mode. This requires `orchestration:operate` and the update method also reads the task with `orchestration:read`.
+
+When creating a task on stock 0.1.18, use `client.scheduledTasks.upsert` with `createdFrom: { threadId }` to record its originating thread. This requires `orchestration:operate`. Stock keeps the original attribution on every later save. The separate `threadId` on the upsert sets the delivery target.
 
 When writing a webhook filter on stock 0.1.18, use nonempty path segments such as `body.action` or `headers.x-event`. A stored filter with an empty or trailing segment can still be read. Correct its path before sending it in a new filter list.
 

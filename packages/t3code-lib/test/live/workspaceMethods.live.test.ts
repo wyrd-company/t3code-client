@@ -251,8 +251,40 @@ describe.skipIf(!hasLiveServer)("workspace methods", () => {
     });
     // A branch range reads its new side from the working tree.
     expect(contents).toMatchObject({ oldContents: "first\n", newContents: "third\n" });
-    git(cwd, "checkout", "--", "sample.txt");
-    git(cwd, "switch", "main");
+
+    const included = NodePath.join(cwd, "included.txt");
+    const excluded = NodePath.join(cwd, "excluded.txt");
+    try {
+      expect((await client.server.environment()).capabilities.reviewFileGroups).toBe(true);
+      await NodeFSP.writeFile(included, "included change\n");
+      await NodeFSP.writeFile(excluded, "excluded change\n");
+      const grouped = await client.rpc.call("review.getDiffPreview", {
+        cwd,
+        files: [
+          {
+            path: "sample.txt",
+            previousPath: null,
+            sourceKind: "working-tree",
+            changeType: "change",
+          },
+          { path: "included.txt", previousPath: null, sourceKind: "working-tree" },
+        ],
+      });
+      expect(grouped.sources).toHaveLength(2);
+      expect(grouped.sources.map((source) => source.diff)).toEqual(
+        expect.arrayContaining([
+          expect.stringContaining("+third"),
+          expect.stringContaining("+included change"),
+        ]),
+      );
+      const paths = grouped.sources.flatMap(({ files = [] }) => files.map(({ path }) => path));
+      expect(paths.sort()).toEqual(["included.txt", "sample.txt"]);
+    } finally {
+      await NodeFSP.rm(included, { force: true });
+      await NodeFSP.rm(excluded, { force: true });
+      git(cwd, "checkout", "--", "sample.txt");
+      git(cwd, "switch", "main");
+    }
   });
 
   it("refuses a review outside the workspace root, with a typed record", async () => {

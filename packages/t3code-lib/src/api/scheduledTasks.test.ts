@@ -20,7 +20,7 @@ import {
 } from "../errors.ts";
 import { RpcClient } from "../rpc/client.ts";
 import { rpcMethods } from "../rpc/registry.ts";
-import { scheduledTaskId } from "../schemas/common.ts";
+import { scheduledTaskId, threadId } from "../schemas/common.ts";
 import { RpcConnection } from "../transport/rpcConnection.ts";
 import { SocketTransport } from "../transport/socket.ts";
 import { ScheduledTasksApi } from "./scheduledTasks.ts";
@@ -136,8 +136,12 @@ describe("ScheduledTasksApi", () => {
       runtimeMode: "full-access",
       interactionMode: "default",
     };
+    const attributed = { ...upsert, createdFrom: { threadId: threadId("sample-origin") } };
     await api.upsert(upsert);
-    expect(sent("scheduledTasks.upsert")).toEqual([upsert]);
+    await expect(api.upsert(attributed)).resolves.toMatchObject({
+      createdFrom: attributed.createdFrom,
+    });
+    expect(sent("scheduledTasks.upsert")).toEqual([upsert, attributed]);
   });
 
   it("rejects a sub-minute interval and an invalid dedupe template before sending", async () => {

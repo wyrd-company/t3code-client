@@ -21,11 +21,20 @@ import { KeybindingCommandInput, ResolvedKeybindingsConfig } from "./keybindings
 import { SecretReference } from "./providerInstance.ts";
 import { ServerConfigIssues } from "./server.ts";
 
-export const SecretStorePastedInput = z.looseObject({
-  threadId: ThreadId,
-  /** The pasted value to store outside the conversation. */
-  value: TrimmedNonEmptyString.max(4096),
-});
+export const SecretStorePastedInput = z.union([
+  z.looseObject({
+    threadId: ThreadId,
+    /** The pasted value to store outside the conversation. */
+    value: TrimmedNonEmptyString.max(4096),
+    reference: z.never().optional(),
+  }),
+  z.looseObject({
+    threadId: ThreadId,
+    /** Read once through a configured secret provider. Requires `pastedSecretReferences` and `providers:manage`. */
+    reference: SecretReference,
+    value: z.never().optional(),
+  }),
+]);
 export type SecretStorePastedInput = z.infer<typeof SecretStorePastedInput>;
 
 export const SecretStorePastedResult = z.looseObject({

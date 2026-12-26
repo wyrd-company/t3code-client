@@ -19,6 +19,8 @@ with a <code>T3RpcError</code> whose <code>GitCommandError</code> record can car
 <code>reason</code>: a growing set of Git failure tags such as <code>branch_already_exists</code>
 or <code>ref_not_found</code>. Omission means the server did not recognise the cause;
 an unknown reason string is preserved.</p>
+<p>With <code>reviewFileGroups</code>, call <code>review.getDiffPreview</code> with <code>files</code> and
+<code>filesystem:read</code> to read patches for up to 32 files of one comparison.</p>
 </dd>
 </dl>
 
@@ -31,6 +33,9 @@ with a `T3RpcError` whose `GitCommandError` record can carry optional
 `reason`: a growing set of Git failure tags such as `branch_already_exists`
 or `ref_not_found`. Omission means the server did not recognise the cause;
 an unknown reason string is preserved.
+
+With `reviewFileGroups`, call `review.getDiffPreview` with `files` and
+`filesystem:read` to read patches for up to 32 files of one comparison.
 
 **Kind**: global class
 
@@ -83,7 +88,9 @@ status(
 
 ### vcsApi.createWorktree()
 
-Create a worktree in the server's managed folder. Supply `path: null`.
+Create a worktree in the server's managed folder with `source-control:write`. Supply `path: null`.
+With `createWorktreeAhead`, `ahead: true` prepares a checkout and waits for use or cleanup.
+`startFromOrigin: true` on that request can fetch from the branch's upstream remote or origin.
 
 ```ts
 createWorktree(

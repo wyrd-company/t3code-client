@@ -76,6 +76,9 @@ empty contents, zero byteLength, truncated false and <code>exists: false</code> 
 absent file. Omitted or false <code>allowMissing</code> retains the missing-file error.
 The optional boolean result field <code>exists</code> can be omitted by the server;
 omission does not mean that the file is absent.</p>
+<p>With <code>base64FileTransfer</code>, set <code>encoding: &quot;base64&quot;</code> to read or write
+file bytes. Stock 0.1.18 accepts <code>ifRevisions</code> to keep a changed or deleted
+file as it is, returning <code>changed_on_disk</code> when the write is refused.</p>
 <p><code>projects.files.listIgnored({ cwd })</code> lists the untracked files git ignores
 under <code>cwd</code>. Each entry has a nonempty <code>path</code> that preserves leading and trailing whitespace and a nonnegative integer <code>byteLength</code>.
 The server leaves out wholly ignored folders and ignored
@@ -585,6 +588,9 @@ preserved and advertises no support. The descriptor exposes optional
 Configuration reads expose optional <code>secretProviderSettings</code> and <code>secretReferences</code>,
 and <code>observability</code> exposes the optional source and variable of each OTLP endpoint.
 A settings endpoint has a null variable. These flags and fields do not change a setting.</p>
+<p>With <code>pastedSecretReferences</code>, <code>secrets.storePasted</code> can read a configured
+secret provider once and write an owner-only file. Sending a reference needs
+<code>orchestration:operate</code> and <code>providers:manage</code>.</p>
 </dd>
 <dt><a href="#VcsApi">VcsApi</a></dt>
 <dd><p>Repository references, worktrees and status. A failed Git command rejects
@@ -592,6 +598,8 @@ with a <code>T3RpcError</code> whose <code>GitCommandError</code> record can car
 <code>reason</code>: a growing set of Git failure tags such as <code>branch_already_exists</code>
 or <code>ref_not_found</code>. Omission means the server did not recognise the cause;
 an unknown reason string is preserved.</p>
+<p>With <code>reviewFileGroups</code>, call <code>review.getDiffPreview</code> with <code>files</code> and
+<code>filesystem:read</code> to read patches for up to 32 files of one comparison.</p>
 </dd>
 <dt><a href="#ScheduledTasksApi">ScheduledTasksApi</a></dt>
 <dd><p>Scheduled tasks: interval, fixed-time, one-time and webhook triggers that
@@ -1695,6 +1703,10 @@ absent file. Omitted or false `allowMissing` retains the missing-file error.
 The optional boolean result field `exists` can be omitted by the server;
 omission does not mean that the file is absent.
 
+With `base64FileTransfer`, set `encoding: "base64"` to read or write
+file bytes. Stock 0.1.18 accepts `ifRevisions` to keep a changed or deleted
+file as it is, returning `changed_on_disk` when the write is refused.
+
 `projects.files.listIgnored({ cwd })` lists the untracked files git ignores
 under `cwd`. Each entry has a nonempty `path` that preserves leading and trailing whitespace and a nonnegative integer `byteLength`.
 The server leaves out wholly ignored folders and ignored
@@ -2543,7 +2555,8 @@ search(input: ThreadSearchInput, signal?: AbortSignal): Promise<ThreadSearchResu
 
 ### threadsApi.searchContent()
 
-The server's find-within-thread: the selected match, its ordinal and the total.
+Find the selected match, ordinal and total within a thread with `orchestration:read`.
+With `threadFind` on stock 0.1.18, `noneSelectedLabel` changes the searchable label of empty answers.
 
 ```ts
 searchContent(
@@ -2593,7 +2606,8 @@ phase(thread: OrchestrationV2ThreadShell): ThreadPhase;
 
 ### threadsApi.dispatch()
 
-Any orchestration command, validated locally and sent over the socket.
+Send an orchestration command over the socket with `orchestration:operate`.
+Stock 0.1.18 records `stoppedBy` on stops and `answeredBy` on recorded user-input answers.
 
 ```ts
 dispatch(command: OrchestrationV2Command, signal?: AbortSignal): Promise<DispatchResult>;
@@ -3128,6 +3142,10 @@ Configuration reads expose optional `secretProviderSettings` and `secretReferenc
 and `observability` exposes the optional source and variable of each OTLP endpoint.
 A settings endpoint has a null variable. These flags and fields do not change a setting.
 
+With `pastedSecretReferences`, `secrets.storePasted` can read a configured
+secret provider once and write an owner-only file. Sending a reference needs
+`orchestration:operate` and `providers:manage`.
+
 **Kind**: global class
 
 - [ServerApi](#ServerApi)
@@ -3412,6 +3430,9 @@ with a `T3RpcError` whose `GitCommandError` record can carry optional
 or `ref_not_found`. Omission means the server did not recognise the cause;
 an unknown reason string is preserved.
 
+With `reviewFileGroups`, call `review.getDiffPreview` with `files` and
+`filesystem:read` to read patches for up to 32 files of one comparison.
+
 **Kind**: global class
 
 - [VcsApi](#VcsApi)
@@ -3463,7 +3484,9 @@ status(
 
 ### vcsApi.createWorktree()
 
-Create a worktree in the server's managed folder. Supply `path: null`.
+Create a worktree in the server's managed folder with `source-control:write`. Supply `path: null`.
+With `createWorktreeAhead`, `ahead: true` prepares a checkout and waits for use or cleanup.
+`startFromOrigin: true` on that request can fetch from the branch's upstream remote or origin.
 
 ```ts
 createWorktree(
@@ -3590,6 +3613,7 @@ Check `environment.capabilities.scheduledTaskGateScripts` first. Older servers w
 Omit the script to keep the stored one, or pass null to clear it. Manual runs and webhook deliveries bypass the gate.
 For a task that continues a thread, sendMode "auto" allows a later delivery to steer an eligible active run.
 Omit sendMode to keep the stored mode or default to "queue" for a new task.
+Stock 0.1.18 records `createdFrom` on creation and keeps it on subsequent saves.
 
 ```ts
 async upsert(input: ScheduledTaskUpsertInput, signal?: AbortSignal): Promise<ScheduledTask>;

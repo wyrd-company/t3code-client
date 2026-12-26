@@ -94,6 +94,8 @@ export const ProjectReadFileInput = z.looseObject({
   relativePath: ExactPath.max(PROJECT_READ_FILE_PATH_MAX_LENGTH),
   /** Return an absent-file result instead of failing when the file does not exist. */
   allowMissing: z.boolean().optional(),
+  /** Return bytes as base64 when the server advertises `base64FileTransfer`. The default is text. */
+  encoding: z.literal("base64").optional(),
 });
 export type ProjectReadFileInput = z.infer<typeof ProjectReadFileInput>;
 export const ProjectReadFileResult = z.looseObject({
@@ -112,6 +114,10 @@ export const ProjectWriteFileInput = z.looseObject({
   cwd: TrimmedNonEmptyString,
   relativePath: ExactPath.max(PROJECT_WRITE_FILE_PATH_MAX_LENGTH),
   contents: z.string(),
+  /** Write base64-decoded bytes when the server advertises `base64FileTransfer`. The default is text. */
+  encoding: z.literal("base64").optional(),
+  /** On stock 0.1.18, replace only an existing file whose revision matches this list or the submitted contents. A mismatch returns `changed_on_disk`. */
+  ifRevisions: z.array(z.string()).optional(),
 });
 export type ProjectWriteFileInput = z.infer<typeof ProjectWriteFileInput>;
 export const ProjectWriteFileResult = z.looseObject({ relativePath: ExactPath });

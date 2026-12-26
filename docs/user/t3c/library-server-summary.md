@@ -368,5 +368,8 @@ preserved and advertises no support. The descriptor exposes optional
 Configuration reads expose optional <code>secretProviderSettings</code> and <code>secretReferences</code>,
 and <code>observability</code> exposes the optional source and variable of each OTLP endpoint.
 A settings endpoint has a null variable. These flags and fields do not change a setting.</p>
+<p>With <code>pastedSecretReferences</code>, <code>secrets.storePasted</code> can read a configured
+secret provider once and write an owner-only file. Sending a reference needs
+<code>orchestration:operate</code> and <code>providers:manage</code>.</p>
 </dd>
 </dl>

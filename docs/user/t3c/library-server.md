@@ -374,6 +374,10 @@ Configuration reads expose optional `secretProviderSettings` and `secretReferenc
 and `observability` exposes the optional source and variable of each OTLP endpoint.
 A settings endpoint has a null variable. These flags and fields do not change a setting.
 
+With `pastedSecretReferences`, `secrets.storePasted` can read a configured
+secret provider once and write an owner-only file. Sending a reference needs
+`orchestration:operate` and `providers:manage`.
+
 **Kind**: global class
 
 - [ServerApi](#ServerApi)
