@@ -401,7 +401,7 @@ proposed-design:
 
     A thread stream starts with `{kind:"snapshot", snapshotSequence, projection}`
     unless `afterSequence` is given, in which case persisted events after it are
-    replayed when the cursor can be resumed. The server sends a replacement snapshot when the replay is unavailable or too large. `requestCompletionMarker` puts a `{kind:"synchronized", eventLogId?}` between catch-up and live delivery for both thread and shell subscriptions. Stock 0.1.18 omits the marker's `eventLogId` when the input already named the current event log. Thread socket snapshots carry the sequence, and bounded HTTP thread snapshots can carry `eventLogId`. Shell snapshots can also carry `eventLogId`.
+    replayed when the cursor can be resumed. The server sends a replacement snapshot when the replay is unavailable or too large. `requestCompletionMarker` puts a `{kind:"synchronized", eventLogId?}` between catch-up and live delivery for both thread and shell subscriptions. A shell marker can also carry `throughSequence` to advance past events the subscription filtered out. Stock 0.1.18 omits the marker's `eventLogId` when the input already named the current event log. Thread socket snapshots carry the sequence, and bounded HTTP thread snapshots can carry `eventLogId`. Shell snapshots can also carry `eventLogId`.
 
     Each event is
     `{kind:"event", sequence, event}` where the event is an
@@ -560,7 +560,7 @@ proposed-design:
     `omitOlderSettled` adds `olderSettled` (`before`, `asOfSequence`, `counts`) to
     the snapshot, and those rows are read with
     `orchestration.getOlderSettledThreads` or with `olderSettledBefore` on
-    `orchestration.searchThreads`. On stock 0.1.18, a socket subscription can also omit settled workflow-step threads. The `olderSettled` counts and `orchestration.getOlderSettledThreads` exclude those workflow steps. Search matches carry optional `quality`, `hits`
+    `orchestration.searchThreads`. On stock 0.1.18, both the socket subscription and the HTTP snapshot also omit settled workflow-step threads with `omitOlderSettled`. The `olderSettled` counts and `orchestration.getOlderSettledThreads` exclude those workflow steps. Search matches carry optional `quality`, `hits`
     and `messageId`.
 
     `ServerConfig.lastEventLoopStall` is optional recent server event-loop stall

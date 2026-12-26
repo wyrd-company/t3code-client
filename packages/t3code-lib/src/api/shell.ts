@@ -152,7 +152,8 @@ export class ShellApi {
    * Options: `afterSequence` replays the changes after that cursor instead of sending a snapshot;
    * `httpSnapshotFallback` (with a cursor) answers a gap the server cannot replay with one
    * `snapshot-required` item, after which the subscription ends: read `snapshot()` and watch again
-   * from its `snapshotSequence`. Without it the server sends a socket snapshot instead.
+   * with its `snapshotSequence` as `afterSequence` and its `eventLogId` when present.
+   * Without `httpSnapshotFallback` the server sends a socket snapshot instead.
    * `omitIdleSubagents` and `omitOlderSettled` leave rows out as `snapshot` does; `signal` ends
    * the watch quietly.
    */
