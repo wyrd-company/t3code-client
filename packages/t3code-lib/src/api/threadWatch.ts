@@ -37,7 +37,7 @@ export type ThreadWatchItem =
 export interface ThreadWatchOptions {
   /** Resume after this sequence instead of asking for a snapshot. */
   readonly afterSequence?: number;
-  /** Event-log ID from the same snapshot or synchronization marker as `afterSequence`. */
+  /** Event-log ID for `afterSequence`, from a synchronization marker or bounded HTTP snapshot. */
   readonly eventLogId?: string;
   /** Accept a bounded snapshot: full control-plane state with a recent window of timeline rows. */
   readonly acceptBoundedSnapshot?: boolean;
@@ -107,11 +107,9 @@ async function* run(
             ...rest,
             projection: boundedSnapshotProjection({ ...rest, turnItemsOmitLocalVisible }),
           };
-          const logChanged = eventLogId !== snapshot.eventLogId;
-          eventLogId = snapshot.eventLogId;
           afterSequence = snapshot.snapshotSequence;
           yield { kind: "snapshot", snapshot };
-          yield* tracker.seed(snapshot, logChanged);
+          yield* tracker.seed(snapshot);
           continue;
         }
         if (!tracker.seeded && options.snapshotLoader) {

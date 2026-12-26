@@ -68,7 +68,6 @@ const ThreadStreamBase = taggedUnionWithUnknown("kind", [
   z.looseObject({
     kind: z.literal("snapshot"),
     snapshotSequence: NonNegativeInt,
-    eventLogId: z.string().optional(),
     projection: OrchestrationV2ThreadProjection,
     historyCursor: TrimmedNonEmptyString.nullable().optional(),
     /** Pages within the newest turn. Use historyCursor to page before its prompt. */

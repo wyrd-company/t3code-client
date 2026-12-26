@@ -56,16 +56,13 @@ export class ThreadProjectionTracker {
   }
 
   /** Replaces the projection with a snapshot and announces its open requests. */
-  *seed(
-    snapshot: {
-      readonly snapshotSequence: number;
-      readonly projection: OrchestrationV2ThreadProjection;
-    },
-    logChanged = false,
-  ): Generator<ThreadDerivedItem> {
+  *seed(snapshot: {
+    readonly snapshotSequence: number;
+    readonly projection: OrchestrationV2ThreadProjection;
+  }): Generator<ThreadDerivedItem> {
     this.#projection = snapshot.projection;
     this.#projectedSequence = snapshot.snapshotSequence;
-    if (logChanged) this.#settled.clear();
+    this.#settled.clear();
     for (const run of snapshot.projection.runs) {
       if (isRunTerminalStatus(run.status)) this.#settled.add(run.id);
     }

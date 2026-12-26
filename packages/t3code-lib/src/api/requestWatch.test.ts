@@ -14,6 +14,24 @@ afterEach(async () => {
 });
 
 describe("client.requests.watch at the start", () => {
+  it("subscribes from the HTTP shell snapshot's cursor and event-log ID", async () => {
+    harness = await new Harness().start();
+    const { fake, server } = harness;
+    server.routes.route("GET /api/orchestration/shell", () => ({
+      status: 200,
+      body: { ...fake.listing(), snapshotSequence: 4, eventLogId: "run-1" },
+    }));
+    let subscription: unknown;
+    server.handle("orchestration.subscribeShell", (input, { connection, requestId }) => {
+      subscription = input;
+      connection.send({ _tag: "Chunk", requestId, values: [{ kind: "synchronized" }] });
+      return { kind: "hang" };
+    });
+    const watcher = harness.watch();
+    await watcher.until((w) => w.count("synchronized") === 1);
+    expect(subscription).toMatchObject({ afterSequence: 4, eventLogId: "run-1" });
+  });
+
   it("reports every request pending at the start once, then synchronized", async () => {
     harness = await new Harness().start();
     const { fake } = harness;

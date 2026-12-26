@@ -204,7 +204,7 @@ describe("ShellApi", () => {
       if (payloads.length === 1) {
         send([
           { kind: "snapshot", snapshot: makeShellSnapshot({ snapshotSequence: 5 }) },
-          { kind: "synchronized" },
+          { kind: "synchronized", eventLogId: "run-1" },
         ]);
         send([
           { kind: "project.updated", sequence: 6, project: makeShellProject() },
@@ -229,7 +229,11 @@ describe("ShellApi", () => {
       if (item.kind === "thread.updated" && payloads.length === 1) server.connections[0]?.drop();
     }
     expect(payloads[0]).toEqual({ requestCompletionMarker: true });
-    expect(payloads[1]).toEqual({ requestCompletionMarker: true, afterSequence: 7 });
+    expect(payloads[1]).toEqual({
+      requestCompletionMarker: true,
+      afterSequence: 7,
+      eventLogId: "run-1",
+    });
     expect(items.map((i) => i.kind)).toEqual([
       "snapshot",
       "synchronized",

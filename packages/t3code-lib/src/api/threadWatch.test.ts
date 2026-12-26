@@ -92,15 +92,22 @@ describe("watchThread", () => {
     });
   });
 
-  it("passes the log ID on resume and applies events below the replaced cursor", async () => {
+  it("keeps the learned log ID across replacement snapshots and applies events after a restore", async () => {
     const payloads: unknown[] = [];
+    const completed = makeProjection({
+      runs: [makeRun({ status: "completed", completedAt: at })],
+    });
     server.handle("orchestration.subscribeThread", (payload, context) => {
       payloads.push(payload);
-      if (payloads.length === 1) {
+      if (payloads.length < 3) {
+        const first = payloads.length === 1;
         context.connection.send({
           _tag: "Chunk",
           requestId: context.requestId,
-          values: [{ ...snapshotItem(10), eventLogId: "old-log" }],
+          values: [
+            snapshotItem(first ? 10 : 20, completed),
+            first ? { kind: "synchronized", eventLogId: "run-1" } : { kind: "synchronized" },
+          ],
         });
         return { kind: "hang" };
       }
@@ -108,9 +115,11 @@ describe("watchThread", () => {
         kind: "stream",
         chunks: [
           [
-            { ...snapshotItem(2), eventLogId: "restored-log" },
+            snapshotItem(2),
+            { kind: "synchronized", eventLogId: "restored-log" },
             events.runCreated(3),
             events.turnItemUpdated(4, items.assistantMessage("From the restored log")),
+            events.runUpdated(5, { status: "completed", completedAt: at }),
           ],
         ],
       };
@@ -118,17 +127,22 @@ describe("watchThread", () => {
     const collected: ThreadWatchItem[] = [];
     for await (const item of watchThread(rpc, ids.threadId)) {
       collected.push(item);
-      if (item.kind === "snapshot" && item.snapshot.eventLogId === "old-log") {
-        server.connections[0]?.drop();
+      if (item.kind === "synchronized" && payloads.length < 3) {
+        server.connections.at(-1)?.drop();
       }
     }
-    expect(payloads[1]).toMatchObject({ afterSequence: 10, eventLogId: "old-log" });
+    expect(payloads[1]).toMatchObject({ afterSequence: 10, eventLogId: "run-1" });
+    expect(payloads[2]).toMatchObject({ afterSequence: 20, eventLogId: "run-1" });
     expect(collected.flatMap((item) => (item.kind === "event" ? [item.sequence] : []))).toEqual([
-      3, 4,
+      3, 4, 5,
     ]);
-    expect(collected.at(-1)).toMatchObject({
+    expect(collected.find((item) => item.kind === "assistant-delta")).toMatchObject({
       kind: "assistant-delta",
       delta: "From the restored log",
+    });
+    expect(collected.at(-1)).toMatchObject({
+      kind: "turn-settled",
+      outcome: { state: "completed" },
     });
   });
 
