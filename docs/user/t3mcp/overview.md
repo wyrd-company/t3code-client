@@ -11,7 +11,7 @@ relationships:
 
 # How t3mcp complements stock T3 Code MCP
 
-`@wyrd-company/t3code-mcp` is a stdio MCP server that runs alongside the built-in MCP server in stock T3 Code 0.1.17 (orchestration protocol 2). Rather than duplicating stock tools, it exposes operational inspection, webhook diagnostics, execution-only schedule configuration, queue recovery, terminal reads, and host diagnostics through the same saved profiles used by `t3c`.
+`@wyrd-company/t3code-mcp` is a stdio MCP server that runs alongside the built-in MCP server in stock T3 Code 0.1.18 (orchestration protocol 2). Rather than duplicating stock tools, it exposes operational inspection, webhook diagnostics, execution-only schedule configuration, queue recovery, terminal reads, and host diagnostics through the same saved profiles used by `t3c`.
 
 ## Boundary with stock T3 Code MCP
 

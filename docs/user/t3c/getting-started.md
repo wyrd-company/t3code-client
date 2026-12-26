@@ -13,7 +13,7 @@ relationships:
 
 In this tutorial, we install `t3c`, pair a named profile with a T3 Code server, start a thread, wait for the assistant's reply, continue the same thread, and list our projects and threads.
 
-We need Node >=22.16 and access to a stock T3 Code 0.1.17 server (orchestration protocol 2).
+We need Node >=22.16 and access to a stock T3 Code 0.1.18 server (orchestration protocol 2).
 
 ![t3c pairs a profile, starts and waits for a thread, and lists projects](assets/demo.gif)
 
@@ -68,8 +68,8 @@ t3c version
 ```text
 cli: 0.3.3
 library: 0.12.0
-target: 0.1.17
-server: {"version":"0.1.17","protocol":2,"verdict":"match"}
+target: 0.1.18
+server: {"version":"0.1.18","protocol":2,"verdict":"match"}
 sources: {"server":"profile","credentials":"profile"}
 url: https://server.example
 ```

@@ -41,6 +41,8 @@ Some providers publish quota updates asynchronously; run `t3c provider status <e
 
 ## Query daily or hourly historical usage
 
+Use `t3c usage summary` for a selected paired server, non-UTC windows or control over scan freshness. On the T3 Code server host, stock `t3 usage tokens` and `t3 usage cost` return UTC day-range JSON, and `t3 usage limits` returns cached subscription windows.
+
 Provide inclusive calendar dates (`--since-day`, `--until-day`) and an IANA `--time-zone`:
 
 ```sh

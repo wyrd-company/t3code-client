@@ -14,7 +14,7 @@ relationships:
 
 In this tutorial, we verify that `@wyrd-company/t3code-mcp` runs locally, connect it to a paired `t3c` server profile in Claude Code, and call `provider_status` and `server_host_resources` to inspect our T3 Code server.
 
-We need Node >=22.16 and a stock T3 Code 0.1.17 server (orchestration protocol 2).
+We need Node >=22.16 and a stock T3 Code 0.1.18 server (orchestration protocol 2).
 
 ![t3code-mcp lists its 31 tools and answers provider_status and server_host_resources over stdio](assets/t3mcp-setup.gif)
 
