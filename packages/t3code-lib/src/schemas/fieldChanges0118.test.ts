@@ -8,7 +8,10 @@ import { OrchestrationV2CommandOutputFrame } from "./orchestration/commandOutput
 import { OrchestrationV2Notification } from "./orchestration/messages.ts";
 import { ModelSelection } from "./orchestration/model.ts";
 import { ProviderAuthInteraction, ProviderAuthResponse } from "./providerSetup.ts";
-import { SourceControlPublishRepositoryInput } from "./sourceControl.ts";
+import {
+  SourceControlPublishHostInput,
+  SourceControlPublishRepositoryInput,
+} from "./sourceControl.ts";
 import {
   ScheduledTaskWebhookFilter,
   ScheduledTaskWebhookFilterRecord,
@@ -157,6 +160,11 @@ describe("stock 0.1.18 existing calls", () => {
     };
     expect(SourceControlPublishRepositoryInput.parse(input).cwd).toBe(input.cwd);
     expect(SourceControlPublishRepositoryInput.safeParse({ ...input, cwd: "  " }).success).toBe(
+      false,
+    );
+    const hostInput = { cwd: input.cwd, provider: input.provider };
+    expect(SourceControlPublishHostInput.parse(hostInput).cwd).toBe(input.cwd);
+    expect(SourceControlPublishHostInput.safeParse({ ...hostInput, cwd: "  " }).success).toBe(
       false,
     );
     expect(ModelSelection.parse({ provider: "sample", model: "demo", instanceId: null })).toEqual({

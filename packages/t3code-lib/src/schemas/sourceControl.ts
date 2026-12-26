@@ -150,7 +150,7 @@ export type SourceControlPublishRepositoryInput = z.infer<
 >;
 
 export const SourceControlPublishHostInput = z.looseObject({
-  cwd: TrimmedNonEmptyString,
+  cwd: NonBlankString,
   provider: SourceControlProviderKind,
 });
 export type SourceControlPublishHostInput = z.infer<typeof SourceControlPublishHostInput>;
