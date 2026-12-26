@@ -73,7 +73,7 @@ On 0.1.14, `workspace.listFolders` can report `hasCommits: false` for a Git fold
 
 When the environment advertises `base64FileTransfer`, send `encoding: "base64"` to `client.projects.files.read` or `.write` to read or replace exact bytes. Read with `filesystem:read` and write with `filesystem:write`. Decode the returned `contents` only after checking `truncated`.
 
-On stock 0.1.18, use `ifRevisions` when writing an edit based on an earlier read. Compute each revision from the read's `contents` in the same encoding you will write. The format is the string's UTF-16 length, a colon, and the SHA-256 digest of its UTF-8 bytes as lowercase hex. Stock accepts an unchanged revision or a file that already contains the submitted contents. A changed or deleted file returns `ProjectWriteFileError` with `failure: "changed_on_disk"` and keeps the filesystem state. Confirm stock support before depending on this guard.
+On stock 0.1.18, use `ifRevisions` when writing an edit based on an earlier read. Compute each revision from the read's `contents` in the same encoding you will write. The format is the string's UTF-16 length, a colon, and the SHA-256 digest of its UTF-8 bytes as lowercase hex. Stock accepts an unchanged revision or a file that already contains the submitted contents. A changed or deleted file returns `ProjectWriteFileError` with `failure: "changed_on_disk"` and keeps the filesystem state. Servers before 0.1.18 ignore `ifRevisions` and overwrite the file. The guard has no capability flag. Check `serverVersion` with `client.server.environment()` before relying on it.
 
 ```ts
 import { createHash } from "node:crypto";
@@ -237,9 +237,9 @@ const { commits } = await client.rpc.call("review.getBranchCommits", { cwd, base
 const { sources } = await client.rpc.call("review.getDiffPreview", { cwd, baseRef: "main" });
 ```
 
-When the environment advertises `reviewFileGroups`, read patches for 1–32 files in one comparison by sending `files` to `review.getDiffPreview` with `filesystem:read`. Pass `path`, `previousPath` (null if absent), `sourceKind`, and the preview's `changeType` if available. Stock still checks tracked paths. If a file has no source in the response, request it separately using `file`. Servers without the capability ignore `files` and diff the full comparison.
+When the environment advertises `reviewFileGroups`, read patches for 1–32 files in one comparison by sending `files` to `review.getDiffPreview` with `filesystem:read`. Pass `path`, `previousPath` (null if absent), `sourceKind`, and the preview's `changeType` if available. All files in the request must share a `sourceKind`. Stock still checks tracked paths. If a file has no source in the response, request it separately using `file`. Servers without the capability ignore `files` and diff the full comparison.
 
-`client.vcs.createWorktree` creates a managed checkout with `source-control:write`. Send `path: null` so the host chooses the folder. On Git repositories with `createWorktreeAhead`, set `ahead: true` to prepare a checkout for the next new thread. The call stays pending until the checkout is used or discarded. Add `startFromOrigin: true` to let the host fetch the starting ref from its upstream remote or origin. It can fall back to the local ref.
+`client.vcs.createWorktree` creates a managed checkout with `source-control:write`. Send `path: null` so the host chooses the folder. On Git repositories with `createWorktreeAhead`, set `ahead: true` to prepare a checkout for the next new thread. Stock holds an unused checkout for up to five minutes and keeps the call pending until the checkout is used or discarded. The returned preparation path is unusable because the checkout has already moved or been removed. A failure report can arrive five minutes later. Abort a pending call to discard the checkout. Add `startFromOrigin: true` to let the host fetch the starting ref from its upstream remote or origin. It can fall back to the local ref.
 
 `subscribeVcsBranch` streams the checked-out branch of `cwd` as `{ refName }`,
 `null` when HEAD is detached. It sends the current branch first and then each

@@ -49,7 +49,7 @@ export const ReviewDiffPreviewInput = z.looseObject({
   /** Return file stats without patches; `patchesDeferred` marks such a source. */
   metadataOnly: z.boolean().optional(),
   file: ReviewDiffFileInput.optional(),
-  /** Read 1–32 files from one comparison when the server advertises `reviewFileGroups`. Stock returns one source per file it can read in the group. */
+  /** Read 1–32 files that share a `sourceKind` when the server advertises `reviewFileGroups`. Stock returns one source per file it can read in the group. */
   files: z.array(ReviewDiffFileInput).min(1).max(32).optional(),
 });
 export type ReviewDiffPreviewInput = z.infer<typeof ReviewDiffPreviewInput>;
