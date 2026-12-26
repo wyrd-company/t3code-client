@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.1.13
+
+### Features
+
+- Bring published t3c and t3mcp documentation into compliance with the user documentation standard and complete CLI help descriptions.
+
+### Fixes
+
+- Document T3 Code 0.1.18 as the target for t3c and t3code-mcp.
+- Cap process display names at 500 characters alongside commands in the companion MCP server_processes and server_resource_history tools.
+
 ## 0.1.12
 
 ### Fixes

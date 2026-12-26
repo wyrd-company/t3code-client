@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.4
+
+### Fixes
+
+- Correct empty webhook filter path segments in JSON passed to `t3c schedule create` or `t3c schedule update`: the input is now rejected before connecting. Existing stored filters remain readable.
+- Document T3 Code 0.1.18 as the target for t3c and t3code-mcp.
+- Bring published t3c and t3mcp documentation into compliance with the user documentation standard and complete CLI help descriptions.
+
 ## 0.3.3
 
 ### Features

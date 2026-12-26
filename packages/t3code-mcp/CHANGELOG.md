@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.2
+
+### Fixes
+
+- Return the JSON-RPC Invalid params error when MCP request parameters fail protocol validation.
+- Document T3 Code 0.1.18 as the target for t3c and t3code-mcp.
+- Cap process display names at 500 characters alongside commands in the companion MCP server_processes and server_resource_history tools.
+
 ## 0.3.1
 
 ### Fixes

@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.4.15
+
+### Features
+
+- Bring published t3c and t3mcp documentation into compliance with the user documentation standard and complete CLI help descriptions.
+
+### Fixes
+
+- Target stock T3 Code 0.1.18. `threads.update` no longer accepts `continuation: { messageId, text }`: call `threads.update` without a continuation to move the workspace, wait for it to return, then send new text; the two operations are no longer atomic. Stock 0.1.18 refuses the plain workspace update while a turn is starting or running. Stop the turn and wait for its run to end (`threads.stop` returns before then), or pass `expectedWorktreePath` with the thread’s current worktree path (`null` for the project root) to move the workspace and end the turn before sending the text. To interrupt and resume an existing run with the move, pass `continuation: { messageId, resumeRunId }`. For replay, save the event-log ID from a `synchronized` item, shell snapshot, or bounded HTTP thread snapshot with your sequence; retain the previous ID when a `synchronized` item omits it. Pass it as `eventLogId` with `afterSequence`, and replace cached rows on an authoritative replacement snapshot even when its sequence is lower. With `omitOlderSettled`, older settled workflow-step threads can now be omitted without appearing in `olderSettled` or `olderSettledThreads`; leave the option off if you need those rows. Writing `mcpGatewayEnabled` or `simlockDeviceHostsEnabled` has no effect on 0.1.18. The gateway is on unless managed policy sets `limits.mcpGateway: false`; read its effective state from `mcpGateway.servers`. Configured `simlockDeviceHosts` are active; remove hosts you do not want active. `SecretStorePastedInput` is now a union: narrow on `value` or `reference` before reading either; its schema no longer has `.shape`. Existing calls with `{ threadId, value }` still work. Correct empty webhook filter path segments before writing; older stored filters remain readable. Update copied `SERVER_SETTINGS_DEFAULTS_DIGEST` values; imports of the constant need no change. Handle `plaintextStorage` in provider sign-in interaction and response unions, `snapshotUnchanged` in config stream events, and `TelemetryLockedError` and `WrappedReadError` in exhaustive `RpcErrorRecord` switches. For an unmatched model, `voice.linkModels` now returns `speech_model_unmatched` instead of `invalid_command`. Source-control lookup, publish and publish-host `cwd` inputs, clone-result `cwd`, worktree launch `repositories[].path`, checkpoint scope `cwd` and `repositoryPath`, and turn diff `repositoryPath` preserve surrounding whitespace; trim those inputs yourself if you relied on trimming.
+- Read a host’s Wrapped history, report client errors at Full telemetry, and manage the host’s telemetry tier. Reuse cached configuration snapshots and configure tool-call retention and eager MCP startup, including individual project MCP server edits.
+- Correct empty webhook filter path segments in JSON passed to `t3c schedule create` or `t3c schedule update`: the input is now rejected before connecting. Existing stored filters remain readable.
+- Read signed HTML with selection forwarding, report opted-in Labs names on the RPC WebSocket, and upload M4A speech when the host advertises support. Read the mint key algorithms in Connect link proofs and document the host’s managed rotation and recovery.
+- Document T3 Code 0.1.18 as the target for t3c and t3code-mcp.
+- Prepare Git worktrees ahead of launch, transfer binary project files, and guard file writes against edits on disk. Request grouped review diffs, translate the within-thread search label, record originating threads on schedules and orchestration commands, and store pasted secrets from a configured provider reference. Tool-call retention is opt-in: when enabled, the host can permanently delete eligible old tool calls, output and reasoning, not threads.
+
 ## 0.4.14
 
 ### Fixes
