@@ -165,32 +165,37 @@ describe("ShellApi", () => {
     expect(snapshot.projects).toHaveLength(1);
   });
 
-  it("replaces a shell restored below its original cursor and relays new events", async () => {
-    let payload: unknown;
-    server.handle("orchestration.subscribeShell", (input) => {
-      payload = input;
-      return {
-        kind: "stream",
-        chunks: [
-          [
-            {
-              kind: "snapshot",
-              snapshot: {
-                ...makeShellSnapshot({ snapshotSequence: 2 }),
-                eventLogId: "restored-log",
-              },
-            },
-            threadUpdated(3),
-          ],
+  it("resumes a restored shell using the replacement snapshot's sequence and log ID", async () => {
+    const payloads: unknown[] = [];
+    server.handle("orchestration.subscribeShell", (input, context) => {
+      payloads.push(input);
+      if (payloads.length === 2) {
+        return { kind: "stream", chunks: [[threadUpdated(3)]] };
+      }
+      context.connection.send({
+        _tag: "Chunk",
+        requestId: context.requestId,
+        values: [
+          {
+            kind: "snapshot",
+            snapshot: { ...makeShellSnapshot({ snapshotSequence: 2 }), eventLogId: "restored-log" },
+          },
         ],
-      };
+      });
+      return { kind: "hang" };
     });
     const items: ShellWatchItem[] = [];
-    for await (const item of shell.watch({ afterSequence: 10, eventLogId: "old-log" }))
+    for await (const item of shell.watch({ afterSequence: 10, eventLogId: "old-log" })) {
       items.push(item);
-    expect(payload).toMatchObject({ afterSequence: 10, eventLogId: "old-log" });
+      if (item.kind === "snapshot") server.connections[0]?.drop();
+    }
+    expect(payloads).toMatchObject([
+      { afterSequence: 10, eventLogId: "old-log" },
+      { afterSequence: 2, eventLogId: "restored-log" },
+    ]);
     expect(items).toMatchObject([
       { kind: "snapshot", snapshot: { eventLogId: "restored-log", snapshotSequence: 2 } },
+      { kind: "reconnected", afterSequence: 2 },
       { kind: "thread.updated", sequence: 3 },
     ]);
   });

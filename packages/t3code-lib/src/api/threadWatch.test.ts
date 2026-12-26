@@ -260,26 +260,32 @@ describe("watchThread", () => {
       runs: [makeRun({ status: "completed", completedAt: at })],
       turnItems: [items.assistantMessage("pong", false)],
     });
-    server.handle("orchestration.subscribeThread", () => ({
-      kind: "stream",
-      chunks: [
-        [events.runCreated(11)],
-        [events.turnItemUpdated(12, items.assistantMessage("pong", false))],
-        [events.runUpdated(13, { status: "completed", completedAt: at })],
-        [{ kind: "synchronized" }],
-        [events.turnItemUpdated(14, items.assistantMessage("pong!", false))],
-      ],
-    }));
+    let payload: unknown;
+    server.handle("orchestration.subscribeThread", (input) => {
+      payload = input;
+      return {
+        kind: "stream",
+        chunks: [
+          [events.runCreated(11)],
+          [events.turnItemUpdated(12, items.assistantMessage("pong", false))],
+          [events.runUpdated(13, { status: "completed", completedAt: at })],
+          [{ kind: "synchronized" }],
+          [events.turnItemUpdated(14, items.assistantMessage("pong!", false))],
+        ],
+      };
+    });
     let loads = 0;
     const collected: ThreadWatchItem[] = [];
     const watch = watchThread(rpc, ids.threadId, {
       afterSequence: 10,
+      eventLogId: "saved-log",
       snapshotLoader: async () => {
         loads += 1;
         return makeSnapshot(seeded, 13);
       },
     });
     for await (const item of watch) collected.push(item);
+    expect(payload).toMatchObject({ afterSequence: 10, eventLogId: "saved-log" });
     expect(loads).toBe(1);
     expect(collected.map((i) => i.kind)).toEqual([
       "snapshot",
