@@ -54,7 +54,7 @@ const { bytes, contentType } = await client.routes.call("assets.read", {
 });
 ```
 
-Stock 0.1.16 can return longer signed URLs for deeply nested paths. Signing an upload requires `orchestration:operate`. For files, read `(await client.server.getConfig()).environment.capabilities.fileAttachments?.maxUploadBytes` on the RPC connection for the advertised limit. Stock advertises up to 2 GiB for a direct loopback or Tailscale connection and 50 MiB on other connections. A large signed upload sent over a tunnel or proxy receives HTTP 413. Stock agent-tool uploads keep their 50 MiB limit.
+Stock 0.1.16 can return longer signed URLs for deeply nested paths. Signing an upload requires `orchestration:operate`. For files, read `(await client.server.getConfig()).environment.capabilities.fileAttachments?.maxUploadBytes` on the RPC connection for the advertised limit. Stock 0.1.18 advertises up to 2 GiB for direct loopback, LAN or Tailscale connections and 50 MiB on other connections. A large signed upload sent over a tunnel or proxy receives HTTP 413. Stock agent-tool uploads keep their 50 MiB limit.
 
 To attach a signed upload to a message, pass a file record with the returned `attachmentId` as `id` and the original byte count as `sizeBytes`. The server assigns a stored attachment ID on message intake. Use the ID from the returned message for later reads. The library encodes files over 50 MiB with a compatibility `sizeBytes` of 50 MiB and the actual count in `fullSizeBytes`. On reads, the library preserves those wire fields. Use `fullSizeBytes ?? sizeBytes` to display the actual size.
 
@@ -112,7 +112,7 @@ catalog; `voice.downloadModel` and `voice.selectModel` need `settings:write`.
 When `voice.status` reports `supportsModelLinking`, `voice.linkModels` uses a model
 file, or the model files of a folder, from elsewhere on the server's disk. It needs
 `settings:write` and `filesystem:read`, and a model's `linkedFrom` names its file only
-to a session with `filesystem:read`.
+to a session with `filesystem:read`. Stock 0.1.18 reports `speech_model_unmatched` when no file at the supplied path matches a linkable model.
 Call `await client.routes.call("voice.unloadModel")` with `settings:write` to release the local speech model from memory. The route returns void. Read `voice.status` to check `modelLoadState` after unloading.
 
 On 0.1.14, `modelLoadState` can report `unloaded`, `loaded` or `busy`. The HTTP options JSON and the WebSocket start frame each have a 300,000-byte UTF-8 limit. A 0.1.13 server still applies its 128,000-byte limit.
@@ -149,7 +149,7 @@ reference. The route needs `settings:write`. Starting with T3 Code 0.1.12,
 a secret reference also needs `providers:manage`. Set `key` to `null` to remove it.
 A cloud failure is a `T3HttpError` with
 status 422 and tag `CloudSpeechError`; `schemas.speech.CloudSpeechError` decodes
-its `body`. Local failures include `invalid_audio`, `speech_unavailable` and `speech_busy`. On stock 0.1.18, `speech_model_unmatched` indicates the requested model does not match the selected one.
+its `body`. Local failures include `invalid_audio`, `speech_unavailable` and `speech_busy`.
 
 `T3Client.openSpeechStream` transcribes while the audio arrives, over its own
 socket. It needs `orchestration:operate`. Send at most 64,000 bytes in each `sendAudio` call. The server defaults to Float32. When `voice.status` reports `supported: true` and `supportsStreamPcm16: true`, set `audioEncoding: "pcm16"` and send signed 16-bit little-endian samples. Set `partialText: false` to keep the acknowledgement for each chunk with `text: null`. `finish` asks for the final text. Unknown events arrive as unknown variants:

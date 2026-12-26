@@ -12,7 +12,7 @@ relationships:
 
 In this tutorial, we install `@wyrd-company/t3code-lib`, connect to a T3 Code server, ensure a project and thread exist, send a prompt while streaming turn events, and close the client cleanly.
 
-We need Node >=22.16, a reachable stock T3 Code 0.1.17 server (orchestration protocol 2), and a valid session token (for example from `t3 auth session issue --ttl 1h --token-only`). See [How the TypeScript library is structured](guide-overview.md) for the client architecture and facade list.
+We need Node >=22.16, a reachable stock T3 Code 0.1.18 server (orchestration protocol 2), and a valid session token (for example from `t3 auth session issue --ttl 1h --token-only`). See [How the TypeScript library is structured](guide-overview.md) for the client architecture and facade list.
 
 Download the complete runnable script: [`library-quickstart.mjs`](examples/library-quickstart.mjs).
 
@@ -66,7 +66,7 @@ T3_SERVER_URL=http://127.0.0.1:3773 T3_TOKEN="$SESSION_TOKEN" node quickstart.mj
 ```
 
 ```json
-{ "label": "sample-environment", "serverVersion": "0.1.17", "protocol": 2 }
+{ "label": "sample-environment", "serverVersion": "0.1.18", "protocol": 2 }
 ```
 
 Notice that `client.close()` runs inside `finally` so the WebSocket transport and timers shut down cleanly even on error.
@@ -145,7 +145,7 @@ T3_SERVER_URL=http://127.0.0.1:3773 T3_TOKEN="$SESSION_TOKEN" T3_WORKSPACE=/srv/
 ```
 
 ```text
-{"label":"sample-environment","serverVersion":"0.1.17","protocol":2}
+{"label":"sample-environment","serverVersion":"0.1.18","protocol":2}
 {"projectId":"project-1","title":"sample"}
 HELLO
 {"threadId":"thread-1","state":"completed"}

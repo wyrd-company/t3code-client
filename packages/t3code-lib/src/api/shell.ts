@@ -43,7 +43,10 @@ export type ShellWatchItem =
 export interface ShellOmitOptions {
   /** Read these rows with `threadFamily` and `worktreeThreadIds`. */
   readonly omitIdleSubagents?: boolean;
-  /** Counts these rows in `snapshot.olderSettled`; read them with `olderSettledThreads`. */
+  /**
+   * Counts pageable rows in `snapshot.olderSettled`; read them with `olderSettledThreads`.
+   * Stock 0.1.18 also omits settled workflow-step threads, which that count and page exclude.
+   */
   readonly omitOlderSettled?: boolean;
 }
 
@@ -53,7 +56,7 @@ export interface ShellWatchOptions extends ShellOmitOptions {
   readonly eventLogId?: string;
   /**
    * With a cursor, a gap the server cannot replay answers one `snapshot-required` item, and the
-   * subscription ends: read `snapshot()` and watch again from its `snapshotSequence`. Without it,
+   * subscription ends: read `snapshot()` and watch again from its sequence and event-log ID. Without it,
    * the server sends a socket snapshot instead.
    */
   readonly httpSnapshotFallback?: boolean;

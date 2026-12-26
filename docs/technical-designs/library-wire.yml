@@ -60,7 +60,7 @@ proposed-design:
     | `POST /api/auth/connect-devices/revoke`               | bearer, access:write | `{proofKeyThumbprint}` → `{revoked}`                                                       |
     | `GET /api/projects`                                   | bearer, orch:read    | `ProjectSnapshot`: every project record                                                    |
     | `POST /api/projects/mutate`                           | bearer, orch:operate | `ProjectMutation` → `Project`                                                              |
-    | `GET /api/orchestration/shell`                        | bearer, orch:read    | `OrchestrationV2ShellHttpSnapshot` (protocol header); with `resumeFrom`, `{resumable: true}` or a snapshot |
+    | `GET /api/orchestration/shell`                        | bearer, orch:read    | `OrchestrationV2ShellHttpSnapshot` (protocol header); with `resumeFrom` and optional `eventLogId`, `{resumable: true}` or a snapshot |
     | `GET /api/orchestration/threads/:threadId`            | bearer, orch:read    | `OrchestrationV2ThreadDetailSnapshot`, the full projection; 404 `thread_not_found`         |
     | `GET /api/orchestration/threads/:threadId/bounded`    | bearer, orch:read    | `OrchestrationV2ThreadBoundedSnapshot`: a recent window plus `historyCursor`; query flags  |
     | `GET /api/orchestration/threads/:threadId/history`    | bearer, orch:read    | query `cursor`; `OrchestrationV2ThreadHistoryPage`; 400 `invalid_history_cursor`           |
@@ -200,8 +200,7 @@ proposed-design:
     and `compactTurnItems` on the bounded route, `deferWork` on the history route,
     `omitIdleSubagents` and `omitOlderSettled` on the shell route. The shell route's
     `resumeFrom` names the cursor of the rows a client holds, loaded with the same
-    omissions; the answer is `{resumable: true}` when the socket can replay from it,
-    and `orchestration.shellSnapshotResume` is its entry. A snapshot carries
+    omissions. Pass the snapshot's `eventLogId` alongside `resumeFrom` when present. The answer is `{resumable: true}` when the socket can replay from the cursor. `orchestration.shellSnapshotResume` is its entry. A snapshot carries
     `projectIdentities`, which a resumed `orchestration.subscribeShell` sends back as
     `knownProjectIdentities`. The route table
     does not offer the wire forms `compactIds` and `dedupeBodies`: they save bytes,
@@ -324,8 +323,8 @@ proposed-design:
     | `orchestration.getThreadFamily`          | orch:read    | `{threadId}` → `{snapshotSequence, threads}`: active threads with the same root                                                                       |
     | `orchestration.getWorktreeThreadIds`     | orch:read    | `{worktreePath}` → `{threadIds}`                                                                                                                      |
     | `orchestration.getOlderSettledThreads`   | orch:read    | `{before: {settledAt, threadId?}, projectIds?, limit}` → `{snapshotSequence, threads, counts}`; `limit: 0` fills only `counts`                        |
-    | `orchestration.subscribeShell`           | orch:read    | `{afterSequence?, requestCompletionMarker?, omitIdleSubagents?, omitOlderSettled?}` → stream of `OrchestrationV2ShellStreamItem`                      |
-    | `orchestration.subscribeThread`          | orch:read    | `{threadId, afterSequence?, requestCompletionMarker?, acceptBoundedSnapshot?, acceptCompactTurnItems?}` → stream of `OrchestrationV2ThreadStreamItem` |
+    | `orchestration.subscribeShell`           | orch:read    | `{afterSequence?, eventLogId?, requestCompletionMarker?, omitIdleSubagents?, omitOlderSettled?}` → stream of `OrchestrationV2ShellStreamItem`                      |
+    | `orchestration.subscribeThread`          | orch:read    | `{threadId, afterSequence?, eventLogId?, requestCompletionMarker?, acceptBoundedSnapshot?, acceptCompactTurnItems?}` → stream of `OrchestrationV2ThreadStreamItem` |
     | `orchestration.subscribeCommandOutput`   | orch:read    | `{threadId, itemId}` → stream of `{kind, text, truncated, running}` frames, ending after `running: false`; fails `OrchestrationV2CommandOutputError`    |
 
     `server.getProviderRuntimeModeLimits` and `workflows.about` both need
@@ -402,9 +401,9 @@ proposed-design:
 
     A thread stream starts with `{kind:"snapshot", snapshotSequence, projection}`
     unless `afterSequence` is given, in which case persisted events after it are
-    replayed instead (the snapshot is still sent when the replay would be too
-    large or when nothing is newer). `requestCompletionMarker` puts a
-    `{kind:"synchronized"}` between catch-up and live delivery. Each event is
+    replayed when the cursor can be resumed. The server sends a replacement snapshot when the replay is unavailable or too large. `requestCompletionMarker` puts a `{kind:"synchronized", eventLogId?}` between catch-up and live delivery for both thread and shell subscriptions. Stock 0.1.18 omits the marker's `eventLogId` when the input already named the current event log. Thread socket snapshots carry the sequence, and bounded HTTP thread snapshots can carry `eventLogId`. Shell snapshots can also carry `eventLogId`.
+
+    Each event is
     `{kind:"event", sequence, event}` where the event is an
     `OrchestrationV2DomainEvent`: `id`, `threadId`, `occurredAt`, `type`, and a
     `payload` that is the whole record the event changed (`thread.*` carry the
@@ -561,7 +560,7 @@ proposed-design:
     `omitOlderSettled` adds `olderSettled` (`before`, `asOfSequence`, `counts`) to
     the snapshot, and those rows are read with
     `orchestration.getOlderSettledThreads` or with `olderSettledBefore` on
-    `orchestration.searchThreads`. Search matches carry optional `quality`, `hits`
+    `orchestration.searchThreads`. On stock 0.1.18, a socket subscription can also omit settled workflow-step threads. The `olderSettled` counts and `orchestration.getOlderSettledThreads` exclude those workflow steps. Search matches carry optional `quality`, `hits`
     and `messageId`.
 
     `ServerConfig.lastEventLoopStall` is optional recent server event-loop stall

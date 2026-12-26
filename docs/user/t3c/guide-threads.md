@@ -70,7 +70,9 @@ a connection error.
 (the assistant text so far and what the last update appended),
 `approval-requested`, `user-input-requested`, `request-resolved`,
 `turn-settled`, `decode-error`, and `reconnected` after the socket was lost
-and the subscription resumed from the last sequence. To resume from a stored cursor, pass `afterSequence` and the `eventLogId` from the snapshot or synchronization marker that identified that log. Keep the previous ID when a marker omits it. The server can replace the snapshot when the cursor belongs to an old log, so replace cached rows even when the new sequence is lower. When `shell.watch` with `httpSnapshotFallback` yields `snapshot-required`, read a new shell snapshot and resume with its cursor and log ID.
+and the subscription resumed from the last sequence.
+
+To resume from a stored cursor, pass `afterSequence` with its `eventLogId`. For a thread, get the ID from the socket's `synchronized` marker or a bounded HTTP thread snapshot. For the shell, get it from a snapshot or a `synchronized` marker. Keep the previous ID when a marker omits it. When the server sends a replacement snapshot, replace cached rows and use its sequence even if it is lower. If `shell.watch` with `httpSnapshotFallback` yields `snapshot-required`, read a new shell snapshot and resume with its sequence and ID.
 
 On stock 0.1.18, thread detail can name `launchedFrom`, and messages and notifications can identify the originating thread. Command notifications can report `commandCount`, including when the server uses the legacy `background_command` spelling. Expanded command output can include `savedOutputPath`. A tool item with `outputExpired: true` has lost its saved result, so skip fetching the result again.
 

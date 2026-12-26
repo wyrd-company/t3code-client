@@ -17,7 +17,7 @@ relationships:
 - **No Effect dependency.** The library speaks T3 Code's wire formats directly and validates payloads with `zod`. Public operations return standard `Promise` and `AsyncIterable` values.
 - **Forward compatibility.** Unknown object keys pass through, unrecognized union variants decode as `{ unknown: true, raw }`, and live streams yield `decode-error` items and continue flowing rather than crashing on newer server events.
 - **One credential model.** A single `CredentialStore` holds a bearer token or DPoP-bound session token obtained from pairing, desktop bootstrap, or `t3 auth session issue`. Shared server profiles work identically in the library, `t3c`, and `t3code-mcp` (see [Profiles and credentials](profiles-and-credentials.md)).
-- **Orchestration protocol 2.** Socket upgrades and orchestration HTTP routes declare protocol 2 and target stock T3 Code 0.1.17 (`TARGET_T3_CODE_VERSION`), without refusing newer or older compatible servers at runtime.
+- **Orchestration protocol 2.** Socket upgrades and orchestration HTTP routes declare protocol 2 and target stock T3 Code 0.1.18 (`TARGET_T3_CODE_VERSION`), without refusing newer or older compatible servers at runtime.
 
 ## WebSocket transport
 

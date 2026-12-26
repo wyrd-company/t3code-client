@@ -62,7 +62,7 @@ server is already signed in, `start` can return a null URL and a
 
 ## Sign an environment MCP server in through the gateway
 
-Enable `mcpGatewayEnabled` with `server.updateSettings` and `settings:write`. Read `mcpGateway.servers` with `orchestration:read` to see each configured server's `signIn` status and any `unavailable` reason. `mcpGateway.serverIcons` reads the cached icon map with the same scope.
+On stock servers before 0.1.18, enable `mcpGatewayEnabled` with `server.updateSettings` and `settings:write`. Starting with 0.1.18, the gateway is enabled unless server policy disables it. Read `enabled` from `mcpGateway.servers` with `orchestration:read` for its current state. The reply also reports each configured server's `signIn` status and any `unavailable` reason. `mcpGateway.serverIcons` reads the cached icon map with the same scope.
 
 ```ts
 const server = "sample-server";
