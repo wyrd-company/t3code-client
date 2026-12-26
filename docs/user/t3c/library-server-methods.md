@@ -47,7 +47,7 @@ async getSettings(signal?: AbortSignal): Promise<ServerSettings>;
 
 ### serverApi.getWrappedHistory()
 
-Read this host's annual activity and estimated API-price spend with `diagnostics:read` and `orchestration:read`. Rows use indexes into `threads` and `models`. The server can fetch public model prices when its cached table is stale and omits `spend` when rates are unavailable.
+Read this host's annual activity and estimated API-price spend when the server advertises `wrappedHistory`. Requires `diagnostics:read` and `orchestration:read`. Rows use indexes into `threads` and `models`. The server can fetch public model prices when its cached table is stale and omits `spend` when rates are unavailable.
 
 ```ts
 getWrappedHistory(
@@ -74,7 +74,7 @@ reportClientError(
 
 ### serverApi.setTelemetryTier()
 
-Save the host's telemetry choice with `settings:write`. The server drops queued data the lower tier disallows. Set `raise` after the user opts into more data being sent from this host. An environment or policy lock yields `TelemetryLockedError`.
+Save the host's telemetry choice with `settings:write` when the server advertises `telemetryTiers`. The server drops queued data the lower tier disallows. Set `raise` after the user opts into more data being sent from this host. A successful call can return the previous status when the host skips the write. Compare `configuredTier` with the requested tier. An environment or policy lock yields `TelemetryLockedError`.
 
 ```ts
 setTelemetryTier(

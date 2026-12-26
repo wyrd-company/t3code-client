@@ -347,7 +347,7 @@ const { keybindings, issues } = await client.rpc.call("server.upsertKeybinding",
 
 With `settings:write`, set `threadGroupsEnabled` for every client on the server, `backgroundCompactionEnabled` to let supported harnesses compact context in the background, `dismissedMcpSignIns` to suppress sign-in notices for those names in new threads, and `disabledAgentMcpServers` to skip those named servers from agent configurations. Each names list replaces the stored list.
 
-When the server advertises `deleteOldToolCalls`, set that option with `settings:write` to let the host remove old tool calls under database storage pressure.
+When the server advertises `deleteOldToolCalls`, enabling it with `settings:write` lets the host permanently delete eligible tool calls, their output and reasoning once the database reaches 1 GiB of used space, excluding reclaimable pages. Subagent threads qualify after two idle days and other threads after 30. The host also expires long tool inputs and outputs from before a compaction once the compaction is at least two days old. Messages, answers, failed steps, checkpoints and inline timeline items stay.
 
 On 0.1.17, `autoUpdateProviders` enables automatic updates for eligible provider executables and requires `providers:manage`. Use `revokeCodexMcpToolApprovals` with `settings:write` to revoke selected remembered approvals by `projectId`, `instanceId`, `server` (`t3-code` or `t3-code-direct`), and `tool`. A user grants a new remembered approval through the originating request. The stock theme tooling validates and writes the default sidebar layout and its timestamp.
 
@@ -438,7 +438,7 @@ An environment `mcpServers` patch requires `providers:manage`. It replaces each 
 
 With `settings:write`, set `eagerMcpServers` to replace the environment's list of command servers to start with agent sessions. Use `setMcpServerEager: { name, eager }` to change one name. A project's own command server can set `eager` to override the environment list for that project. Starting a configured server can run its command or contact its upstream services.
 
-When the server advertises `projectMcpServerEdits`, use `setProjectMcpServer: { projectId, name, server }` to save one entry while preserving concurrent edits to other project settings. This operation needs both `settings:write` and `providers:manage`.
+When the server advertises `projectMcpServerEdits`, use `setProjectMcpServer: { projectId, name, server }` to save one entry while preserving concurrent edits to other project settings. This operation needs both `settings:write` and `providers:manage`. When you send a transport and omit `eager`, the edit keeps any stored `eager` value.
 
 `disabledSkills` is a list of skill names on the environment. The project's `disabledSkills` override is a map from name to boolean, where `true` disables and `false` enables again. Both settings use `settings:write`.
 
@@ -468,11 +468,12 @@ does not allow fails with `use-disallowed-provider`. A scheduled task that the p
 
 ### Set the host's telemetry tier
 
-Use `client.server.setTelemetryTier` with `settings:write` to save the user's choice of `off`, `minimal` or `full`. Set `raise: true` after the user opts into sending more data from this host. When syncing a choice from another device, send `source: "fleet_sync"` with `updatedAt`. A fleet sync can only lower the tier and an older sync loses to a newer saved choice. Lowering the tier drops queued telemetry that the new tier disallows. A policy or environment lock returns `TelemetryLockedError` with the effective tier and the source of the lock.
+When the server advertises `telemetryTiers`, use `client.server.setTelemetryTier` with `settings:write` to save the user's choice of `off`, `minimal` or `full`. Set `raise: true` after the user opts into sending more data from this host. When syncing a choice from another device, send `source: "fleet_sync"` with `updatedAt`. A fleet sync can only lower the tier and an older sync loses to a newer saved choice. A successful call can return the previous status when the host skips the write. Compare the returned `configuredTier` with the requested tier before confirming the choice. Lowering the tier drops queued telemetry that the new tier disallows. A policy or environment lock returns `TelemetryLockedError` with the effective tier and the source of the lock.
 
 ```ts
-const status = await client.server.setTelemetryTier({ tier: "off" });
-console.log(status.effectiveTier);
+const tier = "off";
+const status = await client.server.setTelemetryTier({ tier });
+if (status.configuredTier === tier) console.log(status.effectiveTier);
 ```
 
 At Full telemetry, `client.server.reportClientError` can queue a web or desktop error class and up to eight app frames for delivery to T3 Code. Call it with `orchestration:read` and pass a class such as `TypeError` as `errorTag` and app-relative frames such as `assets/index-abc.js:1`. The boolean result is true when the server queued the report. Reports below Full and throttled repeats return false.
@@ -504,7 +505,7 @@ The server reads its traces, its process tree and its host. Most of these reads 
 `diagnostics:read`. A failed read is part of the result: `error` is an `Option`
 record and the result keeps what the server could read.
 
-`client.server.getWrappedHistory()` reads one host's annual activity with `diagnostics:read` and `orchestration:read`. Prompt, task, settle, turn and spend rows use indexes into the returned `threads` and `models` arrays. The result carries timing and model metadata while keeping prompt text and unlisted model names on the host. The server can fetch public model prices when its cache is stale. If rates are unavailable, `spend` is omitted.
+When the server advertises `wrappedHistory`, use `client.server.getWrappedHistory()` to read one host's annual activity with `diagnostics:read` and `orchestration:read`. Prompt, task, settle, turn and spend rows use indexes into the returned `threads` and `models` arrays. The result carries timing and model metadata while keeping prompt text and unlisted model names on the host. The server can fetch public model prices when its cache is stale. If rates are unavailable, `spend` is omitted.
 
 T3 Code 0.1.14 reports process names or provider labels in `command`. Use `pid` and `startTimeMs` to identify a process when signaling it.
 

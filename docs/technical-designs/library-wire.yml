@@ -564,7 +564,7 @@ proposed-design:
     `omitOlderSettled` adds `olderSettled` (`before`, `asOfSequence`, `counts`) to
     the snapshot, and those rows are read with
     `orchestration.getOlderSettledThreads` or with `olderSettledBefore` on
-    `orchestration.searchThreads`. On stock 0.1.18, both the socket subscription and the HTTP snapshot also omit settled workflow-step threads with `omitOlderSettled`. The `olderSettled` counts and `orchestration.getOlderSettledThreads` exclude those workflow steps. Search matches carry optional `quality`, `hits`
+    `orchestration.searchThreads`. On stock 0.1.18, both the socket subscription and the HTTP snapshot can also omit settled workflow-step threads older than the cutoff that keeps the 25 newest settled threads, counting those steps for this cutoff. The `olderSettled` counts and `orchestration.getOlderSettledThreads` exclude those workflow steps. Search matches carry optional `quality`, `hits`
     and `messageId`.
 
     `ServerConfig.lastEventLoopStall` is optional recent server event-loop stall

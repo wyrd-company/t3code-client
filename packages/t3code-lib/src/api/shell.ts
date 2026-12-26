@@ -44,8 +44,7 @@ export interface ShellOmitOptions {
   /** Read these rows with `threadFamily` and `worktreeThreadIds`. */
   readonly omitIdleSubagents?: boolean;
   /**
-   * Counts pageable rows in `snapshot.olderSettled`; read them with `olderSettledThreads`.
-   * Stock 0.1.18 also omits settled workflow-step threads, which that count and page exclude.
+   * Counts pageable rows in `snapshot.olderSettled`. Read them with `olderSettledThreads`. Stock 0.1.18 can also omit settled workflow-step threads older than the cutoff that keeps the 25 newest settled threads, counting those steps for this cutoff. The count and page exclude workflow steps.
    */
   readonly omitOlderSettled?: boolean;
 }

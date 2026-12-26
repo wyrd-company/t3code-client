@@ -76,7 +76,7 @@ export const ServerSettingsPatch = z
     githubStarPromptDismissed: z.boolean(),
     /** Lets the server update eligible provider executables automatically. */
     autoUpdateProviders: z.boolean(),
-    /** Settings write. Allows the server to prune old tool calls under database storage pressure. */
+    /** Settings write. At 1 GiB of used database space, stock can permanently delete eligible tool calls, output and reasoning after two idle days for subagents or 30 for other threads. It can also expire long tool inputs and outputs from before a compaction that is at least two days old. Messages, answers, failed steps, checkpoints and inline timeline items stay. */
     deleteOldToolCalls: z.boolean(),
     /** Legacy switch for servers before 0.1.18. */
     mcpGatewayEnabled: z.boolean(),
@@ -155,7 +155,7 @@ export const ServerSettingsPatch = z
     projectSettingsOverrides: z.record(ProjectKey, ProjectSettingsOverride.nullable()),
     /** Remove one project MCP server while keeping other project settings. */
     removeProjectMcpServer: z.looseObject({ projectId: ProjectId, name: McpServerName }),
-    /** Settings and provider management. A transport can run a command or contact an MCP endpoint. */
+    /** Settings and provider management. A transport can run a command or contact an MCP endpoint. Sending a transport and omitting `eager` keeps any stored `eager` value. */
     setProjectMcpServer: z.looseObject({
       projectId: ProjectId,
       name: McpServerName,

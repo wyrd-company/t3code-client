@@ -202,7 +202,7 @@ export const serverMethods = {
   /**
    * The patch determines its scopes. Provider-only settings such as `autoUpdateProviders` use `providers:manage`. Setting or removing a project MCP server needs `settings:write` and `providers:manage`.
    *
-   * An eager command server can start with each session. `deleteOldToolCalls` permits history pruning under database storage pressure.
+   * An eager command server can start with each session. At 1 GiB of used database space, `deleteOldToolCalls` lets stock permanently delete eligible tool calls, output and reasoning from idle threads and expire long tool inputs and outputs from before older compactions. Messages, answers, failed steps, checkpoints and inline timeline items stay.
    */
   "server.updateSettings": defineOptInMethod({
     payload: ServerUpdateSettingsInput,
