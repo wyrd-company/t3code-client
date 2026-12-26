@@ -75,20 +75,13 @@ describe.skipIf(!baseUrl || !token)("live database storage", () => {
         })(),
       );
       for (const status of [facade, typed]) {
-        expect(
-          Object.keys(status)
-            .filter((key) => key !== "canReclaim")
-            .sort(),
-        ).toEqual([
-          "compactCommand",
-          "databaseBytes",
-          "incrementalVacuumEnabled",
-          "reclaimableBytes",
-        ]);
-        expect(typeof status.databaseBytes).toBe("number");
-        expect(typeof status.reclaimableBytes).toBe("number");
-        expect(typeof status.incrementalVacuumEnabled).toBe("boolean");
-        expect(typeof status.compactCommand).toBe("string");
+        expect(status).toMatchObject({
+          canReclaimIncremental: expect.any(Boolean),
+          compactCommand: expect.any(String),
+          databaseBytes: expect.any(Number),
+          incrementalVacuumEnabled: expect.any(Boolean),
+          reclaimableBytes: expect.any(Number),
+        });
         expect(status.reclaimableBytes <= status.databaseBytes).toBe(true);
       }
       await expect.poll(() => frames.interrupts).toBe(2);
