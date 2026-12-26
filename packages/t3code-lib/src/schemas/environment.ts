@@ -240,10 +240,12 @@ export const ExecutionEnvironmentCapabilities = z.looseObject({
   projectMcpServerEdits: z.boolean().optional(),
   createWorktreeAhead: z.boolean().optional(),
   base64FileTransfer: z.boolean().optional(),
+  /** `passthrough` accepts cloud M4A uploads. `decode` also accepts them for local transcription. */
   voiceM4a: forwardCompatibleLiteral(["passthrough", "decode"]).optional(),
   wrappedHistory: z.boolean().optional(),
   telemetryTiers: z.boolean().optional(),
   reviewFileGroups: z.boolean().optional(),
+  /** The environment follows the relay's mint key manifests automatically. */
   cloudMintKeyManifests: z.boolean().optional(),
   issues: z.boolean().optional(),
   issueLinkedThreads: z.boolean().optional(),

@@ -39,6 +39,29 @@ it("preserves conditional status, range and validators without attaching an envi
   expect(fetch.mock.calls[1]?.[1]?.method).toBe("HEAD");
 });
 
+it("sets the signed HTML selection flag only on opted-in reads", async () => {
+  const { fetch, routes } = setup(() => new Response(null, { status: 200 }));
+  const params = { token: "sample.signature", path: "sample.html" };
+  const query = { "t3-selection": "" } as const;
+  await routes.call("assets.read", { params });
+  await routes.call("assets.read", { params, query });
+  await routes.call("assets.readConditional", { params, query });
+  await routes.call("assets.head", { params, query });
+  const requests = fetch.mock.calls.map((args) => new Request(...args));
+  expect(requests.map((request) => new URL(request.url).search)).toEqual([
+    "",
+    "?t3-selection=",
+    "?t3-selection=",
+    "?t3-selection=",
+  ]);
+  expect(requests.map((request) => request.headers.has("authorization"))).toEqual([
+    false,
+    false,
+    false,
+    false,
+  ]);
+});
+
 it("opens synthesis audio before its response body finishes", async () => {
   const readable = new ReadableStream<Uint8Array>({
     start(controller) {

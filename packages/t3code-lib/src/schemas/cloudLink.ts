@@ -3,8 +3,8 @@
 //   implements: library
 // ---
 /**
- * Mirrors the `connect` group of `packages/contracts/src/environmentHttp.ts` and what it takes
- * from `relay.ts`: how a server links to a relay, and how the relay asks the server for its
+ * Mirrors the `connect` groups in `environmentHttp.ts` and `environmentConnectHttp.ts`, and what
+ * they take from `relay.ts`: how a server links to a relay and how the relay asks the server for its
  * health and for a credential. A closed value in an input has its own form, because the same
  * name in a result stays open for a newer server. Unknown keys pass.
  */
@@ -44,7 +44,7 @@ export const RelayEnvironmentConfigRequest = z.looseObject({
   relayIssuer: z.string().optional(),
   cloudUserId: z.string(),
   environmentCredential: z.string(),
-  /** An Ed25519 public key in PEM form. */
+  /** The public key returned by the relay to pin at link time. Stock 0.1.18 accepts Ed25519 and ML-DSA-65 PEM keys. */
   cloudMintPublicKey: z.string(),
   endpointRuntime: z
     .looseObject({

@@ -39,6 +39,8 @@ export const RelayEnvironmentLinkProofPayload = z.looseObject({
   endpoint: RelayLinkProofRequest.shape.endpoint,
   origin: RelayLinkProofRequest.shape.origin,
   scopes: z.array(z.enum(["agent_activity_notifications", "managed_tunnels"])),
+  /** JOSE algorithms the environment can pin. An older environment omits the list and pins EdDSA. */
+  mintKeyAlgorithms: z.array(TrimmedNonEmptyString).optional(),
 });
 export type RelayEnvironmentLinkProofPayload = z.infer<typeof RelayEnvironmentLinkProofPayload>;
 export const RelayHostRequestLinkRequest = z.looseObject({ proof: RelayEnvironmentLinkProof });

@@ -44,6 +44,7 @@ import {
 import { DEFAULT_SPEECH_TRANSCRIPTION_OPTIONS } from "./http/speechAudio.ts";
 import { PreviewViewerTarget } from "./schemas/previewViewer.ts";
 import { SPEECH_STREAM_PATH, type SpeechStreamOptions } from "./schemas/speechStream.ts";
+import { ClientLabsSettingKey } from "./schemas/telemetry.ts";
 import { HttpTransport } from "./transport/http.ts";
 import {
   PREVIEW_TUNNEL_PATH,
@@ -71,6 +72,8 @@ export interface T3ClientOptions {
   readonly clientLabel?: string;
   /** Sent as `clientAppVersion` on the socket upgrade. */
   readonly clientAppVersion?: string;
+  /** With the user's Full telemetry choice, report the names of enabled Labs toggles on each RPC WebSocket upgrade. Omit the option at other tiers. */
+  readonly clientLabs?: readonly ClientLabsSettingKey[];
   readonly fetch?: typeof fetch;
   /** `fetch` carries the session itself, as a cookie jar for a browser session does. */
   readonly fetchAuthenticates?: boolean;
@@ -117,6 +120,9 @@ export class T3Client {
     if (options.credentials && options.accessToken !== undefined) {
       throw new T3PreconditionError("Pass either credentials or accessToken, not both.");
     }
+    const labs = ClientLabsSettingKey.array().safeParse(options.clientLabs ?? []);
+    if (!labs.success) throw new T3PreconditionError("clientLabs must name stock Labs toggles.");
+    const clientLabs = labs.data.join(",");
     this.#baseUrl = options.baseUrl;
     this.#webSocket = options.webSocket;
     const credentials =
@@ -147,7 +153,7 @@ export class T3Client {
     this.#socket = new SocketTransport({
       // Every attempt loads the credential, which also primes `auth.scopesSync()`.
       url: async () => {
-        const url = socketUrl(options);
+        const url = socketUrl(options, clientLabs);
         if (ackWindow > 1) {
           const descriptor = await this.auth.descriptor();
           negotiatedAckWindow = Math.min(ackWindow, descriptor.capabilities?.wsAckWindow ?? 1);
@@ -179,7 +185,7 @@ export class T3Client {
         return url;
       },
       ...(socketAuth === "bearer-header"
-        ? { headers: () => this.#bearerHeaders(socketUrl(options)) }
+        ? { headers: () => this.#bearerHeaders(socketUrl(options, clientLabs)) }
         : {}),
       ...(options.backoff === undefined ? {} : { backoff: options.backoff }),
       ...(options.pingIntervalMs === undefined ? {} : { pingIntervalMs: options.pingIntervalMs }),
@@ -360,7 +366,7 @@ function socketAuthError(reason: string, message: string): T3AuthError {
   });
 }
 
-function socketUrl(options: T3ClientOptions): URL {
+function socketUrl(options: T3ClientOptions, clientLabs: string): URL {
   const url = webSocketUrl("/ws", options.baseUrl);
   // The server answers 426 to an upgrade that does not name the protocol it speaks.
   url.searchParams.set(ORCHESTRATION_PROTOCOL_QUERY_PARAM, ORCHESTRATION_PROTOCOL_VERSION_TEXT);
@@ -374,6 +380,7 @@ function socketUrl(options: T3ClientOptions): URL {
   if (options.clientAppVersion !== undefined) {
     url.searchParams.set("clientAppVersion", options.clientAppVersion);
   }
+  if (clientLabs !== "") url.searchParams.set("clientLabs", clientLabs);
   return url;
 }
 

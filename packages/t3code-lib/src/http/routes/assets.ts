@@ -24,6 +24,7 @@ const AssetFilePath = z
   .refine((path) => path !== "." && path !== "..");
 
 const AssetParams = z.strictObject({ token: SignedToken, path: AssetFilePath });
+const AssetQuery = z.strictObject({ "t3-selection": z.literal("").optional() }).optional();
 const signedRead = {
   path: "/api/assets/:token/:path",
   auth: "none",
@@ -31,20 +32,22 @@ const signedRead = {
 } as const;
 
 export const assetRoutes = {
+  /** `query: { "t3-selection": "" }` asks stock 0.1.18 to add its selection bridge to eligible inline HTML. The signed URL authorizes the read. */
   "assets.read": defineRoute({
     method: "GET",
     ...signedRead,
-    input: z.strictObject({ params: AssetParams }),
+    input: z.strictObject({ params: AssetParams, query: AssetQuery }),
     success: AssetContent,
     binaryResponse: true,
     signedPath: true,
   }),
-  /** Read bytes with the response validators. A matching validator returns status 304. */
+  /** Read bytes with the response validators. Match the `t3-selection` query to the cached variant before reusing its validator. A matching validator returns status 304. */
   "assets.readConditional": defineRoute({
     method: "GET",
     ...signedRead,
     input: z.strictObject({
       params: AssetParams,
+      query: AssetQuery,
       headers: z
         .strictObject({
           ...ConditionalHeaders,
@@ -57,12 +60,13 @@ export const assetRoutes = {
     binaryResponse: true,
     conditionalResponse: true,
   }),
-  /** Read signed asset metadata without a response body. */
+  /** Read signed asset metadata without a body. Pass the same `t3-selection` query as the corresponding GET to read its validators. */
   "assets.head": defineRoute({
     method: "HEAD",
     ...signedRead,
     input: z.strictObject({
       params: AssetParams,
+      query: AssetQuery,
       headers: z.strictObject(ConditionalHeaders).optional(),
     }),
     success: conditionalResponse(z.undefined()),

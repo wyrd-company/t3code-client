@@ -3,6 +3,7 @@
 //   verifies: library
 // ---
 import { describe, expect, it } from "vite-plus/test";
+import environment from "../../test/fixtures/environment.json" with { type: "json" };
 
 import {
   EnvironmentCloudLinkStateResult,
@@ -11,11 +12,47 @@ import {
   RelayLinkProofRequest,
 } from "./cloudLink.ts";
 import { EnvironmentHttpCloudError } from "./httpErrors.ts";
+import { RelayEnvironmentLinkProofPayload } from "./relay.ts";
 import { RelayClientInstallProgressEvent, RelayClientStatus } from "./relayClient.ts";
 import { decodeRpcErrorRecord } from "./rpcErrors.ts";
 import { ServerSelfUpdateInput, ServerSelfUpdateProgressEvent } from "./serverSelfUpdate.ts";
 
 describe("T3 Connect schemas", () => {
+  it("reads link-proof metadata with and without the advertised key algorithms", () => {
+    const claims = {
+      iss: "sample",
+      aud: "sample",
+      sub: "sample",
+      jti: "sample",
+      iat: 1,
+      exp: 2,
+      challenge: "sample",
+      descriptor: environment,
+      environmentId: environment.environmentId,
+      environmentPublicKey: "sample-public-key",
+      endpoint: {
+        httpBaseUrl: "https://sample.invalid",
+        wsBaseUrl: "wss://sample.invalid",
+        providerKind: "manual",
+      },
+      origin: { localHttpHost: "127.0.0.1", localHttpPort: 3000 },
+      scopes: ["managed_tunnels"],
+    };
+    expect(RelayEnvironmentLinkProofPayload.parse(claims)).not.toHaveProperty("mintKeyAlgorithms");
+    const mintKeyAlgorithms = ["EdDSA", "ML-DSA-65"];
+    const parsed: readonly string[] | undefined = RelayEnvironmentLinkProofPayload.parse({
+      ...claims,
+      mintKeyAlgorithms,
+    }).mintKeyAlgorithms;
+    expect(parsed).toEqual(mintKeyAlgorithms);
+    expect(
+      RelayEnvironmentLinkProofPayload.safeParse({
+        ...claims,
+        mintKeyAlgorithms: "sample",
+      }).success,
+    ).toBe(false);
+  });
+
   it("reads a reachable tunnel, with and without a count", () => {
     const reachable = {
       status: "reachable",

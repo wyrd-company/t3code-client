@@ -20,7 +20,7 @@ import {
 import { defineRoute } from "../spec.ts";
 
 export const cloudLinkRoutes = {
-  // The server enforces relay:configure on 0.1.11 and relay:write on older releases.
+  /** The host returns a signed link proof. The server enforces `relay:configure` on stock 0.1.11 and later and `relay:write` on older releases. */
   "connect.linkProof": defineRoute({
     method: "POST",
     path: "/api/connect/link-proof",
@@ -76,7 +76,7 @@ export const cloudLinkRoutes = {
     input: z.strictObject({ body: z.looseObject({ liveActivitiesEnabled: z.boolean() }) }),
     success: z.looseObject({ ok: z.boolean() }),
   }),
-  /** The relay calls this, and its proof is the credential. */
+  /** The relay presents its single-use proof to read a signed host descriptor. The request carries no environment session token. */
   "connect.health": defineRoute({
     method: "POST",
     path: "/api/t3-connect/health",
@@ -84,7 +84,7 @@ export const cloudLinkRoutes = {
     input: z.strictObject({ body: RelayCloudEnvironmentHealthRequest }),
     success: RelayEnvironmentHealthResponse,
   }),
-  /** The relay calls this, and its proof is the credential. */
+  /** The relay presents its single-use proof to issue a pairing credential bound to the client's key. The request carries no environment session token. */
   "connect.mintCredential": defineRoute({
     method: "POST",
     path: "/api/t3-connect/mint-credential",

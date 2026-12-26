@@ -129,7 +129,8 @@ describe.skipIf(!hasLiveServer)("live T3 Connect routes", () => {
       environmentPublicKey: string;
     };
     const { environmentId } = await server.client.server.environment();
-    expect(verifiedClaims(proof, unverified.environmentPublicKey)).toMatchObject({
+    const verified = verifiedClaims(proof, unverified.environmentPublicKey);
+    expect(verified).toMatchObject({
       typ: "t3-env-link+jwt",
       claims: {
         aud: RELAY_URL,
@@ -138,6 +139,8 @@ describe.skipIf(!hasLiveServer)("live T3 Connect routes", () => {
         scopes: ["agent_activity_notifications", "managed_tunnels"],
       },
     });
+    const metadata = schemas.relay.RelayEnvironmentLinkProofPayload.parse(verified.claims);
+    expect(metadata.mintKeyAlgorithms).toContain("EdDSA");
     await withScopes(server, ["relay:write"], async (writer) => {
       await expect(
         writer.routes.call("connect.linkProof", { body: request }),

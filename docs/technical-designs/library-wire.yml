@@ -41,6 +41,7 @@ proposed-design:
     without it), and the orchestration HTTP routes must carry the header
     `x-t3-orchestration-protocol: 2`. `ExecutionEnvironmentDescriptor.orchestrationProtocolVersion`
     says which protocol a server speaks.
+    A client with Full telemetry can add `clientLabs`, a comma-separated list of enabled stock Labs toggle names, to each RPC upgrade. The library includes it when the caller supplies a nonempty list in the client options.
 
     HTTP, all under one base URL:
 
@@ -132,6 +133,7 @@ proposed-design:
     holds the whole file in memory and sends no `range` header. A caller that needs
     part of a large file fetches `relativeUrl` itself, which takes no credential.
     An asset token for a browser document also reads the files next to it, by path.
+    Stock 0.1.18 reads `t3-selection` on the signed asset URL to append the selection bridge to eligible inline HTML. `assets.read`, `assets.readConditional` and `assets.head` accept the opt-in query. Conditional reads reuse validators from the same variant.
     Stock 0.1.16 advertises a caller-specific file upload cap in the RPC config's environment capabilities.
     Direct routes can upload up to 2 GiB. The signed upload route refuses files over 50 MiB on non-direct routes.
     Outbound chat commands encode files over 50 MiB with the capped sizeBytes and the actual fullSizeBytes.
@@ -170,6 +172,7 @@ proposed-design:
     `supportsStreamPcm16` accepts `audioEncoding: "pcm16"` on start. Set `partialText: false` to
     receive acknowledgements with null text. The HTTP transcription routes use the high bit of the
     options length for PCM16, advertised separately by the environment's `voicePcm16` capability.
+    The next-highest bit in the HTTP options length marks an M4A body. A `voiceM4a` capability of `decode` covers both local and cloud routes. `passthrough` covers the cloud route.
     `{"type":"finish"}` asks for the final text. The server
     answers in arrival order: `ready` for `start`, `update` with `revision` and
     `{committed, tentative}` (or `null`) for each audio message, and `finished` with `text`,

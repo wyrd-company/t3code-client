@@ -949,11 +949,12 @@ unrecognised <code>_tag</code> decodes as <code>{ unknown: true, raw }</code>. U
 </code></pre>
 </dd>
 <dt><a href="#encodeSpeechPcmRequest">encodeSpeechPcmRequest()</a></dt>
-<dd><p>Frames 16 kHz mono PCM with its recognition options as the body of <code>voice.transcribe</code>
-or <code>voice.transcribeCloud</code>. Raises <code>T3PreconditionError</code> for invalid options, for audio that is
-not whole samples and for options over <code>SPEECH_MAX_OPTIONS_BYTES</code>.</p>
+<dd><p>Frames audio and recognition options for <code>voice.transcribe</code> or <code>voice.transcribeCloud</code>.
+Send <code>{ m4a }</code> to the local route when <code>voiceM4a</code> is <code>decode</code>, or to the cloud route when
+it is <code>passthrough</code> or <code>decode</code>. M4A bytes are passed through to the server. Raises
+<code>T3PreconditionError</code> for missing audio, incomplete PCM samples, or invalid or oversized options.</p>
 <pre><code class="language-ts">export function encodeSpeechPcmRequest(
-  pcm: SpeechPcm,
+  upload: SpeechUpload,
   options: SpeechTranscriptionOptions = DEFAULT_SPEECH_TRANSCRIPTION_OPTIONS,
 ): Uint8Array&lt;ArrayBuffer&gt;;
 </code></pre>
@@ -5126,13 +5127,14 @@ export function webhookUrlParams(path: string): { hookId: string; token: string 
 
 ## encodeSpeechPcmRequest()
 
-Frames 16 kHz mono PCM with its recognition options as the body of `voice.transcribe`
-or `voice.transcribeCloud`. Raises `T3PreconditionError` for invalid options, for audio that is
-not whole samples and for options over `SPEECH_MAX_OPTIONS_BYTES`.
+Frames audio and recognition options for `voice.transcribe` or `voice.transcribeCloud`.
+Send `{ m4a }` to the local route when `voiceM4a` is `decode`, or to the cloud route when
+it is `passthrough` or `decode`. M4A bytes are passed through to the server. Raises
+`T3PreconditionError` for missing audio, incomplete PCM samples, or invalid or oversized options.
 
 ```ts
 export function encodeSpeechPcmRequest(
-  pcm: SpeechPcm,
+  upload: SpeechUpload,
   options: SpeechTranscriptionOptions = DEFAULT_SPEECH_TRANSCRIPTION_OPTIONS,
 ): Uint8Array<ArrayBuffer>;
 ```

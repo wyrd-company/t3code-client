@@ -61,6 +61,8 @@ To attach a signed upload to a message, pass a file record with the returned `at
 `assets.read` holds the whole file in memory. To read part of a large file, fetch
 `relativeUrl` yourself with a `range` header.
 
+For eligible inline HTML on T3 Code 0.1.18, pass `query: { "t3-selection": "" }` to `assets.read`, `assets.readConditional`, or `assets.head`. The signed asset URL authorizes the read. The host appends a script that sends `t3/notifications/selection` messages to the preview's parent as the user selects text. Keep ETags for the selection and plain variants separate. Omit the query to fetch the plain variant. If the browser loads the signed URL directly in a preview frame, add `t3-selection` to its query there.
+
 ## Workspace folders
 
 `workspace.scanFolders` takes a `workspaceRoot` on the server and returns
@@ -169,6 +171,20 @@ a secret reference also needs `providers:manage`. Set `key` to `null` to remove 
 A cloud failure is a `T3HttpError` with
 status 422 and tag `CloudSpeechError`; `schemas.speech.CloudSpeechError` decodes
 its `body`. Local failures include `invalid_audio`, `speech_unavailable` and `speech_busy`.
+
+For an encoded M4A recording, pass `{ m4a: bytes }` to `encodeSpeechPcmRequest`. Check `voiceM4a` in `client.server.environment()`. With `"decode"`, the host can decode M4A for transcription with its local model. Both `"decode"` and `"passthrough"` let `voice.transcribeCloud` send the M4A recording to the configured provider. Use PCM when the capability is absent. The speech WebSocket accepts PCM.
+
+```ts
+import { encodeSpeechPcmRequest } from "@wyrd-company/t3code-lib";
+
+const { capabilities } = await client.server.environment();
+if (capabilities.voiceM4a === "decode") {
+  const { text } = await client.routes.call("voice.transcribe", {
+    body: encodeSpeechPcmRequest({ m4a: bytes }),
+  });
+  console.log(text);
+}
+```
 
 `T3Client.openSpeechStream` transcribes while the audio arrives, over its own
 socket. It needs `orchestration:operate`. Send at most 64,000 bytes in each `sendAudio` call. The server defaults to Float32. When `voice.status` reports `supported: true` and `supportsStreamPcm16: true`, set `audioEncoding: "pcm16"` and send signed 16-bit little-endian samples. Set `partialText: false` to keep the acknowledgement for each chunk with `text: null`. `finish` asks for the final text. Unknown events arrive as unknown variants:
@@ -502,6 +518,8 @@ if (status.configuredTier === tier) console.log(status.effectiveTier);
 ```
 
 At Full telemetry, `client.server.reportClientError` can queue a web or desktop error class and up to eight app frames for delivery to T3 Code. Call it with `orchestration:read` and pass a class such as `TypeError` as `errorTag` and app-relative frames such as `assets/index-abc.js:1`. The boolean result is true when the server queued the report. Reports below Full and throttled repeats return false.
+
+If the user has chosen Full telemetry for your client, pass the enabled Labs names in `T3Client.create({ baseUrl, clientLabs: [...] })`. Stock 0.1.18 reads those names as telemetry metadata on each RPC WebSocket upgrade, including reconnects. Omit `clientLabs` at other tiers. If the user's choice changes, close the client and recreate it with the updated options.
 
 ## Watch host pressure and model options
 

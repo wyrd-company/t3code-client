@@ -45,6 +45,26 @@ const sampleModel = {
 };
 
 describe("encodeSpeechPcmRequest", () => {
+  it("marks M4A in the options length and sends the compressed bytes unchanged", async () => {
+    const m4a = new Uint8Array([0, 0, 0, 13, 102, 116, 121, 112, 77, 52, 65, 32, 0]);
+    const body = encodeSpeechPcmRequest({ m4a });
+    const header = new DataView(body.buffer).getUint32(0, true);
+    expect(header).toBe(0x4000_0000 + body.byteLength - 4 - m4a.byteLength);
+    expect(
+      JSON.parse(new TextDecoder().decode(body.subarray(4, 4 + header - 0x4000_0000))),
+    ).toEqual(DEFAULT_SPEECH_TRANSCRIPTION_OPTIONS);
+    expect(body.subarray(-m4a.byteLength)).toEqual(m4a);
+    expect(() => encodeSpeechPcmRequest({ m4a: new Uint8Array() })).toThrow(T3PreconditionError);
+
+    const { requests, routes } = setup(() => Response.json({ text: "Sample text." }));
+    await expect(
+      routes.call("voice.transcribeCloud", { params: { provider: "openai" }, body }),
+    ).resolves.toEqual({ text: "Sample text." });
+    const request = requests[0]!;
+    expect(request.headers.get("content-type")).toBe("application/octet-stream");
+    expect(new Uint8Array(await request.arrayBuffer())).toEqual(body);
+  });
+
   it("marks PCM16 in the options length and sends unchanged little-endian samples", () => {
     const s16le = new Uint8Array([0x34, 0x12, 0x00, 0x80, 0xff, 0x7f]);
     const body = encodeSpeechPcmRequest({ s16le });

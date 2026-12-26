@@ -80,7 +80,7 @@ export const voiceRoutes = {
     input: z.undefined(),
     success: CloudSpeechModels,
   }),
-  /** Sends the recording to the provider. `model` picks an OpenRouter model. */
+  /** Sends the recording to the provider with `orchestration:operate`. `model` picks an OpenRouter model. `voiceM4a: "passthrough"` or `"decode"` allows M4A. */
   "voice.transcribeCloud": defineRoute({
     method: "POST",
     path: "/api/voice/cloud/:provider/transcribe",
@@ -165,7 +165,7 @@ export const voiceRoutes = {
     input: z.strictObject({ body: EnvironmentSpeechModelUnloadTimeoutRequest }),
     success: EnvironmentSpeechStatus,
   }),
-  /** Transcribes on the environment machine with the selected model. */
+  /** Transcribes on the environment machine with the selected model and `orchestration:operate`. `voiceM4a: "decode"` allows M4A. */
   "voice.transcribe": defineRoute({
     method: "POST",
     path: "/api/voice/transcribe",

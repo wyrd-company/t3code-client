@@ -6,6 +6,16 @@ import { z } from "zod";
 import { IsoDateTime, TrimmedNonEmptyString, forwardCompatibleLiteral } from "./common.ts";
 
 const telemetryTiers = ["off", "minimal", "full"] as const;
+/** Opt-in Labs toggle names accepted by the stock RPC WebSocket. */
+export const ClientLabsSettingKey = z.enum([
+  "boringSidebarEnabled",
+  "boringSidebarMultilineRows",
+  "sidebarThreadGroupTint",
+  "threadPopoutWindowsEnabled",
+  "keepRunningInTray",
+]);
+export type ClientLabsSettingKey = z.infer<typeof ClientLabsSettingKey>;
+
 export const TelemetryTier = forwardCompatibleLiteral(telemetryTiers);
 export type TelemetryTier = z.infer<typeof TelemetryTier>;
 

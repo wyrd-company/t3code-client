@@ -74,6 +74,7 @@ export {
   SPEECH_MAX_OPTIONS_BYTES,
   encodeSpeechPcmRequest,
   type SpeechPcm,
+  type SpeechUpload,
 } from "./http/speechAudio.ts";
 export type {
   HttpRouteAuth,

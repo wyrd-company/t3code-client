@@ -36,12 +36,15 @@ Both routes require `relay:configure` on T3 Code 0.1.11 and later. On 0.1.10, bo
 and the proof is tied to the server's own loopback origin. Link state and reachability require
 `relay:read`. Unlinking and preference updates require `relay:write`.
 
-`connect.health` and `connect.mintCredential` accept a single-use proof. The relay signs it
-with the key supplied when configuring the relay.
+`connect.health` and `connect.mintCredential` use the relay's single-use proof. The host checks that proof without an environment session token. Health returns a signed descriptor. Minting issues a pairing credential bound to the connecting client's key. HTTP failures are available on `T3HttpError.body` and decode with `schemas.httpErrors.EnvironmentHttpCloudError`.
 
 For headless enrollment, use a client whose `baseUrl` is the T3 Connect relay. `relay.createHostRequest` starts an enrollment and `relay.pollHostRequest` or `relay.cancelHostRequest` reads or stops it. Each call uses a signed proof from the host key. The account bearer authorizes `relay.listHostRequests`, `relay.approveHostRequest` and `relay.rejectHostRequest`. Approval binds the observed host key thumbprint. The approved host can use its challenge and signed proof once with `relay.linkHostRequest` to link the environment and receive an environment credential. `schemas.relayHostRequests` describes the host proof claims and distinguishes reported machine metadata from what the relay observed.
 
 `relay.publishAgentActivity` sends activity updates to the relay and may notify linked devices. It requires the relay-issued environment bearer and a signed proof of the activity state. On HTTP 429, parse the error body with `schemas.relay.RelayAgentActivityPublishRateLimitedError` for the retry interval in seconds and the trace ID.
+
+`schemas.relay.RelayEnvironmentLinkProofPayload` can read the optional `mintKeyAlgorithms` claim after the link proof has been verified. The relay uses that list to choose the key returned at enrollment. An omitted list means the host supports EdDSA. When the descriptor advertises `cloudMintKeyManifests`, the host fetches manifests and reports readiness to the relay as part of automatic key rotation. The host supplies `dnsMissing` in its managed tunnel recovery proof if its public DNS record is missing.
+
+If the tunnel answers but the host returns an error, see [T3 Code on the host returned an error](https://github.com/pingdotgg/t3code/blob/v0.1.18/docs/user/t3-connect-troubleshooting.md#t3-code-on-the-host-returned-an-error).
 
 ## Guests and webhooks
 
