@@ -116,7 +116,7 @@ proposed-design:
 
     export type ThreadWatchItem =
       | { kind: "snapshot"; snapshot: OrchestrationV2ThreadDetailSnapshot }
-      | { kind: "synchronized" }
+      | { kind: "synchronized"; eventLogId?: string }
       | { kind: "event"; sequence: number; event: OrchestrationV2DomainEvent }
       | { kind: "assistant-delta"; runId; itemId; messageId; text; delta; streaming }   // text so far; delta is what the update appended
       | { kind: "approval-requested"; requestId; request: OrchestrationV2RuntimeRequest; item? }
@@ -140,7 +140,7 @@ proposed-design:
 
     `watch` subscribes with `orchestration.subscribeThread`; on socket loss it
     resubscribes with `afterSequence` set to the last sequence seen and emits
-    `reconnected`. The snapshot frame seeds the derived items (pending requests)
+    `reconnected`. Both watches send the `eventLogId` supplied for the cursor or learned from the server. A replacement snapshot resets the cursor to the snapshot's sequence and log, including when that sequence is lower. The thread snapshot frame seeds the derived items (pending requests)
     so a consumer that joins late sees the current state first. Events whose
     sequence is at or below the cursor are replay overlap and are skipped. The
     tracker applies every known event to its projection and announces

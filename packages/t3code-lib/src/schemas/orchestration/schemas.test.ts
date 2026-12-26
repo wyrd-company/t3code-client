@@ -55,7 +55,7 @@ describe("ModelSelection", () => {
   it("rejects a selection without a routing key", () => {
     expect(ModelSelection.safeParse({ model: "model-1" }).success).toBe(false);
     expect(
-      ModelSelection.safeParse({ instanceId: null, provider: "old", model: "model-1" }).success,
+      ModelSelection.safeParse({ instanceId: null, provider: null, model: "model-1" }).success,
     ).toBe(false);
   });
 });
