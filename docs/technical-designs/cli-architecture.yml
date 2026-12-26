@@ -66,7 +66,7 @@ proposed-design:
     the library, which targets protocol 2.
   errors-and-output: >-
     A single boundary maps T3Error subclasses, typed RPC records, local usage
-    failures and run outcomes to the specification's 0–10 exit codes. Execution
+    failures and run outcomes to the specification's 0–11 exit codes. Execution
     output owns one result envelope and supports an explicit streaming mode.
     Assistant text is stdout data; progress, identities, warnings and short final
     errors use stderr. Interactive input is conditional on a TTY. Credentials

@@ -211,33 +211,33 @@ t3c thread start [prompt] [options]
 | -------- | -------- | -------- | --------------- | -------------------------------------------------------------------- |
 | `prompt` | no       | `string` | `--prompt-file` | Prompt text to dispatch. Omit to read from `--prompt-file` or stdin. |
 
-| Option                   | Value                 | Default     | Constraints                                                                                                                        | Description                                                                                                          |
-| ------------------------ | --------------------- | ----------- | ---------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| `--thread-id`            | `string`              | —           | —                                                                                                                                  | Choose the ID of the new thread.                                                                                     |
-| `--command-id`           | `string`              | —           | —                                                                                                                                  | Choose a command ID to reuse when retrying the same start.                                                           |
-| `--message-id`           | `string`              | —           | —                                                                                                                                  | Choose the ID of the first user message.                                                                             |
-| `--prompt-file`          | `file`                | —           | —                                                                                                                                  | Read a file or stdin for the value -.                                                                                |
-| `--project`              | `string`              | —           | conflicts with `--project-path`                                                                                                    | Select an existing server project by ID.                                                                             |
-| `--project-path`         | `directory`           | —           | conflicts with `--project`                                                                                                         | Resolve or create the project for a server workspace directory.                                                      |
-| `--provider`             | `string`              | —           | —                                                                                                                                  | Provider instance from the server catalog.                                                                           |
-| `--model`                | `string`              | —           | —                                                                                                                                  | Select a model slug or alias from the live server catalog.                                                           |
-| `--model-option`         | `string`              | —           | repeatable                                                                                                                         | Model option as key=value, validated against the selected model's advertised options. Repeatable.                    |
-| `--clear-model-options`  | flag                  | —           | —                                                                                                                                  | Start from an empty model option set instead of inherited options.                                                   |
-| `--mode`                 | `string`              | —           | —                                                                                                                                  | Pass through the requested runtime mode.                                                                             |
-| `--title`                | `string`              | —           | —                                                                                                                                  | Thread title.                                                                                                        |
-| `--worktree`             | flag                  | —           | —                                                                                                                                  | Create and bind a new Git worktree for the thread.                                                                   |
-| `--base-ref`             | `string`              | —           | requires `--worktree`                                                                                                              | Base ref for the new worktree (default: the project's current checkout).                                             |
-| `--branch`               | `string`              | —           | requires `--worktree`                                                                                                              | Branch for the new worktree.                                                                                         |
-| `--start-from-origin`    | flag                  | —           | requires `--worktree`                                                                                                              | Fetch the base ref from its remote before creating the new worktree.                                                 |
-| `--no-start-from-origin` | flag                  | —           | requires `--worktree`                                                                                                              | Create the new worktree from the local base ref.                                                                     |
-| `--existing-worktree`    | `directory`           | —           | conflicts with `--worktree`, `--base-ref`, `--branch`, `--start-from-origin`                                                       | Bind an existing worktree the server reports for the project.                                                        |
-| `--thread`               | `string`              | —           | conflicts with `--project`, `--project-path`, `--worktree`, `--existing-worktree`, `--base-ref`, `--branch`, `--start-from-origin` | Continue an existing thread.                                                                                         |
-| `--timeout`              | `duration`            | —           | —                                                                                                                                  | Maximum wait duration for the run (bare numbers are seconds).                                                        |
-| `--on-timeout`           | `detach`, `interrupt` | `interrupt` | —                                                                                                                                  | Action to take when `--timeout` expires: detach (leave running, exit 5) or interrupt (request interruption, exit 6). |
-| `--on-request`           | `wait`                | —           | —                                                                                                                                  | Keep waiting instead of the default fail-fast behavior.                                                              |
-| `--approve`              | `accept`, `reject`    | —           | —                                                                                                                                  | Automatically accept or reject pending approval requests during the run.                                             |
-| `--stream`               | flag                  | —           | —                                                                                                                                  | Stream incremental assistant deltas in text mode or newline-delimited JSON events with `--json`.                     |
-| `--wait`                 | flag                  | —           | —                                                                                                                                  | Wait for the started run to settle, using the same timeout and output policies as run.                               |
+| Option                   | Value                 | Default     | Constraints                                                                                                                                       | Description                                                                                                          |
+| ------------------------ | --------------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `--thread-id`            | `string`              | —           | —                                                                                                                                                 | Choose the ID of the new thread. Conflicts with `--thread`.                                                          |
+| `--command-id`           | `string`              | —           | —                                                                                                                                                 | Choose a command ID. Retry a start with the same thread, command and message IDs.                                    |
+| `--message-id`           | `string`              | —           | requires `--command-id`                                                                                                                           | Choose the ID of the first user message. Requires `--command-id`.                                                    |
+| `--prompt-file`          | `file`                | —           | —                                                                                                                                                 | Read a file or stdin for the value -.                                                                                |
+| `--project`              | `string`              | —           | conflicts with `--project-path`                                                                                                                   | Select an existing server project by ID.                                                                             |
+| `--project-path`         | `directory`           | —           | conflicts with `--project`                                                                                                                        | Resolve or create the project for a server workspace directory.                                                      |
+| `--provider`             | `string`              | —           | —                                                                                                                                                 | Provider instance from the server catalog.                                                                           |
+| `--model`                | `string`              | —           | —                                                                                                                                                 | Select a model slug or alias from the live server catalog.                                                           |
+| `--model-option`         | `string`              | —           | repeatable                                                                                                                                        | Model option as key=value, validated against the selected model's advertised options. Repeatable.                    |
+| `--clear-model-options`  | flag                  | —           | —                                                                                                                                                 | Start from an empty model option set instead of inherited options.                                                   |
+| `--mode`                 | `string`              | —           | —                                                                                                                                                 | Pass through the requested runtime mode.                                                                             |
+| `--title`                | `string`              | —           | —                                                                                                                                                 | Thread title.                                                                                                        |
+| `--worktree`             | flag                  | —           | —                                                                                                                                                 | Create and bind a new Git worktree for the thread.                                                                   |
+| `--base-ref`             | `string`              | —           | requires `--worktree`                                                                                                                             | Base ref for the new worktree (default: the project's current checkout).                                             |
+| `--branch`               | `string`              | —           | requires `--worktree`                                                                                                                             | Branch for the new worktree.                                                                                         |
+| `--start-from-origin`    | flag                  | —           | requires `--worktree`                                                                                                                             | Fetch the base ref from its remote before creating the new worktree.                                                 |
+| `--no-start-from-origin` | flag                  | —           | requires `--worktree`                                                                                                                             | Create the new worktree from the local base ref.                                                                     |
+| `--existing-worktree`    | `directory`           | —           | conflicts with `--worktree`, `--base-ref`, `--branch`, `--start-from-origin`                                                                      | Bind an existing worktree the server reports for the project.                                                        |
+| `--thread`               | `string`              | —           | conflicts with `--thread-id`, `--project`, `--project-path`, `--worktree`, `--existing-worktree`, `--base-ref`, `--branch`, `--start-from-origin` | Continue an existing thread. Conflicts with `--thread-id`.                                                           |
+| `--timeout`              | `duration`            | —           | —                                                                                                                                                 | Maximum wait duration for the run (bare numbers are seconds).                                                        |
+| `--on-timeout`           | `detach`, `interrupt` | `interrupt` | —                                                                                                                                                 | Action to take when `--timeout` expires: detach (leave running, exit 5) or interrupt (request interruption, exit 6). |
+| `--on-request`           | `wait`                | —           | —                                                                                                                                                 | Keep waiting instead of the default fail-fast behavior.                                                              |
+| `--approve`              | `accept`, `reject`    | —           | —                                                                                                                                                 | Automatically accept or reject pending approval requests during the run.                                             |
+| `--stream`               | flag                  | —           | —                                                                                                                                                 | Stream incremental assistant deltas in text mode or newline-delimited JSON events with `--json`.                     |
+| `--wait`                 | flag                  | —           | —                                                                                                                                                 | Wait for the started run to settle, using the same timeout and output policies as run.                               |
 
 Option groups:
 
@@ -250,19 +250,24 @@ Output modes:
 - `json`: One execution result object on stdout.
 - `stream`: Assistant text deltas or JSON newline-delimited events.
 
-| Exit code | Meaning                                             |
-| --------- | --------------------------------------------------- |
-| `0`       | Completed.                                          |
-| `1`       | Unexpected CLI error.                               |
-| `2`       | Usage error.                                        |
-| `3`       | Run failed or rolled back.                          |
-| `4`       | Interrupted or cancelled, including by signal.      |
-| `5`       | Timed out and run still active; thread id reported. |
-| `6`       | Timed out and CLI interrupted the run.              |
-| `7`       | Blocked on user input or approval.                  |
-| `8`       | Server unreachable or connection lost.              |
-| `9`       | Credential rejected or scope missing.               |
-| `10`      | Thread, project or model not found.                 |
+| Exit code | Meaning                                                                                    |
+| --------- | ------------------------------------------------------------------------------------------ |
+| `0`       | Completed.                                                                                 |
+| `1`       | Unexpected CLI error.                                                                      |
+| `2`       | Usage error.                                                                               |
+| `3`       | Run failed or rolled back.                                                                 |
+| `4`       | Interrupted or cancelled, including by signal.                                             |
+| `5`       | Timed out and run still active; thread id reported.                                        |
+| `6`       | Timed out and CLI interrupted the run.                                                     |
+| `7`       | Blocked on user input or approval.                                                         |
+| `8`       | Server unreachable or connection lost.                                                     |
+| `9`       | Credential rejected or scope missing.                                                      |
+| `10`      | Thread, project or model not found.                                                        |
+| `11`      | An ID conflicts with an earlier command or was already rejected. JSON reports id_conflict. |
+
+Notes:
+
+- A retry of an accepted command reports its original run. If the first invocation reported exit 6 after interrupting that run on timeout, a retry with the same IDs reports the interrupted run with exit 4.
 
 ### `t3c thread send`
 
@@ -277,14 +282,14 @@ t3c thread send <threadId> <prompt> [options]
 | `threadId` | yes      | `string` | —         | Target T3 Code thread ID.          |
 | `prompt`   | yes      | `string` | —         | Prompt text to send to the thread. |
 
-| Option                  | Value                 | Default     | Constraints | Description                                                                                                          |
-| ----------------------- | --------------------- | ----------- | ----------- | -------------------------------------------------------------------------------------------------------------------- |
-| `--command-id`          | `string`              | —           | —           | Choose a command ID to reuse when retrying the same send.                                                            |
-| `--message-id`          | `string`              | —           | —           | Choose the ID of the user message.                                                                                   |
-| `--model-option`        | `string`              | —           | repeatable  | Model option as key=value, validated against the selected model's advertised options. Repeatable.                    |
-| `--clear-model-options` | flag                  | —           | —           | Start from an empty model option set instead of inherited options.                                                   |
-| `--timeout`             | `duration`            | —           | —           | Maximum wait duration for the run (bare numbers are seconds).                                                        |
-| `--on-timeout`          | `detach`, `interrupt` | `interrupt` | —           | Action to take when `--timeout` expires: detach (leave running, exit 5) or interrupt (request interruption, exit 6). |
+| Option                  | Value                 | Default     | Constraints             | Description                                                                                                          |
+| ----------------------- | --------------------- | ----------- | ----------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `--command-id`          | `string`              | —           | —                       | Choose a command ID. Retry a send with the same command and message IDs.                                             |
+| `--message-id`          | `string`              | —           | requires `--command-id` | Choose the ID of the user message. Requires `--command-id`.                                                          |
+| `--model-option`        | `string`              | —           | repeatable              | Model option as key=value, validated against the selected model's advertised options. Repeatable.                    |
+| `--clear-model-options` | flag                  | —           | —                       | Start from an empty model option set instead of inherited options.                                                   |
+| `--timeout`             | `duration`            | —           | —                       | Maximum wait duration for the run (bare numbers are seconds).                                                        |
+| `--on-timeout`          | `detach`, `interrupt` | `interrupt` | —                       | Action to take when `--timeout` expires: detach (leave running, exit 5) or interrupt (request interruption, exit 6). |
 
 Output modes:
 
@@ -292,19 +297,24 @@ Output modes:
 - `json`: One execution result object on stdout.
 - `stream`: Assistant text deltas or JSON newline-delimited events.
 
-| Exit code | Meaning                                             |
-| --------- | --------------------------------------------------- |
-| `0`       | Completed.                                          |
-| `1`       | Unexpected CLI error.                               |
-| `2`       | Usage error.                                        |
-| `3`       | Run failed or rolled back.                          |
-| `4`       | Interrupted or cancelled, including by signal.      |
-| `5`       | Timed out and run still active; thread id reported. |
-| `6`       | Timed out and CLI interrupted the run.              |
-| `7`       | Blocked on user input or approval.                  |
-| `8`       | Server unreachable or connection lost.              |
-| `9`       | Credential rejected or scope missing.               |
-| `10`      | Thread, project or model not found.                 |
+| Exit code | Meaning                                                                                    |
+| --------- | ------------------------------------------------------------------------------------------ |
+| `0`       | Completed.                                                                                 |
+| `1`       | Unexpected CLI error.                                                                      |
+| `2`       | Usage error.                                                                               |
+| `3`       | Run failed or rolled back.                                                                 |
+| `4`       | Interrupted or cancelled, including by signal.                                             |
+| `5`       | Timed out and run still active; thread id reported.                                        |
+| `6`       | Timed out and CLI interrupted the run.                                                     |
+| `7`       | Blocked on user input or approval.                                                         |
+| `8`       | Server unreachable or connection lost.                                                     |
+| `9`       | Credential rejected or scope missing.                                                      |
+| `10`      | Thread, project or model not found.                                                        |
+| `11`      | An ID conflicts with an earlier command or was already rejected. JSON reports id_conflict. |
+
+Notes:
+
+- A retry of an accepted command reports its original run. If the first invocation reported exit 6 after interrupting that run on timeout, a retry with the same IDs reports the interrupted run with exit 4.
 
 ### `t3c thread wait`
 

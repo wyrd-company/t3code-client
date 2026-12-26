@@ -18,7 +18,16 @@ import { ConfigurationError } from "./settings/load.ts";
 
 export class UnimplementedCommandError extends Error {}
 
-export type ExitCode = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10;
+/** An accepted command was replayed with a different message ID. */
+export class DispatchIdConflictError extends T3PreconditionError {
+  constructor() {
+    super(
+      "Command ID was already used with a different message ID. Reuse the original message ID for a retry or choose fresh IDs for new work.",
+    );
+  }
+}
+
+export type ExitCode = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11;
 export type ErrorContext = "local" | "connection" | "dispatch" | "run-detach" | "run-interrupt";
 export interface CliFailure {
   code: string;
@@ -29,6 +38,7 @@ export interface CliFailure {
 /** Context describes the operation that failed, never inferred from error prose. */
 export function exitCodeFor(cause: unknown, context: ErrorContext = "connection"): ExitCode {
   const error = socketAuthCause(cause);
+  if (isDispatchIdRefusal(error)) return 11;
   if (error instanceof T3Error && error.code === "storage") return 1;
   if (error instanceof T3PreconditionError) return 2;
   if (error instanceof T3AuthError) return 9;
@@ -68,6 +78,15 @@ export function exitCodeForState(state: string): ExitCode {
 export function failureFor(cause: unknown, context: ErrorContext = "connection"): CliFailure {
   const error = socketAuthCause(cause);
   const exitCode = exitCodeFor(error, context);
+  if (exitCode === 11) {
+    return {
+      code: "id_conflict",
+      message:
+        error instanceof DispatchIdConflictError
+          ? error.message
+          : "A thread or command ID was already used or rejected. Choose fresh IDs for new work.",
+    };
+  }
   const messages: Record<number, string> = {
     1: "Command failed.",
     2: "Invalid command input or profile selection.",
@@ -103,6 +122,30 @@ export function failureFor(cause: unknown, context: ErrorContext = "connection")
       ? { requiredScope: error.requiredScope }
       : {}),
   };
+}
+
+function isDispatchIdRefusal(error: unknown): boolean {
+  if (error instanceof DispatchIdConflictError) return true;
+  if (!(error instanceof T3RpcError)) return false;
+  if (error.is("OrchestrationV2ThreadLaunchError")) {
+    const { cause, threadIdTaken } = error.record;
+    return (
+      threadIdTaken === true ||
+      (typeof cause === "object" && cause !== null && "cause" in cause && isIdRefusal(cause.cause))
+    );
+  }
+  return error.is("OrchestrationV2DispatchCommandError") && isIdRefusal(error.record.cause);
+}
+
+function isIdRefusal(cause: unknown): boolean {
+  return (
+    typeof cause === "object" &&
+    cause !== null &&
+    "name" in cause &&
+    (cause.name === "OrchestratorThreadAlreadyExistsError" ||
+      cause.name === "OrchestratorCommandIdConflictError" ||
+      cause.name === "OrchestratorCommandPreviouslyRejectedError")
+  );
 }
 
 function socketAuthCause(error: unknown): unknown {

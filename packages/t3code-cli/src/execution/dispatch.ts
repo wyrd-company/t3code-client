@@ -17,6 +17,7 @@ import {
 import type { SignalScope } from "./signals.ts";
 import type { Invocation } from "../context.ts";
 import type { FollowTarget } from "./followTarget.ts";
+import { DispatchIdConflictError } from "../errors.ts";
 import {
   missingResource,
   selectModel,
@@ -117,6 +118,13 @@ export async function dispatchPrompt(
         ? {}
         : { modelSelection }),
     });
+    if (command !== undefined) {
+      // A replay acknowledges the old command even when the new message ID
+      // was never stored. Confirm the message before following or interrupting it.
+      const projection = await client.threads.projection(existing.id);
+      if (!projection.messages.some((candidate) => candidate.id === turn.messageId))
+        throw new DispatchIdConflictError();
+    }
     const followed = { ...target, turn };
     remember(followed);
     return followed;
@@ -146,8 +154,11 @@ export async function dispatchPrompt(
       initialMessage?.runId ??
       launched.projection.runs.find((run) => run.userMessageId === (message ?? initialMessage?.id))
         ?.id;
-    if (linkedRun === undefined || linkedRun === null)
+    if (linkedRun === undefined || linkedRun === null) {
+      if (command !== undefined && initialMessage === undefined)
+        throw new DispatchIdConflictError();
       throw new T3PreconditionError("Launch returned no linked run.");
+    }
     const target = { threadId: launched.threadId, runId: linkedRun, runtimeMode };
     remember(target);
     return target;

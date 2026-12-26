@@ -46,6 +46,10 @@ export function missingResource(kind: string): T3NotFoundError {
 }
 
 export function validateDispatchOptions(options: DispatchOptions): void {
+  if (options.messageId !== undefined && options.commandId === undefined)
+    throw new T3PreconditionError("--message-id requires --command-id.");
+  if (options.thread !== undefined && options.threadId !== undefined)
+    throw new T3PreconditionError("--thread-id conflicts with --thread.");
   if (options.project !== undefined && options.projectPath !== undefined)
     throw new T3PreconditionError("Choose one project source.");
   if (options.worktree && options.existingWorktree !== undefined)

@@ -19,7 +19,7 @@ The recording above runs the published `dagu-verification.yaml` and `dagu-contin
 
 ## Configure the harness block
 
-The Dagu custom harness starts one `t3c run` process, supplies its prompt on stdin, and reads the final assistant message from stdout. Progress and thread IDs go to stderr, and `t3c` preserves distinct exit codes (`0` through `10`); exit code `124` remains Dagu's own timeout code.
+The Dagu custom harness starts one `t3c run` process, supplies its prompt on stdin, and reads the final assistant message from stdout. Progress and thread IDs go to stderr. The harness preserves the exit codes from `t3c run` (`0` through `10`). Exit code `124` remains Dagu's own timeout code.
 
 ```yaml
 binary: t3c
@@ -50,7 +50,7 @@ t3c thread send sample-thread --command-id sample-send-2 \
 
 To recover an accepted command, repeat it on the same server with the same arguments. T3 Code keeps the original thread and message and the CLI reports the original run. Elapsed time and streaming output describe each invocation. Use a fresh command ID and message ID for each new prompt, and a fresh thread ID for each new thread.
 
-With `--command-id`, an omitted message ID takes the command ID's value, as does an omitted thread ID on `thread start`. Without `--command-id`, the CLI generates a fresh command ID on each invocation. See the [command-line reference](commands.md#t3c-thread-start) for the full options.
+Pass `--command-id` whenever you pass `--message-id`. With `--command-id`, an omitted message ID takes the command ID's value, as does an omitted thread ID on `thread start`. If a command returns exit `11` with `error.code` set to `id_conflict`, choose fresh IDs for new work. To retry an accepted command, reuse its original IDs. See the [command-line reference](commands.md#t3c-thread-start) for the full options.
 
 ## Run the sample Dagu workflows
 

@@ -2,137 +2,20 @@
 // relationships:
 //   verifies: command-line
 // ---
-import * as NodeChildProcess from "node:child_process";
-import * as NodeFSP from "node:fs/promises";
-import * as NodePath from "node:path";
-import { DatabaseSync } from "node:sqlite";
-import { fileURLToPath } from "node:url";
-import { promisify } from "node:util";
-import { ProfileManager, schemas, threadId, type ProjectId } from "@wyrd-company/t3code-lib";
-import { afterAll, beforeAll, expect, it } from "vite-plus/test";
+import { activeRun, threadId } from "@wyrd-company/t3code-lib";
+import { expect, it } from "vite-plus/test";
 import { waitFor } from "../../../t3code-lib/test/live/liveClient.ts";
-import { startScratchServer, type PeerServer } from "../../../t3code-lib/test/live/peerServer.ts";
-
-const execFile = promisify(NodeChildProcess.execFile);
-const agent = "sample-agent";
-const model = "sample-model";
-const stub = fileURLToPath(
-  new URL("../../../t3code-lib/test/live/stubAcpAgent.mjs", import.meta.url),
-);
-const prompt = "Reply READY.";
-let peer: PeerServer;
-let projectId: ProjectId;
-let profileHome: string;
-let databasePath: string;
-
-beforeAll(async () => {
-  let scratch = "";
-  peer = await startScratchServer("t3c-caller-ids-", (directory) => {
-    scratch = directory;
-    return {};
-  });
-  const { client } = peer;
-  const log = NodePath.join(scratch, "agent.log");
-  await NodeFSP.writeFile(log, "");
-  profileHome = NodePath.join(scratch, "profiles");
-  const profiles = new ProfileManager({ configDir: profileHome });
-  const { credential } = await client.auth.createPairingCredential({
-    label: "caller IDs",
-    scopes: ["orchestration:read", "orchestration:operate"],
-  });
-  await profiles.pair({ name: "sample", url: peer.baseUrl }, credential);
-  await client.rpc.call("server.updateSettings", {
-    patch: {
-      providerInstances: {
-        [agent]: {
-          driver: schemas.common.ProviderDriverKind.parse("acpRegistry"),
-          displayName: "Sample agent",
-          config: {
-            source: "local",
-            commandPath: process.execPath,
-            commandArgs: [stub, log, "watch-example"],
-            // Keep the model selectable while the ACP session replaces the
-            // server's provisional catalog with its advertised models.
-            customModels: [model],
-          },
-        },
-      },
-    },
-  });
-  const config = await waitFor(
-    async () => {
-      const config = await client.server.getConfig();
-      return config.providers.some(
-        (provider) =>
-          provider.instanceId === agent &&
-          provider.status === "ready" &&
-          provider.models.some((candidate) => candidate.slug === model),
-      )
-        ? config
-        : undefined;
-    },
-    "the sample agent",
-    { timeoutMs: 60_000 },
-  );
-  databasePath = NodePath.join(NodePath.dirname(config.keybindingsConfigPath), "statev2.sqlite");
-  const workspaceRoot = NodePath.join(scratch, "project");
-  await NodeFSP.mkdir(workspaceRoot);
-  projectId = (await client.projects.create({ title: "Sample", workspaceRoot })).id;
-}, 90_000);
-
-afterAll(() => peer?.stop());
-
-interface Started {
-  exitCode: number;
-  data: { threadId: string; runId: string; runtimeMode: string | null };
-}
-
-interface Completed {
-  exitCode: number;
-  threadId: string;
-  runId: string;
-  state: string;
-  assistantMessage: string;
-  durationMs?: number;
-}
-
-async function cli<T>(args: string[]): Promise<T> {
-  const { stdout } = await execFile(process.execPath, ["dist/cli.js", ...args, "--json"], {
-    env: { PATH: process.env["PATH"], T3C_CONFIG_HOME: profileHome },
-    timeout: 30_000,
-  });
-  return JSON.parse(stdout) as T;
-}
-
-function start(...args: string[]): Promise<Started> {
-  return cli([
-    "thread",
-    "start",
-    "--project",
-    projectId,
-    "--provider",
-    agent,
-    "--model",
-    model,
-    ...args,
-    prompt,
-  ]);
-}
-
-function commandEvents(command: string) {
-  // The public projection links messages and runs. The committed events store
-  // the command ID on those records.
-  using database = new DatabaseSync(databasePath, { readOnly: true });
-  return database
-    .prepare(
-      `SELECT event_type, stream_id AS thread_id, json_extract(payload_json, '$.id') AS id
-     FROM orchestration_events
-     WHERE aggregate_kind = 'thread' AND command_id = ?
-       AND event_type IN ('thread.created', 'message.updated', 'run.created')
-     ORDER BY sequence`,
-    )
-    .all(command);
-}
+import {
+  cli,
+  cliResult,
+  commandEvents,
+  peer,
+  projectId,
+  prompt,
+  start,
+  startArgs,
+  type Completed,
+} from "./callerIdsFixture.ts";
 
 it("starts and sends with the named IDs and replays the original results", async () => {
   const id = threadId("sample-thread");
@@ -263,4 +146,136 @@ it("generates fresh IDs for starts and sends without options", async () => {
   const second = await start();
   expect(second.exitCode).toBe(0);
   expect(second.data.threadId).not.toBe(first.data.threadId);
+});
+
+it("refuses message IDs without command IDs before either command dispatches", async () => {
+  const { data } = await start();
+  const id = threadId(data.threadId);
+  const before = await peer.client.threads.list({ projectId });
+  for (const args of [
+    startArgs("--message-id", "start-without-command"),
+    ["thread", "send", id, prompt, "--message-id", "send-without-command"],
+  ]) {
+    const result = await cliResult(args);
+    expect(result.exit).toBe(2);
+    expect(JSON.parse(result.stdout)).toMatchObject({ exitCode: 2 });
+  }
+  const after = await peer.client.threads.list({ projectId });
+  expect(after.map((thread) => thread.id).sort()).toEqual(before.map((thread) => thread.id).sort());
+  const projection = await peer.client.threads.projection(id);
+  expect(projection.runs.map((run) => run.id)).toEqual([data.runId]);
+});
+
+it("refuses a send replay with a new message ID and leaves an unrelated run active", async () => {
+  const { data } = await start();
+  const id = threadId(data.threadId);
+  await cli<Completed>(["thread", "wait", id]);
+  const command = ["--command-id", "accepted-send"];
+  await cli<Completed>(["thread", "send", id, prompt, ...command, "--message-id", "original-send"]);
+
+  const unrelated = await peer.client.threads.startTurn({
+    threadId: id,
+    text: "Ask a sample question.",
+  });
+  const active = await waitFor(
+    async () => {
+      const run = activeRun(await peer.client.threads.projection(id));
+      return run?.userMessageId === unrelated.messageId ? run : undefined;
+    },
+    "the unrelated run to become active",
+    { timeoutMs: 30_000 },
+  );
+
+  const result = await cliResult([
+    "thread",
+    "send",
+    id,
+    prompt,
+    ...command,
+    "--message-id",
+    "new-send",
+    "--timeout",
+    "2",
+  ]);
+  expect(result.exit).toBe(11);
+  expect(JSON.parse(result.stdout)).toMatchObject({
+    exitCode: 11,
+    runId: null,
+    error: { code: "id_conflict", message: expect.stringContaining("different message ID") },
+  });
+  const projection = await peer.client.threads.projection(id);
+  expect(projection.runs).toHaveLength(3);
+  expect(activeRun(projection)?.id).toBe(active.id);
+  expect(projection.messages.some((message) => message.id === "new-send")).toBe(false);
+});
+
+it("reports taken and previously used IDs with their own exit code and diagnostic", async () => {
+  const id = threadId("sample-original-thread");
+  const command = "--command-id";
+  const initial = [
+    "--thread-id",
+    id,
+    command,
+    "sample-original-command",
+    "--message-id",
+    "sample-original-message",
+  ];
+  const { data } = await start(...initial);
+  const taken = startArgs("--thread-id", id, command, "sample-rejected-command");
+  for (const args of [
+    startArgs("--thread-id", id),
+    taken,
+    taken,
+    startArgs("--thread-id", "sample-other-thread", ...initial.slice(2)),
+    startArgs(...initial.slice(0, -1), "sample-different-message"),
+  ]) {
+    const result = await cliResult(args);
+    expect(result.exit, result.stdout).toBe(11);
+    expect(JSON.parse(result.stdout)).toMatchObject({
+      exitCode: 11,
+      data: { runId: null },
+      error: { code: "id_conflict", message: expect.stringMatching(/fresh IDs/i) },
+    });
+  }
+  expect(await peer.client.threads.get(threadId("sample-other-thread"))).toBeUndefined();
+  expect((await peer.client.threads.projection(id)).runs.map((run) => run.id)).toEqual([
+    data.runId,
+  ]);
+
+  const other = await start();
+  const result = await cliResult([
+    "thread",
+    "send",
+    other.data.threadId,
+    prompt,
+    command,
+    "sample-original-command",
+    "--message-id",
+    "sample-other-message",
+  ]);
+  expect(result.exit, result.stdout).toBe(11);
+  expect(JSON.parse(result.stdout)).toMatchObject({ exitCode: 11, error: { code: "id_conflict" } });
+  expect(
+    (await peer.client.threads.projection(threadId(other.data.threadId))).runs.map((run) => run.id),
+  ).toEqual([other.data.runId]);
+});
+
+it("refuses continuation combined with a new thread ID before dispatch", async () => {
+  const { data } = await start();
+  const id = threadId(data.threadId);
+  const result = await cliResult([
+    "thread",
+    "start",
+    "--thread",
+    id,
+    "--thread-id",
+    "sample-new-thread",
+    prompt,
+  ]);
+  expect(result.exit).toBe(2);
+  expect(JSON.parse(result.stdout)).toMatchObject({ exitCode: 2 });
+  expect(await peer.client.threads.get(threadId("sample-new-thread"))).toBeUndefined();
+  expect((await peer.client.threads.projection(id)).runs.map((run) => run.id)).toEqual([
+    data.runId,
+  ]);
 });

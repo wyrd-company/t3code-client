@@ -70,6 +70,7 @@ Pending user-input questions or approval requests fail fast by default: `t3c` ex
 | `8`  | Server unreachable or connection lost              |
 | `9`  | Credential rejected or required scope missing      |
 | `10` | Thread, project, or model not found                |
+| `11` | Thread, command, or message ID refused             |
 
 `t3c` never emits exit code `124`. Pre-dispatch failures (`2`, `8`, `9`, `10`) create no thread. Post-dispatch failures preserve any created thread ID and never blindly retry a launch after an ambiguous transport error.
 
@@ -84,6 +85,7 @@ Pending user-input questions or approval requests fail fast by default: `t3c` ex
 | Unreadable prompt/config/credential file or failed config/credential write                               | `T3StorageError` (`storage`), credential `T3DecodeError`, or CLI file I/O error | `1`; preserve known profile/thread identity                           |
 | Rejected or expired token, or denied grant                                                               | `T3AuthError`, `auth_invalid`, or `insufficient_scope`                          | `9`; include required scope when available                            |
 | Missing selected thread, project, or model                                                               | `T3NotFoundError` or typed resource-not-found RPC record                        | `10`                                                                  |
+| ID conflict or previously rejected command                                                               | Typed launch or dispatch refusal, or replay with a different message ID         | `11` with `id_conflict`                                               |
 | Network outage, failed open, closed/lost connection, or unusable protocol                                | `T3ConnectionError`                                                             | `8`                                                                   |
 | Connect deadline exceeded                                                                                | Transport `open_failed` or connection-wait `T3TimeoutError`                     | `8`                                                                   |
 | Run deadline exceeded                                                                                    | CLI run deadline or run-wait `T3TimeoutError`                                   | `5` for detach; `6` after interruption                                |

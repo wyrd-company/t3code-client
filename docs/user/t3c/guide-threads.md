@@ -321,11 +321,13 @@ a paused run or cancel it.
 
 ## Idempotent operations
 
-| Operation                | Key                                | Behaviour                                                                     |
-| ------------------------ | ---------------------------------- | ----------------------------------------------------------------------------- |
-| `projects.ensure`        | normalised `workspaceRoot`         | returns the existing project, renames it when the title differs, else creates |
-| `projects.ensureScratch` | the server's Scratch root          | the server returns its Scratch project, else creates it                       |
-| `threads.ensure`         | caller-supplied `threadId`         | returns the existing thread (active or archived), else creates                |
-| `threads.launch`         | `threadId` + `reuseExistingThread` | the server returns the existing thread with `resumed: true`                   |
-| `auth.setAccessToken`    | token                              | validates, then stores                                                        |
-| `*.delete`               | id                                 | an absent resource resolves without error                                     |
+| Operation                             | Key                                                    | Behaviour                                                                                  |
+| ------------------------------------- | ------------------------------------------------------ | ------------------------------------------------------------------------------------------ |
+| `projects.ensure`                     | normalised `workspaceRoot`                             | returns the existing project, renames it when the title differs, else creates              |
+| `projects.ensureScratch`              | the server's Scratch root                              | the server returns its Scratch project, else creates it                                    |
+| `threads.ensure`                      | caller-supplied `threadId`                             | returns the existing thread (active or archived), else creates                             |
+| `threads.launch`                      | `threadId` + `reuseExistingThread`                     | the server returns the existing thread with `resumed: true`                                |
+| `threads.launch` with a first message | `commandId`, `threadId` and `initialMessage.messageId` | repeating an accepted launch with the same IDs and input keeps the original thread and run |
+| `threads.startTurn`                   | `commandId` and `messageId` on the same thread         | repeating an accepted send with the same IDs and input follows the original run            |
+| `auth.setAccessToken`                 | token                                                  | validates, then stores                                                                     |
+| `*.delete`                            | id                                                     | an absent resource resolves without error                                                  |

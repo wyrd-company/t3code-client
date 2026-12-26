@@ -244,6 +244,8 @@ proposed-design:
     | `projects.ensureScratch`            | `ServerConfig.scratchWorkspaceRoot` | the server finds the Scratch project or creates it; racing callers get the same project               |
     | `threads.ensure`                    | caller-supplied `threadId`          | return existing shell thread (active or archived); create otherwise; never mutates an existing thread |
     | `threads.launch`                    | `threadId` + `reuseExistingThread`  | the server returns the existing thread's projection with `resumed: true`                              |
+    | `threads.launch` with a first message | `commandId`, `threadId` and `initialMessage.messageId` | repeating an accepted launch keeps the original thread and run |
+    | `threads.startTurn`                 | `commandId` and `messageId` on the same thread | repeating an accepted send follows the original run |
     | `auth.setAccessToken`               | token                               | validate then store; same token stored twice is a no-op                                               |
     | `projects.delete`, `threads.delete` | id                                  | absent resource resolves without error                                                                |
 
