@@ -242,8 +242,8 @@ importers:
         specifier: ^9.1.3
         version: 9.1.3
       t3:
-        specifier: 0.1.17
-        version: 0.1.17
+        specifier: 0.1.18
+        version: 0.1.18
       typescript:
         specifier: 7.1.2
         version: 7.1.2
@@ -1679,8 +1679,8 @@ packages:
     resolution: {integrity: sha512-qpCAvRl9stuOHveKsn7HncJRvv501qIacKzQlO/+Lwxc9+0q2wLyv4Dfvt80/DPn2pqOBsJdDiogXGR9+OvwRw==}
     engines: {node: '>=8'}
 
-  t3@0.1.17:
-    resolution: {integrity: sha512-nGpyzbhKXSThCnyObcOZ20DWXEImUH9oJ2lvw4pMS3xISaGOCdAsUWEKaHdI7/MQwFpUGC2BQnvMVP+tjrL/Mw==}
+  t3@0.1.18:
+    resolution: {integrity: sha512-7jGE8L5rCxCWah6BTGIokRDrneA1VL1w4cry8Tvb/kyMCYXuUmW5sURiNn2VYvtj/z3Gz/vSFL53VqtuShbpxg==}
     engines: {node: '>=20.11'}
     hasBin: true
 
@@ -2986,7 +2986,7 @@ snapshots:
     dependencies:
       has-flag: 4.0.0
 
-  t3@0.1.17: {}
+  t3@0.1.18: {}
 
   table-layout@4.1.1:
     dependencies:

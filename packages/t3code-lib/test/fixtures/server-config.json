@@ -1,15 +1,15 @@
 {
   "environment": {
-    "environmentId": "108ccf40-884b-4e3a-bc0f-f2f4196d1e95",
+    "environmentId": "d091c3b9-a315-4509-9e90-db50b69aea16",
     "label": "sample-environment",
     "platform": {
       "os": "linux",
       "arch": "x64",
       "machine": "desktop"
     },
-    "serverVersion": "0.1.17",
+    "serverVersion": "0.1.18",
     "orchestrationProtocolVersion": 2,
-    "databaseMigration": 164,
+    "databaseMigration": 185,
     "capabilities": {
       "repositoryIdentity": true,
       "connectionProbe": true,
@@ -32,14 +32,18 @@
       "threadAutoSettlement": true,
       "storageCleanup": true,
       "storageCleanupRun": true,
+      "deleteOldToolCalls": true,
       "databaseStorage": true,
       "otlpEndpointCheck": true,
       "textGeneratorUpdates": true,
       "agentMcpServerUpdates": true,
+      "projectMcpServerEdits": true,
       "secretSourceCheck": true,
       "projectWorktreeCleanup": true,
       "settledWorktreeCleanup": true,
       "worktreesDirectory": true,
+      "fastWorktreeCheckout": true,
+      "createWorktreeAhead": true,
       "threadAutoSettlementScope": true,
       "threadRestartContinuation": true,
       "projectSettingsOverrides": true,
@@ -75,6 +79,7 @@
       "threadWorkspaceMoves": true,
       "ignoredFileListing": true,
       "ignoredFileSearch": true,
+      "base64FileTransfer": true,
       "windowsDrivePaths": false,
       "environmentIcon": true,
       "environmentName": true,
@@ -102,22 +107,33 @@
       "voiceTranscription": true,
       "cloudVoiceTranscription": true,
       "voicePcm16": true,
+      "voiceM4a": "decode",
       "shellThreadFamilies": true,
       "shellOlderSettled": true,
+      "wrappedHistory": true,
       "htmlPreviewTheme": true,
       "linkedThreadRefreshes": true,
       "agentFeedback": true,
+      "telemetryTiers": true,
       "issueLinkedThreads": true,
+      "reviewFileGroups": true,
       "gitLabIssueSummaries": true,
       "issueTrackerAccounts": true,
+      "cloudMintKeyManifests": true,
       "wsAckWindow": 4
     }
   },
   "auth": {
     "policy": "loopback-browser",
-    "bootstrapMethods": ["one-time-token"],
-    "sessionMethods": ["browser-session-cookie", "bearer-access-token", "dpop-access-token"],
-    "sessionCookieName": "t3_session_36773_297318a35c1f",
+    "bootstrapMethods": [
+      "one-time-token"
+    ],
+    "sessionMethods": [
+      "browser-session-cookie",
+      "bearer-access-token",
+      "dpop-access-token"
+    ],
+    "sessionCookieName": "t3_session_43819_58d1ae33489a",
     "serverUpdateScope": "environment:maintain"
   },
   "cwd": "/srv/sample",
@@ -2154,13 +2170,13 @@
       },
       "enabled": true,
       "installed": true,
-      "version": "0.179.0",
+      "version": "0.180.0",
       "status": "ready",
       "auth": {
         "status": "unknown",
         "endpoint": "https://models.example.test"
       },
-      "checkedAt": "2026-12-19T03:25:24.744Z",
+      "checkedAt": "2026-12-26T00:56:51.767Z",
       "models": [
         {
           "slug": "gpt-6.3-astra",
@@ -2884,7 +2900,7 @@
       "slashCommands": [],
       "skills": [],
       "usageLimits": {
-        "checkedAt": "2026-12-19T03:25:24.744Z",
+        "checkedAt": "2026-12-26T00:56:51.767Z",
         "windows": [],
         "unavailable": {
           "reason": "unsupported"
@@ -2892,12 +2908,12 @@
       },
       "versionAdvisory": {
         "status": "current",
-        "currentVersion": "0.179.0",
-        "latestVersion": "0.179.0",
+        "currentVersion": "0.180.0",
+        "latestVersion": "0.180.0",
         "updateCommand": "npm install -g --prefix /home/sample/.local --allow-scripts=@openai/codex @openai/codex@latest",
         "canUpdate": true,
         "canInstallVersion": true,
-        "checkedAt": "2026-12-19T03:25:25.184Z",
+        "checkedAt": "2026-12-26T00:56:53.367Z",
         "message": null
       },
       "compatibilityAdvisory": {
@@ -2924,7 +2940,7 @@
       },
       "enabled": true,
       "installed": true,
-      "version": "2.1.353",
+      "version": "2.1.358",
       "status": "ready",
       "auth": {
         "status": "authenticated",
@@ -2932,12 +2948,16 @@
         "label": "Sample subscription",
         "endpoint": "https://models.example.test"
       },
-      "checkedAt": "2026-12-19T03:25:24.741Z",
+      "checkedAt": "2026-12-26T00:56:51.763Z",
       "models": [
         {
-          "slug": "claude-opus-5-5",
-          "name": "Claude Opus 5.5",
-          "aliases": ["opus", "opus-5.5", "claude-opus-5.5"],
+          "slug": "claude-opus-5-6",
+          "name": "Claude Opus 5.6",
+          "aliases": [
+            "opus",
+            "opus-5.6",
+            "claude-opus-5.6"
+          ],
           "isCustom": false,
           "isDefault": true,
           "capabilities": {
@@ -2973,60 +2993,9 @@
                     "label": "Ultrathink"
                   }
                 ],
-                "promptInjectedValues": ["ultrathink"]
-              },
-              {
-                "id": "ultracode",
-                "label": "Ultracode",
-                "type": "boolean"
-              },
-              {
-                "id": "fastMode",
-                "label": "Fast Mode",
-                "type": "boolean"
-              }
-            ]
-          }
-        },
-        {
-          "slug": "claude-sonnet-5-5",
-          "name": "Claude Sonnet 5.5",
-          "aliases": ["sonnet", "sonnet-5.5", "claude-sonnet-5.5"],
-          "isCustom": false,
-          "capabilities": {
-            "optionDescriptors": [
-              {
-                "id": "effort",
-                "label": "Reasoning",
-                "type": "select",
-                "options": [
-                  {
-                    "id": "low",
-                    "label": "Low"
-                  },
-                  {
-                    "id": "medium",
-                    "label": "Medium"
-                  },
-                  {
-                    "id": "high",
-                    "label": "High",
-                    "isDefault": true
-                  },
-                  {
-                    "id": "xhigh",
-                    "label": "Extra High"
-                  },
-                  {
-                    "id": "max",
-                    "label": "Max"
-                  },
-                  {
-                    "id": "ultrathink",
-                    "label": "Ultrathink"
-                  }
-                ],
-                "promptInjectedValues": ["ultrathink"]
+                "promptInjectedValues": [
+                  "ultrathink"
+                ]
               },
               {
                 "id": "ultracode",
@@ -3037,9 +3006,13 @@
           }
         },
         {
-          "slug": "claude-fable-5-2",
-          "name": "Claude Fable 5.2",
-          "aliases": ["fable", "fable-5.2", "claude-fable-5.2"],
+          "slug": "claude-sonnet-5-6",
+          "name": "Claude Sonnet 5.6",
+          "aliases": [
+            "sonnet",
+            "sonnet-5.6",
+            "claude-sonnet-5.6"
+          ],
           "isCustom": false,
           "capabilities": {
             "optionDescriptors": [
@@ -3074,7 +3047,174 @@
                     "label": "Ultrathink"
                   }
                 ],
-                "promptInjectedValues": ["ultrathink"]
+                "promptInjectedValues": [
+                  "ultrathink"
+                ]
+              },
+              {
+                "id": "ultracode",
+                "label": "Ultracode",
+                "type": "boolean"
+              }
+            ]
+          }
+        },
+        {
+          "slug": "claude-opus-5-5",
+          "name": "Claude Opus 5.5",
+          "aliases": [
+            "opus-5.5",
+            "claude-opus-5.5"
+          ],
+          "isCustom": false,
+          "capabilities": {
+            "optionDescriptors": [
+              {
+                "id": "effort",
+                "label": "Reasoning",
+                "type": "select",
+                "options": [
+                  {
+                    "id": "low",
+                    "label": "Low"
+                  },
+                  {
+                    "id": "medium",
+                    "label": "Medium",
+                    "isDefault": true
+                  },
+                  {
+                    "id": "high",
+                    "label": "High"
+                  },
+                  {
+                    "id": "xhigh",
+                    "label": "Extra High"
+                  },
+                  {
+                    "id": "max",
+                    "label": "Max"
+                  },
+                  {
+                    "id": "ultrathink",
+                    "label": "Ultrathink"
+                  }
+                ],
+                "promptInjectedValues": [
+                  "ultrathink"
+                ]
+              },
+              {
+                "id": "ultracode",
+                "label": "Ultracode",
+                "type": "boolean"
+              },
+              {
+                "id": "fastMode",
+                "label": "Fast Mode",
+                "type": "boolean"
+              }
+            ]
+          }
+        },
+        {
+          "slug": "claude-sonnet-5-5",
+          "name": "Claude Sonnet 5.5",
+          "aliases": [
+            "sonnet-5.5",
+            "claude-sonnet-5.5"
+          ],
+          "isCustom": false,
+          "capabilities": {
+            "optionDescriptors": [
+              {
+                "id": "effort",
+                "label": "Reasoning",
+                "type": "select",
+                "options": [
+                  {
+                    "id": "low",
+                    "label": "Low"
+                  },
+                  {
+                    "id": "medium",
+                    "label": "Medium"
+                  },
+                  {
+                    "id": "high",
+                    "label": "High",
+                    "isDefault": true
+                  },
+                  {
+                    "id": "xhigh",
+                    "label": "Extra High"
+                  },
+                  {
+                    "id": "max",
+                    "label": "Max"
+                  },
+                  {
+                    "id": "ultrathink",
+                    "label": "Ultrathink"
+                  }
+                ],
+                "promptInjectedValues": [
+                  "ultrathink"
+                ]
+              },
+              {
+                "id": "ultracode",
+                "label": "Ultracode",
+                "type": "boolean"
+              }
+            ]
+          }
+        },
+        {
+          "slug": "claude-fable-5-2",
+          "name": "Claude Fable 5.2",
+          "aliases": [
+            "fable",
+            "fable-5.2",
+            "claude-fable-5.2"
+          ],
+          "isCustom": false,
+          "capabilities": {
+            "optionDescriptors": [
+              {
+                "id": "effort",
+                "label": "Reasoning",
+                "type": "select",
+                "options": [
+                  {
+                    "id": "low",
+                    "label": "Low"
+                  },
+                  {
+                    "id": "medium",
+                    "label": "Medium",
+                    "isDefault": true
+                  },
+                  {
+                    "id": "high",
+                    "label": "High"
+                  },
+                  {
+                    "id": "xhigh",
+                    "label": "Extra High"
+                  },
+                  {
+                    "id": "max",
+                    "label": "Max"
+                  },
+                  {
+                    "id": "ultrathink",
+                    "label": "Ultrathink"
+                  }
+                ],
+                "promptInjectedValues": [
+                  "ultrathink"
+                ]
               },
               {
                 "id": "ultracode",
@@ -3092,7 +3232,10 @@
         {
           "slug": "claude-fable-5-1",
           "name": "Claude Fable 5.1",
-          "aliases": ["fable-5.1", "claude-fable-5.1"],
+          "aliases": [
+            "fable-5.1",
+            "claude-fable-5.1"
+          ],
           "isCustom": false,
           "isLegacy": true,
           "capabilities": {
@@ -3128,7 +3271,9 @@
                     "label": "Ultrathink"
                   }
                 ],
-                "promptInjectedValues": ["ultrathink"]
+                "promptInjectedValues": [
+                  "ultrathink"
+                ]
               },
               {
                 "id": "ultracode",
@@ -3176,7 +3321,9 @@
                     "label": "Ultrathink"
                   }
                 ],
-                "promptInjectedValues": ["ultrathink"]
+                "promptInjectedValues": [
+                  "ultrathink"
+                ]
               },
               {
                 "id": "ultracode",
@@ -3189,7 +3336,11 @@
         {
           "slug": "claude-opus-5",
           "name": "Claude Opus 5",
-          "aliases": ["opus-5", "claude-opus-5.0", "claude-opus-5-0"],
+          "aliases": [
+            "opus-5",
+            "claude-opus-5.0",
+            "claude-opus-5-0"
+          ],
           "isCustom": false,
           "isLegacy": true,
           "capabilities": {
@@ -3225,7 +3376,9 @@
                     "label": "Ultrathink"
                   }
                 ],
-                "promptInjectedValues": ["ultrathink"]
+                "promptInjectedValues": [
+                  "ultrathink"
+                ]
               },
               {
                 "id": "ultracode",
@@ -3243,7 +3396,10 @@
         {
           "slug": "claude-opus-4-8",
           "name": "Claude Opus 4.8",
-          "aliases": ["opus-4.8", "claude-opus-4.8"],
+          "aliases": [
+            "opus-4.8",
+            "claude-opus-4.8"
+          ],
           "isCustom": false,
           "isLegacy": true,
           "capabilities": {
@@ -3279,7 +3435,9 @@
                     "label": "Ultrathink"
                   }
                 ],
-                "promptInjectedValues": ["ultrathink"]
+                "promptInjectedValues": [
+                  "ultrathink"
+                ]
               },
               {
                 "id": "ultracode",
@@ -3297,7 +3455,10 @@
         {
           "slug": "claude-opus-4-7",
           "name": "Claude Opus 4.7",
-          "aliases": ["opus-4.7", "claude-opus-4.7"],
+          "aliases": [
+            "opus-4.7",
+            "claude-opus-4.7"
+          ],
           "isCustom": false,
           "isLegacy": true,
           "capabilities": {
@@ -3333,7 +3494,9 @@
                     "label": "Ultrathink"
                   }
                 ],
-                "promptInjectedValues": ["ultrathink"]
+                "promptInjectedValues": [
+                  "ultrathink"
+                ]
               },
               {
                 "id": "fastMode",
@@ -3346,7 +3509,11 @@
         {
           "slug": "claude-opus-4-6",
           "name": "Claude Opus 4.6",
-          "aliases": ["opus-4.6", "claude-opus-4.6", "claude-opus-4-6-20251117"],
+          "aliases": [
+            "opus-4.6",
+            "claude-opus-4.6",
+            "claude-opus-4-6-20251117"
+          ],
           "isCustom": false,
           "isLegacy": true,
           "capabilities": {
@@ -3378,7 +3545,9 @@
                     "label": "Ultrathink"
                   }
                 ],
-                "promptInjectedValues": ["ultrathink"]
+                "promptInjectedValues": [
+                  "ultrathink"
+                ]
               },
               {
                 "id": "fastMode",
@@ -3446,7 +3615,11 @@
         {
           "slug": "claude-sonnet-5",
           "name": "Claude Sonnet 5",
-          "aliases": ["sonnet-5", "claude-sonnet-5.0", "claude-sonnet-5-0"],
+          "aliases": [
+            "sonnet-5",
+            "claude-sonnet-5.0",
+            "claude-sonnet-5-0"
+          ],
           "isCustom": false,
           "isLegacy": true,
           "capabilities": {
@@ -3482,7 +3655,9 @@
                     "label": "Ultrathink"
                   }
                 ],
-                "promptInjectedValues": ["ultrathink"]
+                "promptInjectedValues": [
+                  "ultrathink"
+                ]
               }
             ]
           }
@@ -3490,7 +3665,11 @@
         {
           "slug": "claude-sonnet-4-6",
           "name": "Claude Sonnet 4.6",
-          "aliases": ["sonnet-4.6", "claude-sonnet-4.6", "claude-sonnet-4-6-20251117"],
+          "aliases": [
+            "sonnet-4.6",
+            "claude-sonnet-4.6",
+            "claude-sonnet-4-6-20251117"
+          ],
           "isCustom": false,
           "isLegacy": true,
           "capabilities": {
@@ -3522,7 +3701,9 @@
                     "label": "Ultrathink"
                   }
                 ],
-                "promptInjectedValues": ["ultrathink"]
+                "promptInjectedValues": [
+                  "ultrathink"
+                ]
               },
               {
                 "id": "contextWindow",
@@ -3546,7 +3727,11 @@
         {
           "slug": "claude-haiku-5-5",
           "name": "Claude Haiku 5.5",
-          "aliases": ["haiku", "haiku-5.5", "claude-haiku-5.5"],
+          "aliases": [
+            "haiku",
+            "haiku-5.5",
+            "claude-haiku-5.5"
+          ],
           "isCustom": false,
           "capabilities": {
             "optionDescriptors": [
@@ -3581,7 +3766,9 @@
                     "label": "Ultrathink"
                   }
                 ],
-                "promptInjectedValues": ["ultrathink"]
+                "promptInjectedValues": [
+                  "ultrathink"
+                ]
               },
               {
                 "id": "ultracode",
@@ -3594,7 +3781,11 @@
         {
           "slug": "claude-haiku-4-5",
           "name": "Claude Haiku 4.5",
-          "aliases": ["haiku-4.5", "claude-haiku-4.5", "claude-haiku-4-5-20251001"],
+          "aliases": [
+            "haiku-4.5",
+            "claude-haiku-4.5",
+            "claude-haiku-4-5-20251001"
+          ],
           "isCustom": false,
           "isLegacy": true,
           "capabilities": {
@@ -3613,7 +3804,7 @@
       "slashCommands": [],
       "skills": [],
       "usageLimits": {
-        "checkedAt": "2026-12-19T03:25:24.211Z",
+        "checkedAt": "2026-12-26T00:56:49.020Z",
         "windows": [],
         "unavailable": {
           "reason": "unsupported"
@@ -3621,12 +3812,12 @@
       },
       "versionAdvisory": {
         "status": "current",
-        "currentVersion": "2.1.353",
-        "latestVersion": "2.1.353",
+        "currentVersion": "2.1.358",
+        "latestVersion": "2.1.358",
         "updateCommand": "/home/sample/.local/bin/claude update",
         "canUpdate": true,
         "canInstallVersion": false,
-        "checkedAt": "2026-12-19T03:25:24.797Z",
+        "checkedAt": "2026-12-26T00:56:51.849Z",
         "message": null
       },
       "compatibilityAdvisory": {
@@ -3659,7 +3850,7 @@
         "status": "unknown",
         "canLogout": true
       },
-      "checkedAt": "2026-12-19T03:25:24.719Z",
+      "checkedAt": "2026-12-26T00:56:51.687Z",
       "message": "Grok Build is disabled in T3 Code settings.",
       "models": [],
       "slashCommands": [],
@@ -3685,16 +3876,59 @@
       "auth": {
         "status": "unknown"
       },
-      "checkedAt": "2026-12-19T03:25:24.716Z",
+      "checkedAt": "2026-12-26T00:56:51.678Z",
       "message": "OpenCode is disabled in T3 Code settings.",
       "models": [],
       "slashCommands": [],
       "skills": [],
       "usageLimits": {
-        "checkedAt": "2026-12-19T03:25:24.716Z",
+        "checkedAt": "2026-12-26T00:56:51.678Z",
         "windows": [],
         "needsUsageAccess": true
       }
+    },
+    {
+      "instanceId": "githubCopilot",
+      "driver": "githubCopilot",
+      "displayName": "GitHub Copilot",
+      "continuation": {
+        "groupKey": "githubCopilot:instance:githubCopilot"
+      },
+      "showInteractionModeToggle": true,
+      "reportsContextWindow": true,
+      "supportedRuntimeModes": [
+        "approval-required",
+        "auto-accept-edits",
+        "auto",
+        "full-access"
+      ],
+      "investigatesCheckout": false,
+      "setup": {
+        "canAuthenticate": true,
+        "canInstall": false
+      },
+      "enabled": false,
+      "installed": false,
+      "version": null,
+      "status": "disabled",
+      "auth": {
+        "status": "unknown"
+      },
+      "checkedAt": "2026-12-26T00:56:51.698Z",
+      "message": "GitHub Copilot is disabled in T3 Code settings.",
+      "models": [
+        {
+          "slug": "auto",
+          "name": "Auto",
+          "isCustom": false,
+          "isDefault": true,
+          "capabilities": {
+            "optionDescriptors": []
+          }
+        }
+      ],
+      "slashCommands": [],
+      "skills": []
     },
     {
       "instanceId": "antigravity",
@@ -3704,7 +3938,11 @@
         "groupKey": "antigravity:instance:antigravity"
       },
       "showInteractionModeToggle": false,
-      "supportedRuntimeModes": ["approval-required", "auto-accept-edits", "full-access"],
+      "supportedRuntimeModes": [
+        "approval-required",
+        "auto-accept-edits",
+        "full-access"
+      ],
       "supportsConversationRollback": true,
       "supportsTextGeneration": false,
       "investigatesCheckout": false,
@@ -3720,7 +3958,7 @@
         "status": "unknown",
         "type": "sample-plan"
       },
-      "checkedAt": "2026-12-19T03:25:23.460Z",
+      "checkedAt": "2026-12-26T00:56:43.386Z",
       "message": "Antigravity is disabled in T3 Code settings.",
       "models": [],
       "slashCommands": [],
@@ -3735,7 +3973,10 @@
         "groupKey": "fx:instance:fx"
       },
       "showInteractionModeToggle": false,
-      "supportedRuntimeModes": ["approval-required", "auto"],
+      "supportedRuntimeModes": [
+        "approval-required",
+        "auto"
+      ],
       "supportsTextGeneration": false,
       "investigatesCheckout": false,
       "setup": {
@@ -3749,7 +3990,7 @@
       "auth": {
         "status": "unknown"
       },
-      "checkedAt": "2026-12-19T03:25:24.733Z",
+      "checkedAt": "2026-12-26T00:56:51.671Z",
       "message": "fx is disabled in T3 Code settings.",
       "models": [
         {
@@ -3804,7 +4045,7 @@
         "updateCommand": null,
         "canUpdate": false,
         "canInstallVersion": false,
-        "checkedAt": "2026-12-19T03:25:24.733Z",
+        "checkedAt": "2026-12-26T00:56:51.671Z",
         "message": null
       }
     },
@@ -3816,7 +4057,11 @@
         "groupKey": "kiro:instance:kiro"
       },
       "showInteractionModeToggle": false,
-      "supportedRuntimeModes": ["approval-required", "full-access"],
+      "supportedRuntimeModes": [
+        "approval-required",
+        "full-access"
+      ],
+      "supportsTextGeneration": false,
       "investigatesCheckout": false,
       "setup": {
         "canAuthenticate": false,
@@ -3829,7 +4074,7 @@
       "auth": {
         "status": "unknown"
       },
-      "checkedAt": "2026-12-19T03:25:24.717Z",
+      "checkedAt": "2026-12-26T00:56:51.679Z",
       "message": "Kiro is disabled in T3 Code settings.",
       "models": [
         {
@@ -3850,7 +4095,7 @@
         "updateCommand": null,
         "canUpdate": false,
         "canInstallVersion": false,
-        "checkedAt": "2026-12-19T03:25:24.717Z",
+        "checkedAt": "2026-12-26T00:56:51.679Z",
         "message": null
       }
     },
@@ -3863,7 +4108,11 @@
       },
       "showInteractionModeToggle": false,
       "reportsContextWindow": true,
-      "supportedRuntimeModes": ["approval-required", "auto", "full-access"],
+      "supportedRuntimeModes": [
+        "approval-required",
+        "auto",
+        "full-access"
+      ],
       "investigatesCheckout": false,
       "setup": {
         "canAuthenticate": false,
@@ -3876,7 +4125,7 @@
       "auth": {
         "status": "unknown"
       },
-      "checkedAt": "2026-12-19T03:25:25.294Z",
+      "checkedAt": "2026-12-26T00:56:51.684Z",
       "message": "Muse Code is disabled in T3 Code settings.",
       "models": [],
       "slashCommands": [],
@@ -3891,7 +4140,11 @@
       },
       "showInteractionModeToggle": false,
       "reportsContextWindow": true,
-      "supportedRuntimeModes": ["approval-required", "auto-accept-edits", "full-access"],
+      "supportedRuntimeModes": [
+        "approval-required",
+        "auto-accept-edits",
+        "full-access"
+      ],
       "investigatesCheckout": false,
       "setup": {
         "canAuthenticate": false,
@@ -3904,7 +4157,7 @@
       "auth": {
         "status": "unknown"
       },
-      "checkedAt": "2026-12-19T03:25:24.751Z",
+      "checkedAt": "2026-12-26T00:56:51.700Z",
       "message": "Pi is disabled in T3 Code settings.",
       "models": [
         {
@@ -3920,7 +4173,9 @@
       "skills": []
     }
   ],
-  "availableEditors": ["sample"],
+  "availableEditors": [
+    "sample"
+  ],
   "remoteOpenTargets": [],
   "directEndpoints": [],
   "observability": {
@@ -3933,7 +4188,11 @@
       "gzip": true,
       "sampleRoutineSpans": true
     },
-    "relayTracingAllowed": true
+    "relayTracingAllowed": true,
+    "telemetry": {
+      "effectiveTier": "minimal",
+      "configuredTier": "minimal"
+    }
   },
   "settings": {
     "favorites": null,
@@ -3951,11 +4210,13 @@
     },
     "worktreesDirectory": "",
     "fastWorktreeCheckout": false,
+    "deleteOldToolCalls": false,
     "previousWorktreesDirectories": [],
     "responseStreamingMode": "paragraph",
     "agentFeedback": {
-      "mode": "off"
+      "mode": "on-request"
     },
+    "telemetryTier": "minimal",
     "enableProviderUpdateChecks": true,
     "autoUpdateProviders": false,
     "continueThreadsAfterServerUpdate": true,
@@ -3992,7 +4253,6 @@
     "deviceHosts": [],
     "easDeviceHosts": [],
     "simlockDeviceHosts": [],
-    "simlockDeviceHostsEnabled": false,
     "sidebarAutoSettleAfterDays": 7,
     "compactIdleThreads": false,
     "idleCompaction": "onReturn",
@@ -4031,7 +4291,7 @@
     "workflowSkippedRunsKept": 500,
     "promptSuggestionsEnabled": true,
     "backgroundCompactionEnabled": false,
-    "mcpGatewayEnabled": false,
+    "eagerMcpServers": [],
     "dismissedMcpSignIns": [],
     "disabledAgentMcpServers": [],
     "sidebarAutoSettleKeepPullRequests": false,
@@ -4115,7 +4375,8 @@
   "secretReferences": true,
   "secretRequestReferences": true,
   "pastedSecretFiles": true,
+  "pastedSecretReferences": true,
   "scratchWorkspaceRoot": "/home/sample/.t3/scratch",
   "newProjectsRoot": "/home/sample/.t3/projects",
-  "serverTime": "2026-12-19T03:25:25.379Z"
+  "serverTime": "2026-12-26T00:56:54.453Z"
 }
