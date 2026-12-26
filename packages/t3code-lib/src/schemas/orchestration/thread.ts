@@ -36,6 +36,7 @@ import { ThreadGuestShare } from "./guestShare.ts";
 import { StoredThreadTags } from "./threadTags.ts";
 import {
   OrchestrationV2DelegatedFrom,
+  OrchestrationV2ThreadReference,
   OrchestrationV2LinkOrigin,
   OrchestrationV2WorkflowOrigin,
 } from "./threadLink.ts";
@@ -46,6 +47,7 @@ export const OrchestrationV2AppThreadLineage = z.looseObject({
   rootThreadId: ThreadId,
   /** A side chat lives inside its parent's view and stays out of thread lists. */
   sideChat: z.boolean().optional(),
+  sideChatContextThreadId: ThreadId.optional(),
   /** An agent step of a workflow run, which the thread's `workflowRun` names. */
   workflowStep: z.boolean().optional(),
 });
@@ -149,6 +151,7 @@ export const OrchestrationV2AppThread = z.looseObject({
   handoff: OrchestrationV2ThreadHandoff.optional(),
   toolOverrides: ThreadToolOverrides.optional(),
   delegatedFrom: OrchestrationV2DelegatedFrom.optional(),
+  launchedFrom: OrchestrationV2ThreadReference.optional(),
   workflowRun: OrchestrationV2WorkflowOrigin.optional(),
   lineage: OrchestrationV2AppThreadLineage,
   forkedFrom: OrchestrationV2ThreadForkedFrom.nullable(),

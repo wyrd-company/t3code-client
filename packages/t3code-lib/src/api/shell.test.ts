@@ -165,6 +165,36 @@ describe("ShellApi", () => {
     expect(snapshot.projects).toHaveLength(1);
   });
 
+  it("replaces a shell restored below its original cursor and relays new events", async () => {
+    let payload: unknown;
+    server.handle("orchestration.subscribeShell", (input) => {
+      payload = input;
+      return {
+        kind: "stream",
+        chunks: [
+          [
+            {
+              kind: "snapshot",
+              snapshot: {
+                ...makeShellSnapshot({ snapshotSequence: 2 }),
+                eventLogId: "restored-log",
+              },
+            },
+            threadUpdated(3),
+          ],
+        ],
+      };
+    });
+    const items: ShellWatchItem[] = [];
+    for await (const item of shell.watch({ afterSequence: 10, eventLogId: "old-log" }))
+      items.push(item);
+    expect(payload).toMatchObject({ afterSequence: 10, eventLogId: "old-log" });
+    expect(items).toMatchObject([
+      { kind: "snapshot", snapshot: { eventLogId: "restored-log", snapshotSequence: 2 } },
+      { kind: "thread.updated", sequence: 3 },
+    ]);
+  });
+
   it("watches, resumes after a drop with afterSequence, and skips replayed items", async () => {
     const payloads: Record<string, unknown>[] = [];
     server.handle("orchestration.subscribeShell", (payload, context) => {

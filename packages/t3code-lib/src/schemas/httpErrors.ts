@@ -16,6 +16,7 @@ export const EnvironmentRequestInvalidError = z.looseObject({
     "thread_transcript_too_large",
     "invalid_audio",
     "speech_unavailable",
+    "speech_model_unmatched",
     "speech_busy",
   ]),
   traceId: TrimmedNonEmptyString,

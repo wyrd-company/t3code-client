@@ -119,6 +119,13 @@ export type OrchestrationV2PendingBackgroundTask = z.infer<
 >;
 
 export const OrchestrationV2ProviderThreadNativeMetadata = z.looseObject({
+  deliveredInstructions: z
+    .looseObject({
+      nativeThreadId: TrimmedNonEmptyString,
+      instructions: z.string().optional(),
+      runtimeInstructions: z.string().optional(),
+    })
+    .optional(),
   /** The folder whose provider store holds a Cursor thread. */
   cursorStoreCwd: TrimmedNonEmptyString.optional(),
   modelSelection: ModelSelection.optional(),
@@ -145,6 +152,7 @@ export const OrchestrationV2ProviderGoalStatus = forwardCompatibleLiteral([
 export const OrchestrationV2ProviderGoal = z.looseObject({
   objective: TrimmedNonEmptyString,
   status: OrchestrationV2ProviderGoalStatus,
+  startedAt: IsoDateTime.optional(),
   tokensUsed: NonNegativeInt.optional(),
   resumeOnWake: z.literal(true).optional(),
   tokenBudget: NonNegativeInt.nullable().optional(),

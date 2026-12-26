@@ -98,6 +98,7 @@ export type ThreadPullRequestStack = z.infer<typeof ThreadPullRequestStack>;
 export const ThreadPullRequestWatch = z.looseObject({
   until: forwardCompatibleLiteral(["merged"]).optional(),
   startedAt: IsoDateTime,
+  requestedAt: IsoDateTime.optional(),
   headSha: TrimmedNonEmptyString.nullable(),
   failedChecks: z.array(TrimmedNonEmptyString),
   passed: z.boolean(),
@@ -106,10 +107,13 @@ export const ThreadPullRequestWatch = z.looseObject({
   owedChecks: z.array(TrimmedNonEmptyString).optional(),
   /** Approval holds keyed by workflow run URL, or check name when no run URL is known. */
   awaitingApproval: z.array(TrimmedNonEmptyString).optional(),
-  /** The agent was told checks await approval on this head, so later ones stay quiet. */
+  /** Legacy watch field reported by older servers. */
   approvalAnnounced: z.boolean().optional(),
   remarksThrough: IsoDateTime,
   remarkIds: z.array(TrimmedNonEmptyString),
+  reportedPreMergeFailures: z
+    .looseObject({ remarkId: TrimmedNonEmptyString, digest: TrimmedNonEmptyString })
+    .optional(),
   conflicting: z.boolean(),
   rebaseRequired: z.boolean().optional(),
   /** The last merge queue removal seen; null after an empty read, absent before the first read. */
@@ -121,6 +125,7 @@ export const ThreadPullRequestWatch = z.looseObject({
   checksAwaitedSince: IsoDateTime.nullable().optional(),
   /** The host was still running checks on the head at the last read; only then the thread waits. */
   checksPending: z.boolean().optional(),
+  checksExpected: z.boolean().optional(),
   pushedAt: IsoDateTime.optional(),
   stoppedAt: IsoDateTime.optional(),
 });

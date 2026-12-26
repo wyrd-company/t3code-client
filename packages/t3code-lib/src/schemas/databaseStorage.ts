@@ -16,6 +16,7 @@ export const DatabaseStorageStatus = z.looseObject({
   compactCommand: z.string(),
   /** The server can run the repair itself, as `server.reclaimDatabaseSpace`: a supervisor restarts it. */
   canReclaim: z.boolean().optional(),
+  canReclaimIncremental: z.boolean().optional(),
   /** Why the last `server.reclaimDatabaseSpace` repair failed. */
   reclaimFailure: z.string().optional(),
 });

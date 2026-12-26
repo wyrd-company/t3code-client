@@ -37,6 +37,7 @@ export const ProviderAuthStartInput = z.looseObject({
 export type ProviderAuthStartInput = z.infer<typeof ProviderAuthStartInput>;
 
 export const ProviderAuthResponse = z.discriminatedUnion("type", [
+  z.looseObject({ type: z.literal("plaintextStorage"), allow: z.boolean() }),
   z.looseObject({ type: z.literal("browser"), action: z.enum(["accept", "decline"]) }),
   z.looseObject({
     type: z.literal("terminal"),
@@ -102,6 +103,7 @@ export type ProviderAuthMethod = z.infer<typeof ProviderAuthMethod>;
 export const SignInUrl = TrimmedNonEmptyString.max(16_384).regex(/^https?:\/\//i);
 
 export const ProviderAuthInteraction = taggedUnionWithUnknown("type", [
+  z.looseObject({ type: z.literal("plaintextStorage"), id: SetupOperationId }),
   z.looseObject({
     type: z.literal("browser"),
     id: TrimmedNonEmptyString,

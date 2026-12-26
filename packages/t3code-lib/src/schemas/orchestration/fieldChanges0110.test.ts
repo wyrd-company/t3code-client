@@ -292,9 +292,14 @@ describe("orchestration field changes of 0.1.10", () => {
         type: "thread.metadata.update",
         ...stamp,
         worktreePath: "/srv/sample",
-        continuation: { messageId: ids.messageId, text: "Continue." },
+        continuation: { messageId: ids.messageId, resumeRunId: ids.runId },
       }),
-    ).toMatchObject({ continuation: { messageId: ids.messageId, text: "Continue." } });
+    ).toMatchObject({ continuation: { messageId: ids.messageId, resumeRunId: ids.runId } });
+    rejects(OrchestrationV2Command, {
+      type: "thread.metadata.update",
+      ...stamp,
+      continuation: { messageId: ids.messageId, text: "Continue." },
+    });
     expect(
       OrchestrationV2Command.parse({
         type: "thread.title.regeneration.complete",

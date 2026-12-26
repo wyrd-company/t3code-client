@@ -58,7 +58,7 @@ launch(
 ### threadsApi.update()
 
 Update thread metadata. Requires orchestration:operate.
-A continuation can queue a message or interrupt and resume the active run with the workspace change.
+A continuation can interrupt and resume the active run with the workspace change.
 
 ```ts
 async update(threadId: ThreadId, patch: ThreadMetaUpdate, signal?: AbortSignal): Promise<void>;

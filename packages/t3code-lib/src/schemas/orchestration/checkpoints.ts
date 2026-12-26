@@ -5,6 +5,7 @@
 /** Checkpoint scopes, checkpoints, and rollback requests of `orchestrationV2.ts`. */
 import { z } from "zod";
 import {
+  NonBlankString,
   CheckpointId,
   CheckpointRef,
   CheckpointScopeId,
@@ -29,7 +30,7 @@ export const OrchestrationV2CheckpointScope = z.looseObject({
   kind: forwardCompatibleLiteral(["root_run", "subagent", "tool", "provider_thread", "manual"]),
   ordinalWithinParent: NonNegativeInt,
   advancesAppRunCount: z.boolean(),
-  cwd: TrimmedNonEmptyString,
+  cwd: NonBlankString,
   /** Repository scopes: the folder's display name. */
   label: TrimmedNonEmptyString.optional(),
   /**
@@ -37,7 +38,7 @@ export const OrchestrationV2CheckpointScope = z.looseObject({
    * scope, holding the tracked path (it stays the same when `cwd` moves). Such a scope uses kind
    * `manual`.
    */
-  repositoryPath: TrimmedNonEmptyString.optional(),
+  repositoryPath: NonBlankString.optional(),
   createdAt: IsoDateTime,
 });
 export type OrchestrationV2CheckpointScope = z.infer<typeof OrchestrationV2CheckpointScope>;

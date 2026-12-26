@@ -71,6 +71,7 @@ export const ServerSettingsPatch = z
     githubStarPromptDismissed: z.boolean(),
     /** Lets the server update eligible provider executables automatically. */
     autoUpdateProviders: z.boolean(),
+    /** Legacy switch for servers before 0.1.18. */
     mcpGatewayEnabled: z.boolean(),
     /** Suppress notices for these MCP sign-ins in new threads. */
     dismissedMcpSignIns: z.array(z.string()),
@@ -149,6 +150,7 @@ export const ServerSettingsPatch = z
     deviceHosts: SshDeviceHosts,
     easDeviceHosts: EasDeviceHosts,
     simlockDeviceHosts: SimlockDeviceHosts,
+    /** Legacy switch for servers before 0.1.18. */
     simlockDeviceHostsEnabled: z.boolean(),
     sidebarAutoSettleAfterDays: SidebarAutoSettleAfterDays.nullable(),
     /** The older form of `idleCompaction`. */

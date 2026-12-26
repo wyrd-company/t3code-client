@@ -60,21 +60,21 @@ describe.skipIf(!hasLiveServer)("live 0.1.12 additions", () => {
   it("reads and patches the agent feedback and workflow settings", async () => {
     const before = await client.rpc.call("server.getSettings", {});
     expect(before).toMatchObject({
-      agentFeedback: { mode: "off" },
+      agentFeedback: { mode: "on-request" },
       workflowsEnabled: false,
       workflowSkippedRunsKept: 500,
     });
     try {
       await client.rpc.call("server.updateSettings", {
-        patch: { agentFeedback: { mode: "on-request" }, workflowSkippedRunsKept: 25 },
+        patch: { agentFeedback: { mode: "off" }, workflowSkippedRunsKept: 25 },
       });
       expect(await client.rpc.call("server.getSettings", {})).toMatchObject({
-        agentFeedback: { mode: "on-request" },
+        agentFeedback: { mode: "off" },
         workflowSkippedRunsKept: 25,
       });
     } finally {
       await client.rpc.call("server.updateSettings", {
-        patch: { agentFeedback: { mode: "off" }, workflowSkippedRunsKept: 500 },
+        patch: { agentFeedback: { mode: "on-request" }, workflowSkippedRunsKept: 500 },
       });
     }
   });

@@ -121,6 +121,7 @@ export const ServerTraceDiagnosticsResult = z.looseObject({
 export type ServerTraceDiagnosticsResult = z.infer<typeof ServerTraceDiagnosticsResult>;
 
 export const ServerProcessDiagnosticsEntry = z.looseObject({
+  name: TrimmedNonEmptyString.optional(),
   pid: PositiveInt,
   /** With `pid`, the identity `server.signalProcess` asks for. */
   startTimeMs: NonNegativeInt,
@@ -167,6 +168,7 @@ export const ServerProcessResourceHistoryBucket = z.looseObject({
 export type ServerProcessResourceHistoryBucket = z.infer<typeof ServerProcessResourceHistoryBucket>;
 
 export const ServerProcessResourceHistorySummary = z.looseObject({
+  name: TrimmedNonEmptyString.optional(),
   processKey: TrimmedNonEmptyString,
   pid: PositiveInt,
   ppid: NonNegativeInt,

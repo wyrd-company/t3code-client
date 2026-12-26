@@ -24,6 +24,7 @@ export const HostDiskSnapshot = z.looseObject({
   freeBytes: NonNegativeInt,
   totalBytes: NonNegativeInt,
   isT3Storage: z.boolean().optional(),
+  isWslDrive: z.boolean().optional(),
 });
 export type HostDiskSnapshot = z.infer<typeof HostDiskSnapshot>;
 

@@ -11,6 +11,7 @@ import {
   NodeId,
   NonNegativeInt,
   PlanId,
+  ProviderThreadId,
   RunId,
   ScheduledTaskId,
   ThreadId,
@@ -23,9 +24,10 @@ import { ChatAttachment } from "./attachments.ts";
 import { OrchestrationMessageContext } from "./messageContext.ts";
 import { OrchestrationV2CreationFields } from "./model.ts";
 import { ThreadPullRequestKey } from "./pullRequest.ts";
-import { OrchestrationV2LinkedSender } from "./threadLink.ts";
+import { OrchestrationV2LinkedSender, OrchestrationV2ThreadReference } from "./threadLink.ts";
 
 const notificationOutcomes = ["completed", "failed", "cancelled", "updated", "unknown"] as const;
+const ApprovalBatch = z.looseObject({ total: PositiveInt, lines: z.array(z.string()) });
 
 /** One pull request's part of a wake that covers several. */
 export const OrchestrationV2PullRequestWakeSection = z.looseObject({
@@ -58,14 +60,15 @@ export type OrchestrationV2NotificationSource =
       readonly childThreadId?: ThreadId;
     }
   | { readonly kind: "subagent"; readonly childThreadId?: ThreadId }
-  | { readonly kind: "command" }
+  | { readonly kind: "command"; readonly commandCount?: number }
   | {
       readonly kind: "monitor";
       readonly pullRequest?: OrchestrationV2MonitorPullRequestStamp;
+      readonly approvalBatch?: z.infer<typeof ApprovalBatch>;
       readonly otherPullRequests?: OrchestrationV2MonitorPullRequestStamp[];
     }
   | { readonly kind: "background_task" }
-  | { readonly kind: "system" };
+  | { readonly kind: "system"; readonly launchedThreadId?: ThreadId };
 
 /**
  * What a notification reports on. The wire still carries the shapes clients
@@ -83,6 +86,9 @@ export const OrchestrationV2NotificationSource: z.ZodType<
     taskIds: z.array(NodeId).optional(),
     childThreadId: ThreadId.optional(),
     pullRequest: OrchestrationV2MonitorPullRequestStamp.optional(),
+    approvalBatch: ApprovalBatch.optional(),
+    commandCount: PositiveInt.optional(),
+    launchedThreadId: ThreadId.optional(),
     otherPullRequests: z.array(OrchestrationV2MonitorPullRequestStamp).optional(),
   })
   .transform((raw): OrchestrationV2NotificationSource => {
@@ -98,17 +104,24 @@ export const OrchestrationV2NotificationSource: z.ZodType<
           : { kind: "background_task" };
       case "background_command":
       case "command":
-        return { kind: "command" };
+        return {
+          kind: "command",
+          ...(raw.commandCount === undefined ? {} : { commandCount: raw.commandCount }),
+        };
       case "monitor":
         return {
           kind: "monitor",
           ...(raw.pullRequest === undefined ? {} : { pullRequest: raw.pullRequest }),
+          ...(raw.approvalBatch === undefined ? {} : { approvalBatch: raw.approvalBatch }),
           ...(raw.otherPullRequests === undefined
             ? {}
             : { otherPullRequests: raw.otherPullRequests }),
         };
       case "system":
-        return { kind: "system" };
+        return {
+          kind: "system",
+          ...(raw.launchedThreadId === undefined ? {} : { launchedThreadId: raw.launchedThreadId }),
+        };
       default:
         return { kind: "background_task" };
     }
@@ -117,6 +130,7 @@ export const OrchestrationV2NotificationSource: z.ZodType<
 /** A notification records an observed event; whether the agent has it is the server's concern. */
 export const OrchestrationV2Notification = z.looseObject({
   source: OrchestrationV2NotificationSource,
+  threads: z.array(OrchestrationV2ThreadReference).optional(),
   sourceRunId: RunId.optional(),
   outcome: forwardCompatibleLiteral(notificationOutcomes),
   summary: TrimmedNonEmptyString,
@@ -138,6 +152,7 @@ export const OrchestrationV2ConversationMessage = z.looseObject({
   notification: OrchestrationV2Notification.optional(),
   ...OrchestrationV2CreationFields,
   scheduledTaskId: ScheduledTaskId.optional(),
+  askingProviderThreadId: ProviderThreadId.optional(),
   /** A scheduled delivery that named no model; it runs on the thread's selection at start. */
   followsThreadSelection: z.literal(true).optional(),
   idleCompaction: OrchestrationV2IdleCompaction.optional(),

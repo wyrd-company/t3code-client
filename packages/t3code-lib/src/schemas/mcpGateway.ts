@@ -16,6 +16,7 @@ export const McpGatewayUnavailableReason = forwardCompatibleLiteral([
 export type McpGatewayUnavailableReason = z.infer<typeof McpGatewayUnavailableReason>;
 
 export const McpGatewayServer = z.looseObject({
+  unreachableReason: forwardCompatibleLiteral(["untrusted-certificate"]).optional(),
   name: McpServerName,
   summary: z.string(),
   unavailable: McpGatewayUnavailableReason.optional(),

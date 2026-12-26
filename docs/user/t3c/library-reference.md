@@ -11,7 +11,7 @@ relationships:
 # Library API reference
 
 Generated with `task lib:docs`. Import public symbols from `@wyrd-company/t3code-lib`.
-The library targets stock T3 Code 0.1.17 with orchestration protocol 2.
+The library targets stock T3 Code 0.1.18 with orchestration protocol 2.
 See [profiles and credentials](profiles-and-credentials.md) for profile configuration and [the library overview](guide-overview.md) for how the facades fit together.
 TypeScript declarations ship with the package.
 

@@ -20,6 +20,7 @@ export const OrchestrationV2DispatchCommandError = taggedError(
     commandType: z.string(),
     message: z.string(),
     detail: z.string().optional(),
+    code: z.string().optional(),
     cause: Defect.optional(),
   },
 );

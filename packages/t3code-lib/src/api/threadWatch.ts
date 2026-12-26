@@ -24,7 +24,7 @@ export type { ThreadDerivedItem } from "./threadTracker.ts";
 
 export type ThreadWatchItem =
   | { readonly kind: "snapshot"; readonly snapshot: OrchestrationV2ThreadDetailSnapshot }
-  | { readonly kind: "synchronized" }
+  | { readonly kind: "synchronized"; readonly eventLogId?: string | undefined }
   | {
       readonly kind: "event";
       readonly sequence: number;
@@ -37,6 +37,8 @@ export type ThreadWatchItem =
 export interface ThreadWatchOptions {
   /** Resume after this sequence instead of asking for a snapshot. */
   readonly afterSequence?: number;
+  /** Event-log ID from the same snapshot or synchronization marker as `afterSequence`. */
+  readonly eventLogId?: string;
   /** Accept a bounded snapshot: full control-plane state with a recent window of timeline rows. */
   readonly acceptBoundedSnapshot?: boolean;
   /** Let a bounded snapshot omit repeated turn items; the watch restores them before yielding. */
@@ -68,6 +70,7 @@ async function* run(
   const tracker = new ThreadProjectionTracker();
   // The resume cursor: the last sequence the consumer has seen.
   let afterSequence = options.afterSequence;
+  let eventLogId = options.eventLogId;
   let resumed = false;
   for (;;) {
     if (signal?.aborted) return;
@@ -76,7 +79,9 @@ async function* run(
       const payload = {
         threadId,
         requestCompletionMarker: true,
-        ...(afterSequence === undefined ? {} : { afterSequence }),
+        ...(afterSequence === undefined
+          ? {}
+          : { afterSequence, ...(eventLogId === undefined ? {} : { eventLogId }) }),
         ...(options.acceptBoundedSnapshot === true ? { acceptBoundedSnapshot: true } : {}),
         ...(options.acceptCompactTurnItems === true ? { acceptCompactTurnItems: true } : {}),
       };
@@ -102,9 +107,11 @@ async function* run(
             ...rest,
             projection: boundedSnapshotProjection({ ...rest, turnItemsOmitLocalVisible }),
           };
-          afterSequence = Math.max(afterSequence ?? 0, snapshot.snapshotSequence);
+          const logChanged = eventLogId !== snapshot.eventLogId;
+          eventLogId = snapshot.eventLogId;
+          afterSequence = snapshot.snapshotSequence;
           yield { kind: "snapshot", snapshot };
-          yield* tracker.seed(snapshot);
+          yield* tracker.seed(snapshot, logChanged);
           continue;
         }
         if (!tracker.seeded && options.snapshotLoader) {
@@ -117,6 +124,7 @@ async function* run(
           yield* tracker.seed(snapshot);
         }
         if (value.kind === "synchronized") {
+          eventLogId = value.eventLogId ?? eventLogId;
           yield value;
           continue;
         }

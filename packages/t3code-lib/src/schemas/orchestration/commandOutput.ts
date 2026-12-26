@@ -35,6 +35,7 @@ export type OrchestrationV2CommandOutputFrameKind = z.infer<
 export const OrchestrationV2CommandOutputFrame = z.looseObject({
   kind: OrchestrationV2CommandOutputFrameKind,
   text: z.string(),
+  savedOutputPath: z.string().nullable().optional(),
   /** Earlier output was dropped to keep the tail bounded. */
   truncated: z.boolean(),
   running: z.boolean(),

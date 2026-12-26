@@ -4,7 +4,12 @@
 // ---
 /** How a launch prepares a run's workspace, and the same strategy as a run records it. */
 import { z } from "zod";
-import { GitRefName, TrimmedNonEmptyString, taggedUnionWithUnknown } from "../common.ts";
+import {
+  GitRefName,
+  NonBlankString,
+  TrimmedNonEmptyString,
+  taggedUnionWithUnknown,
+} from "../common.ts";
 import { PROJECT_TRACKED_FOLDERS_MAX } from "../projectTrackedFolders.ts";
 
 const existingWorkspaceStrategies = [
@@ -23,7 +28,7 @@ const worktreeStrategy = z.looseObject({
   startFromOrigin: z.boolean().optional(),
   /** Tracked Git folders to give the worktree. Default: all, or none above eight. */
   repositories: z
-    .array(z.looseObject({ path: TrimmedNonEmptyString }))
+    .array(z.looseObject({ path: NonBlankString.min(1) }))
     .max(PROJECT_TRACKED_FOLDERS_MAX)
     .optional(),
   /** Also accept selected repositories discovered under the project folder. */

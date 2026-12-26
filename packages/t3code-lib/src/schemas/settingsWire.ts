@@ -6,12 +6,13 @@ import {
   TrimmedNonEmptyString,
   forwardCompatibleArray,
 } from "./common.ts";
+import { TelemetryStatusFields } from "./telemetry.ts";
 
 export { canonicalJsonDigest } from "./canonicalDigest.ts";
 
-/** Stock 0.1.17 defaults digest for sparse settings negotiation. */
-export const SERVER_SETTINGS_DEFAULTS_DIGEST = "2bd44d3be6f0d002";
-/** Stock 0.1.17 defaults digest for keybinding override negotiation. */
+/** Stock 0.1.18 defaults digest for sparse settings negotiation. */
+export const SERVER_SETTINGS_DEFAULTS_DIGEST = "59f5bf0070abf919";
+/** Stock 0.1.18 defaults digest for keybinding override negotiation. */
 export const KEYBINDINGS_DEFAULTS_DIGEST = "2a68d8bffe295eac";
 
 /** Default-stripped settings keyed by their upstream setting names. */
@@ -31,7 +32,7 @@ export const ServerSettingsWirePatch = z.looseObject({
 });
 export type ServerSettingsWirePatch = z.infer<typeof ServerSettingsWirePatch>;
 
-const ServerProviderCheckStamp = z.looseObject({
+export const ServerProviderCheckStamp = z.looseObject({
   instanceId: ProviderInstanceId,
   checkedAt: IsoDateTime.optional(),
   usageLimitsCheckedAt: IsoDateTime.optional(),
@@ -65,7 +66,7 @@ export type ServerConfigStreamCheckStampsUpdatedEvent = z.infer<
 export const ServerConfigStreamSettingsPatchedEvent = z.looseObject({
   version: z.literal(1),
   type: z.literal("settingsPatched"),
-  payload: ServerSettingsWirePatch,
+  payload: ServerSettingsWirePatch.extend(TelemetryStatusFields),
 });
 export type ServerConfigStreamSettingsPatchedEvent = z.infer<
   typeof ServerConfigStreamSettingsPatchedEvent

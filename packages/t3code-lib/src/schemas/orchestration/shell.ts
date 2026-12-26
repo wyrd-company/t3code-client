@@ -208,6 +208,7 @@ export const OrchestrationV2ThreadShellSnapshot = z.looseObject({
 });
 export const OrchestrationV2ShellSnapshot = z.looseObject({
   ...OrchestrationV2ThreadShellSnapshot.shape,
+  eventLogId: z.string().optional(),
   projects: z.array(OrchestrationProjectShell),
   olderSettled: OrchestrationV2OlderSettledThreads.optional(),
 });
@@ -226,6 +227,7 @@ export const OrchestrationV2ShellStreamItem = withShellWire(
   taggedUnionWithUnknown("kind", [
     z.looseObject({
       kind: z.literal("synchronized"),
+      eventLogId: z.string().optional(),
       /** The last verified replay sequence, including changes filtered out of the stream. */
       throughSequence: NonNegativeInt.optional(),
     }),
@@ -280,6 +282,8 @@ export const OrchestrationV2SubscribeShellInput = z.looseObject({
   acceptShellDeltas: z.boolean().optional(),
   /** Skip the initial snapshot and replay shell events after this sequence. */
   afterSequence: NonNegativeInt.optional(),
+  /** The event-log ID that came with this replay cursor. */
+  eventLogId: z.string().optional(),
   /** Requests a `synchronized` marker between catch-up and live delivery. */
   /**
    * With `afterSequence`, a gap the server cannot replay answers `snapshot-required`

@@ -6,7 +6,7 @@ relationships:
 # Library API reference
 
 Generated with `task lib:docs`. Import public symbols from `@wyrd-company/t3code-lib`.
-The library targets stock T3 Code 0.1.17 with orchestration protocol 2.
+The library targets stock T3 Code 0.1.18 with orchestration protocol 2.
 See [profiles and credentials](user/t3c/profiles-and-credentials.md) for profile configuration and [the library overview](user/t3c/guide-overview.md) for how the facades fit together.
 TypeScript declarations ship with the package.
 
@@ -2195,7 +2195,7 @@ launch(
 ### threadsApi.update()
 
 Update thread metadata. Requires orchestration:operate.
-A continuation can queue a message or interrupt and resume the active run with the workspace change.
+A continuation can interrupt and resume the active run with the workspace change.
 
 ```ts
 async update(threadId: ThreadId, patch: ThreadMetaUpdate, signal?: AbortSignal): Promise<void>;

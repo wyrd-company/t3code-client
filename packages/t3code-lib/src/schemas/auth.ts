@@ -311,6 +311,8 @@ export const AuthClientSession = z.looseObject({
   lastConnectedAt: IsoDateTime.nullable(),
   connected: z.boolean(),
   current: z.boolean(),
+  /** Revoking a bound session ends the sessions of this device key. */
+  proofKeyThumbprint: TrimmedNonEmptyString.optional(),
 });
 export type AuthClientSession = z.infer<typeof AuthClientSession>;
 

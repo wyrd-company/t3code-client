@@ -31,6 +31,7 @@ export const UsageProviderKind = forwardCompatibleLiteral([
   "antigravity",
   "pi",
   "muse",
+  "githubCopilot",
 ]);
 export type UsageProviderKind = z.infer<typeof UsageProviderKind>;
 
@@ -79,6 +80,8 @@ export const UsageBucket = z.looseObject({
   totals: UsageTokenTotals,
   costUsd: z.number(),
   cacheSavingsUsd: z.number(),
+  t3CostUsd: z.number().optional(),
+  pricedCachedInputTokens: NonNegativeInt.optional(),
   categoryCostUsd: UsageCategoryCost.optional(),
   fastCostUsd: z.number().optional(),
   ultrafastCostUsd: z.number().optional(),

@@ -40,7 +40,7 @@ export const ModelSelection = z.preprocess(
             ([key, entry]) => key !== "provider" && !(key === "options" && entry === null),
           ),
         ),
-        instanceId: value["instanceId"] !== undefined ? value["instanceId"] : value["provider"],
+        instanceId: value["instanceId"] ?? value["provider"],
       };
     }
     return raw;

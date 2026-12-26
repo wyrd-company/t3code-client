@@ -15,6 +15,7 @@ export const StorageCleanupReportEntry = z.looseObject({
   threadId: ThreadId.nullable(),
   threadTitle: z.string().nullable(),
   bytes: z.number().nullable().default(null),
+  bytesFreed: z.number().optional(),
   files: z.number().nullable().default(null),
 });
 export type StorageCleanupReportEntry = z.infer<typeof StorageCleanupReportEntry>;

@@ -9,6 +9,7 @@
  */
 import { z } from "zod";
 import {
+  GitRefName,
   NonBlankString,
   ProjectId,
   ThreadId,
@@ -79,6 +80,7 @@ export type TaskFolderRepository = z.infer<typeof TaskFolderRepository>;
  * each chosen repository at the same relative places, every repository on the thread's branch.
  */
 export const TaskFolder = z.looseObject({
+  baseBranch: GitRefName.optional(),
   root: TrimmedNonEmptyString,
   projectId: ProjectId,
   /** The project folder this was laid out from. */

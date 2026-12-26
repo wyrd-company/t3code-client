@@ -64,6 +64,7 @@ export const ManagedPolicySummaryLimits = z.looseObject({
   worktreeLayoutCommands: z.boolean().optional(),
   /** False disables peer links, including existing links. */
   linkedEnvironments: z.boolean().optional(),
+  mcpGateway: z.boolean().optional(),
   providers: ManagedPolicySummaryProviderLimits.optional(),
   updates: ManagedPolicySummaryUpdates.optional(),
 });

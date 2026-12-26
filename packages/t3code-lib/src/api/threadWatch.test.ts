@@ -92,6 +92,46 @@ describe("watchThread", () => {
     });
   });
 
+  it("passes the log ID on resume and applies events below the replaced cursor", async () => {
+    const payloads: unknown[] = [];
+    server.handle("orchestration.subscribeThread", (payload, context) => {
+      payloads.push(payload);
+      if (payloads.length === 1) {
+        context.connection.send({
+          _tag: "Chunk",
+          requestId: context.requestId,
+          values: [{ ...snapshotItem(10), eventLogId: "old-log" }],
+        });
+        return { kind: "hang" };
+      }
+      return {
+        kind: "stream",
+        chunks: [
+          [
+            { ...snapshotItem(2), eventLogId: "restored-log" },
+            events.runCreated(3),
+            events.turnItemUpdated(4, items.assistantMessage("From the restored log")),
+          ],
+        ],
+      };
+    });
+    const collected: ThreadWatchItem[] = [];
+    for await (const item of watchThread(rpc, ids.threadId)) {
+      collected.push(item);
+      if (item.kind === "snapshot" && item.snapshot.eventLogId === "old-log") {
+        server.connections[0]?.drop();
+      }
+    }
+    expect(payloads[1]).toMatchObject({ afterSequence: 10, eventLogId: "old-log" });
+    expect(collected.flatMap((item) => (item.kind === "event" ? [item.sequence] : []))).toEqual([
+      3, 4,
+    ]);
+    expect(collected.at(-1)).toMatchObject({
+      kind: "assistant-delta",
+      delta: "From the restored log",
+    });
+  });
+
   it("announces requests that are already open in the snapshot", async () => {
     const projection = makeProjection({
       runtimeRequests: [makeRuntimeRequest("r9", { kind: "user_input" })],

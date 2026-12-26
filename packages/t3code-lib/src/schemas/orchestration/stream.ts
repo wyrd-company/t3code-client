@@ -6,6 +6,7 @@
 import { z } from "zod";
 import {
   CommandId,
+  NonBlankString,
   IsoDateTime,
   MessageId,
   NodeId,
@@ -40,6 +41,8 @@ export const OrchestrationV2SubscribeThreadInput = z.looseObject({
   threadId: ThreadId,
   /** Skip the initial snapshot and replay events after this sequence. */
   afterSequence: NonNegativeInt.optional(),
+  /** The event-log ID that came with this replay cursor. */
+  eventLogId: z.string().optional(),
   /** Requests a `synchronized` marker between catch-up and live delivery. */
   requestCompletionMarker: z.boolean().optional(),
   /** Allows the snapshot to be a bounded, pageable history window. */
@@ -61,10 +64,11 @@ export type OrchestrationV2SubscribeThreadInput = z.infer<
 >;
 
 const ThreadStreamBase = taggedUnionWithUnknown("kind", [
-  z.looseObject({ kind: z.literal("synchronized") }),
+  z.looseObject({ kind: z.literal("synchronized"), eventLogId: z.string().optional() }),
   z.looseObject({
     kind: z.literal("snapshot"),
     snapshotSequence: NonNegativeInt,
+    eventLogId: z.string().optional(),
     projection: OrchestrationV2ThreadProjection,
     historyCursor: TrimmedNonEmptyString.nullable().optional(),
     /** Pages within the newest turn. Use historyCursor to page before its prompt. */
@@ -189,7 +193,7 @@ export type OrchestrationGetTurnDiffInput = z.infer<typeof OrchestrationGetTurnD
 export const ThreadTurnRepositoryDiff = z.looseObject({
   name: TrimmedNonEmptyString,
   /** The project's tracked path; matches the checkpoint scope's `repositoryPath`. */
-  repositoryPath: TrimmedNonEmptyString,
+  repositoryPath: NonBlankString,
   /** The repository folder from the thread's cwd, `/`-separated; may start with `../`. */
   relativePath: z.string(),
   /** Paths are relative to the repository, as Git prints them. */

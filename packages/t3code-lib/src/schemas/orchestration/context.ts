@@ -128,6 +128,7 @@ export const OrchestrationV2ContextHandoff = z.looseObject({
       messages: z.array(OrchestrationV2HistoricalMessage),
       coverage: z.string(),
       omittedItems: NonNegativeInt,
+      omittedRuns: z.array(z.looseObject({ runId: RunId, throughOrdinal: z.number() })).optional(),
       omittedItemIds: z.array(TurnItemId).optional(),
     })
     .optional(),

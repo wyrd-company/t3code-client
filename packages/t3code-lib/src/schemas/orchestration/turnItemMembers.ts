@@ -4,6 +4,7 @@
 // ---
 /** The known row types of a thread timeline, typed by `type`. */
 import { z } from "zod";
+import { AssetImageDimensions } from "../assets.ts";
 import {
   CheckpointId,
   CheckpointScopeId,
@@ -29,7 +30,11 @@ import { OrchestrationV2FeedbackRequestFields } from "../agentFeedback.ts";
 import { ChatAttachment } from "./attachments.ts";
 import { OrchestrationMessageContext } from "./messageContext.ts";
 import { OrchestrationV2HandoffRequestFields } from "./threadHandoff.ts";
-import { OrchestrationV2LinkedSender } from "./threadLink.ts";
+import {
+  OrchestrationV2LinkedSender,
+  OrchestrationV2RemoteTaskChild,
+  OrchestrationV2ThreadReference,
+} from "./threadLink.ts";
 import {
   ModelSelection,
   OrchestrationV2CreationFields,
@@ -46,7 +51,6 @@ import {
   OrchestrationV2UserInputQuestion,
 } from "./messages.ts";
 import { OrchestrationV2CheckpointFileTotals } from "./runs.ts";
-import { OrchestrationV2RemoteTaskChild } from "./threadLink.ts";
 import {
   OrchestrationV2FileChangeDetail,
   OrchestrationV2FileOperation,
@@ -145,6 +149,7 @@ export const OrchestrationV2TurnItemMembers = [
     requestId: RuntimeRequestId,
     questions: z.array(OrchestrationV2UserInputQuestion),
     questionAnswer: UserInputAttachmentAnswerPayload.optional(),
+    answeredBy: OrchestrationV2ThreadReference.optional(),
     responseMode: z.literal("message").optional(),
   }),
   z.looseObject({
@@ -163,6 +168,7 @@ export const OrchestrationV2TurnItemMembers = [
   z.looseObject({
     ...base,
     type: z.literal("command_execution"),
+    savedOutputPath: z.string().nullable().optional(),
     input: z.string(),
     description: z.string().optional(),
     output: z.string().optional(),
@@ -218,6 +224,7 @@ export const OrchestrationV2TurnItemMembers = [
   z.looseObject({
     ...base,
     type: z.literal("run_interrupt_request"),
+    stoppedBy: OrchestrationV2ThreadReference.optional(),
     message: z.string(),
     /** Set when the provider did not confirm the stop in time; a client can then force stop. */
     unresponsiveAt: IsoDateTime.optional(),
@@ -317,8 +324,10 @@ export const OrchestrationV2TurnItemMembers = [
     type: z.literal("dynamic_tool"),
     toolName: TrimmedNonEmptyString.nullable(),
     viewedImagePath: TrimmedNonEmptyString.optional(),
+    viewedImageDimensions: AssetImageDimensions.optional(),
     input: z.unknown(),
     output: z.unknown().optional(),
     outputOmitted: z.boolean().optional(),
+    outputExpired: z.literal(true).optional(),
   }),
 ] as const;

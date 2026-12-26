@@ -127,6 +127,10 @@ describe.skipIf(!hasLiveServer)("ACP registry methods", () => {
       title: "Imported sample",
     });
     expect(imported.imported).toBe(true);
+    expect(agentRequests("session/load")).toContainEqual(expect.objectContaining({ sessionId }));
+    expect((await client.threads.detail(imported.threadId)).projection.messages).toEqual(
+      expect.arrayContaining([expect.objectContaining({ text: "Sample history" })]),
+    );
     expect(
       await client.rpc.call("server.importAcpRegistrySession", { ...input, sessionId }),
     ).toEqual({ threadId: imported.threadId, imported: false });

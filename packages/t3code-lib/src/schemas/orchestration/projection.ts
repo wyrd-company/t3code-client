@@ -66,6 +66,7 @@ const historyWindowFields = {
 
 export const OrchestrationV2ThreadDetailSnapshot = z.looseObject({
   snapshotSequence: NonNegativeInt,
+  eventLogId: z.string().optional(),
   projection: OrchestrationV2ThreadProjection,
   ...historyWindowFields,
 });
@@ -77,6 +78,7 @@ export type OrchestrationV2ThreadDetailSnapshot = z.infer<
 export const OrchestrationV2ThreadBoundedSnapshot = withThreadIdTable(
   z.looseObject({
     snapshotSequence: NonNegativeInt,
+    eventLogId: z.string().optional(),
     projection: OrchestrationV2ThreadProjection,
     historyGapCursor: TrimmedNonEmptyString.optional(),
     historyCursor: TrimmedNonEmptyString.nullable(),

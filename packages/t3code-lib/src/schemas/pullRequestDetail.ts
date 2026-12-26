@@ -121,6 +121,7 @@ const PullRequestMergeQueueEntry = z.looseObject({
 });
 
 export const PullRequestDetail = z.looseObject({
+  unresolvedThreadsBlockMerge: z.boolean().optional(),
   provider: SourceControlProviderKind,
   capabilities: PullRequestCapabilities,
   viewerPermissions: PullRequestViewerPermissions,
@@ -255,6 +256,7 @@ export const PullRequestChecks = z.looseObject({
 export type PullRequestChecks = z.infer<typeof PullRequestChecks>;
 
 export const PullRequestActivity = z.looseObject({
+  currentApprovers: z.array(PullRequestActor).optional(),
   author: PullRequestActor.nullable().optional(),
   reviewers: z.array(PullRequestActor).optional(),
   comments: z.array(PullRequestComment),

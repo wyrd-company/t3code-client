@@ -25,6 +25,7 @@ export const ProjectFileFailure = forwardCompatibleLiteral([
   "resolved_path_outside_root",
   "path_not_file",
   "binary_file",
+  "changed_on_disk",
   "operation_failed",
 ]);
 export const ProjectFileOperation = forwardCompatibleLiteral([

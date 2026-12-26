@@ -37,6 +37,8 @@ server refuses others with `ProviderSetupError`.
 
 On stock 0.1.15, existing Codex setups can also sign in through the Codex CLI. The state reports `credentialOwner: "provider"` for that setup. Use the returned interaction to distinguish a device code, a browser URL and a credentials prompt. Send a browser callback to `provider.auth.complete` only if the browser interaction advertises `acceptsCallback`. With `callbackKind: "code"`, pass the one-time code where the call expects `callbackUrl`. When the kind is omitted or `url`, pass the final browser address.
 
+On stock 0.1.18, a provider can ask for a `plaintextStorage` decision if the host has no system keychain. Ask the user whether to save the login in a file, then send `response: { type: "plaintextStorage", allow }` through `provider.auth.respond`.
+
 `provider.chatgpt.handoff.subscribe` runs a sign-in for another environment. The
 `profile` of its `finished` item holds live tokens, so handle it as a credential and
 pass it to `provider.chatgpt.import-profile` on that environment.

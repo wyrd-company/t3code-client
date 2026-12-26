@@ -79,6 +79,7 @@ export const orchestrationRoutes = {
         omitIdleSubagents: Flag,
         omitOlderSettled: Flag,
         resumeFrom: Cursor,
+        eventLogId: z.string().optional(),
         compactShell: Flag,
         compactIds: Flag,
       }),

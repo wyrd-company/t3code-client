@@ -81,6 +81,7 @@ export const OrchestrationV2DelegatedCompletionTaskDeliveryState = forwardCompat
 export const OrchestrationV2DelegatedCompletionTaskDelivery = z.looseObject({
   state: OrchestrationV2DelegatedCompletionTaskDeliveryState,
   observedByRunId: RunId.nullable(),
+  sharedRemoteResult: z.literal(true).optional(),
 });
 export type OrchestrationV2DelegatedCompletionTaskDelivery = z.infer<
   typeof OrchestrationV2DelegatedCompletionTaskDelivery
@@ -102,6 +103,7 @@ export type OrchestrationV2DelegatedCompletionCohort = z.infer<
 
 /** Background work that restart recovery cancelled; the next provider turn is told once. */
 export const OrchestrationV2RestartCancelledBackgroundWork = z.looseObject({
+  runId: RunId.optional(),
   kind: forwardCompatibleLiteral(["subagent", "shell", "monitor", "task"]),
   label: TrimmedNonEmptyString,
   id: TrimmedNonEmptyString.optional(),
@@ -260,6 +262,7 @@ export const OrchestrationV2Subagent = z.looseObject({
   providerThreadId: ProviderThreadId.nullable(),
   childThreadId: ThreadId.nullable(),
   remoteChild: OrchestrationV2RemoteTaskChild.optional(),
+  remoteResultRunId: RunId.optional(),
   nativeTaskRef: OrchestrationV2ProviderRef.nullable(),
   prompt: z.string(),
   title: z.string().nullable(),

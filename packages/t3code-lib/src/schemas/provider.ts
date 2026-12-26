@@ -139,6 +139,7 @@ export const ServerProviderAuth = z.looseObject({
   workspaceId: TrimmedNonEmptyString.optional(),
   /** Origin of the custom endpoint the instance sends its requests to. */
   endpoint: TrimmedNonEmptyString.optional(),
+  endpointUnknown: z.boolean().optional(),
 });
 export type ServerProviderAuth = z.infer<typeof ServerProviderAuth>;
 export const ServerProviderAvailability = forwardCompatibleLiteral(["available", "unavailable"]);
@@ -155,6 +156,7 @@ export const ServerProviderModel = z.looseObject({
   isCustom: z.boolean(),
   isDefault: z.boolean().optional(),
   isLegacy: z.boolean().optional(),
+  notice: TrimmedNonEmptyString.optional(),
   /** False when sessions can run the model but application text generation cannot. */
   supportsTextGeneration: z.boolean().optional(),
   supportsAudioInput: z.boolean().optional(),
@@ -222,6 +224,7 @@ export const ServerProviderUsageWindow = z.looseObject({
   usedPercent: z.number().min(0).max(100),
   resetsAt: IsoDateTime.optional(),
   windowDurationMins: z.number().int().nonnegative().optional(),
+  overageAllowed: z.boolean().optional(),
 });
 export type ServerProviderUsageWindow = z.infer<typeof ServerProviderUsageWindow>;
 /** One kind of banked reset, such as a weekly reset or a reset for one model family only. */

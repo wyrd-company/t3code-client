@@ -235,15 +235,16 @@ class RequestWatchRun {
     }
     this.#listed = true;
     for (const threadId of changed) this.#threads.evaluate(threadId);
-    this.#subscribe(generation, snapshot.snapshotSequence);
+    this.#subscribe(generation, snapshot);
   }
 
-  #subscribe(generation: number, afterSequence: number): void {
+  #subscribe(generation: number, snapshot: OrchestrationV2ShellSnapshot): void {
     const controller = new AbortController();
     this.#shellController = controller;
     this.#shellDrops = this.#drops;
     const items = this.#sources.shell.watch({
-      afterSequence,
+      afterSequence: snapshot.snapshotSequence,
+      ...(snapshot.eventLogId === undefined ? {} : { eventLogId: snapshot.eventLogId }),
       httpSnapshotFallback: true,
       signal: AbortSignal.any([this.#stop.signal, controller.signal]),
     });

@@ -70,8 +70,9 @@ a connection error.
 (the assistant text so far and what the last update appended),
 `approval-requested`, `user-input-requested`, `request-resolved`,
 `turn-settled`, `decode-error`, and `reconnected` after the socket was lost
-and the subscription resumed from the last sequence. Pass `afterSequence`
-to resume from a sequence you stored.
+and the subscription resumed from the last sequence. To resume from a stored cursor, pass `afterSequence` and the `eventLogId` from the snapshot or synchronization marker that identified that log. Keep the previous ID when a marker omits it. The server can replace the snapshot when the cursor belongs to an old log, so replace cached rows even when the new sequence is lower. When `shell.watch` with `httpSnapshotFallback` yields `snapshot-required`, read a new shell snapshot and resume with its cursor and log ID.
+
+On stock 0.1.18, thread detail can name `launchedFrom`, and messages and notifications can identify the originating thread. Command notifications can report `commandCount`, including when the server uses the legacy `background_command` spelling. Expanded command output can include `savedOutputPath`. A tool item with `outputExpired: true` has lost its saved result, so skip fetching the result again.
 
 `startTurn` takes `delivery`: `auto` (default) lets the server steer or queue
 the message when a run is active, `steer` and `restart` target the active
@@ -153,7 +154,7 @@ To continue on a linked server, use [thread handoff](guide-remote-access.md#move
 
 Subscribe with `client.rpc.stream("subscribeWorktreeSetup", { threadId, includeProjectCheck: true })` and `orchestration:read` to include the `check-project` stage when the server resolves a worktree base. The schedule and deferred-message workspace inputs still require `baseRef` for new worktrees.
 
-For a workspace change through `threads.update`, pass `continuation: { messageId, resumeRunId }` to let stock interrupt and resume the named active run. It refuses the workspace change if another run has taken over. The existing `{ messageId, text }` queues a new message. The update requires `orchestration:operate`.
+For a workspace change through `threads.update`, pass `continuation: { messageId, resumeRunId }` to let stock interrupt and resume the named active run. It refuses the workspace change if another run has taken over. On stock 0.1.18, send a new message after the update completes. The update requires `orchestration:operate`.
 
 ## Group threads
 

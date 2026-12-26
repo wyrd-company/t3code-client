@@ -46,6 +46,14 @@ export const OrchestrationV2LinkedSender = z.looseObject({
 });
 export type OrchestrationV2LinkedSender = z.infer<typeof OrchestrationV2LinkedSender>;
 
+/** The thread an action is from or about. Local references can omit the environment. */
+export const OrchestrationV2ThreadReference = z.looseObject({
+  threadId: ThreadId,
+  environmentId: EnvironmentId.optional(),
+  title: z.string().optional(),
+});
+export type OrchestrationV2ThreadReference = z.infer<typeof OrchestrationV2ThreadReference>;
+
 /**
  * The workflow run a thread is an agent step of, with the step's name. `environmentId` is where
  * the run lives, which is another environment for a step that runs through a link. Only the

@@ -49,6 +49,8 @@ export interface ShellOmitOptions {
 
 export interface ShellWatchOptions extends ShellOmitOptions {
   readonly afterSequence?: number;
+  /** Event-log ID from the same snapshot or synchronization marker as `afterSequence`. */
+  readonly eventLogId?: string;
   /**
    * With a cursor, a gap the server cannot replay answers one `snapshot-required` item, and the
    * subscription ends: read `snapshot()` and watch again from its `snapshotSequence`. Without it,
@@ -157,6 +159,7 @@ export class ShellApi {
       async *[Symbol.asyncIterator]() {
         const { signal } = options;
         let afterSequence = options.afterSequence;
+        let eventLogId = options.eventLogId;
         let resumed = false;
         for (;;) {
           if (signal?.aborted) return;
@@ -164,7 +167,9 @@ export class ShellApi {
           try {
             const payload = {
               requestCompletionMarker: true,
-              ...(afterSequence === undefined ? {} : { afterSequence }),
+              ...(afterSequence === undefined
+                ? {}
+                : { afterSequence, ...(eventLogId === undefined ? {} : { eventLogId }) }),
               ...(afterSequence !== undefined && options.httpSnapshotFallback === true
                 ? { httpSnapshotFallback: true as const }
                 : {}),
@@ -195,9 +200,11 @@ export class ShellApi {
                 // A marked snapshot only refreshes project identities. Its rows and its sequence
                 // are not authoritative, so it does not move the cursor past later deltas.
                 if (value.resolvedRepositoryIdentityRoots === undefined) {
-                  afterSequence = Math.max(afterSequence ?? 0, value.snapshot.snapshotSequence);
+                  afterSequence = value.snapshot.snapshotSequence;
+                  eventLogId = value.snapshot.eventLogId;
                 }
               } else if (value.kind === "synchronized") {
+                eventLogId = value.eventLogId ?? eventLogId;
                 if (value.throughSequence !== undefined) {
                   afterSequence = Math.max(afterSequence ?? 0, value.throughSequence);
                 }

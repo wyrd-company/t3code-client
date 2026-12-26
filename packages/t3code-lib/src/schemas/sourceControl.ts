@@ -11,6 +11,7 @@
  */
 import { z } from "zod";
 import {
+  NonBlankString,
   GitRefName,
   TrimmedNonEmptyString,
   effectOption,
@@ -110,7 +111,7 @@ export type SourceControlRepositoryInfo = z.infer<typeof SourceControlRepository
 export const SourceControlRepositoryLookupInput = z.looseObject({
   provider: SourceControlProviderKind,
   repository: TrimmedNonEmptyString,
-  cwd: TrimmedNonEmptyString.optional(),
+  cwd: NonBlankString.optional(),
 });
 export type SourceControlRepositoryLookupInput = z.infer<typeof SourceControlRepositoryLookupInput>;
 
@@ -128,14 +129,14 @@ export type SourceControlCloneRepositoryInput = z.infer<typeof SourceControlClon
 
 /** `remoteUrl` has no credentials. `repository` is `null` for a clone from a URL. */
 export const SourceControlCloneRepositoryResult = z.looseObject({
-  cwd: TrimmedNonEmptyString,
+  cwd: NonBlankString,
   remoteUrl: TrimmedNonEmptyString,
   repository: SourceControlRepositoryInfo.nullable(),
 });
 export type SourceControlCloneRepositoryResult = z.infer<typeof SourceControlCloneRepositoryResult>;
 
 export const SourceControlPublishRepositoryInput = z.looseObject({
-  cwd: TrimmedNonEmptyString,
+  cwd: NonBlankString,
   provider: SourceControlProviderKind,
   repository: TrimmedNonEmptyString,
   visibility: SourceControlRepositoryVisibility,

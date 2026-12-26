@@ -31,9 +31,12 @@ import { ServerConfigProviderStatusDeltasPayload } from "./providerDelta.ts";
 import {
   SparseServerSettings,
   SparseServerSettingsReply,
+  ServerProviderCheckStamp,
   ServerConfigStreamCheckStampsUpdatedEvent,
   ServerConfigStreamSettingsPatchedEvent,
 } from "./settingsWire.ts";
+import { TelemetryTier, TelemetryStatusFields } from "./telemetry.ts";
+export { ServerTelemetryStatus, TelemetryTier } from "./telemetry.ts";
 export * from "./settingsWire.ts";
 import { UsageModelFilter } from "./usage.ts";
 import { UsageLimitSourceSnapshots } from "./usageLimitSources.ts";
@@ -124,8 +127,7 @@ export const ServerObservability = z.looseObject({
   otlpMetricsVariable: TrimmedNonEmptyString.nullable().optional(),
   otlpLogsSource: OtlpEndpointSource.optional(),
   otlpLogsVariable: TrimmedNonEmptyString.nullable().optional(),
-  /** Relay tracing policy for browsers opened from this server. */
-  relayTracingAllowed: z.boolean().optional(),
+  ...TelemetryStatusFields,
   browserTraceUpload: z
     .looseObject({ gzip: z.boolean(), sampleRoutineSpans: z.boolean() })
     .optional(),
@@ -151,6 +153,7 @@ export const ServerSettings = z.looseObject({
   backgroundCompactionEnabled: z.boolean().optional(),
   dismissedMcpSignIns: z.array(z.string()).optional(),
   disabledAgentMcpServers: z.array(z.string()).optional(),
+  /** Gateway switch reported by older servers. Read the effective state with `mcpGateway.servers`. */
   mcpGatewayEnabled: z.boolean().optional(),
   mcpServers: McpServers.optional(),
   codexMcpToolApprovals: z.array(CodexMcpToolApproval).optional(),
@@ -160,7 +163,12 @@ export const ServerSettings = z.looseObject({
     .record(
       TrimmedNonEmptyString,
       z.looseObject({
-        mcpServers: McpServerProjectOverrides.optional(),
+        mcpServers: z
+          .record(
+            McpServerProjectOverrides.keyType,
+            McpServerProjectOverrides.valueType.extend({ eager: z.boolean().optional() }),
+          )
+          .optional(),
         disabledSkills: DisabledSkillsProjectOverride.optional(),
       }),
     )
@@ -193,6 +201,10 @@ export const ServerSettings = z.looseObject({
   offeredSourceControlProviders: z.record(z.string(), z.boolean()).optional(),
   /** When agents report feedback to the T3 team. Absent from older servers; reads as `off` there. */
   agentFeedback: z.looseObject({ mode: AgentFeedbackMode }).optional(),
+  deleteOldToolCalls: z.boolean().optional(),
+  eagerMcpServers: z.array(z.string()).optional(),
+  telemetryTier: TelemetryTier.optional(),
+  telemetryTierUpdatedAt: IsoDateTime.optional(),
   /** Beta: durable workflows from the T3 home's workflows folder run only while this is on. */
   workflowsEnabled: z.boolean().optional(),
   /** Skipped top-level runs kept per workflow; older ones are deleted. */
@@ -281,6 +293,7 @@ export const ServerConfig = z.looseObject({
   secretRequestReferences: z.boolean().optional(),
   /** The server supports keeping pasted secrets out of the conversation. */
   pastedSecretFiles: z.boolean().optional(),
+  pastedSecretReferences: z.boolean().optional(),
   /**
    * Folder behind the environment's Scratch project. Present only when the
    * server answers `projects.ensureScratch` and its data directory is outside
@@ -355,7 +368,10 @@ export const ServerConfigStreamProviderStatusDeltasEvent = z.looseObject({
 export type ServerConfigStreamProviderStatusDeltasEvent = z.infer<
   typeof ServerConfigStreamProviderStatusDeltasEvent
 >;
-export const ServerConfigSettingsUpdatedPayload = z.looseObject({ settings: ServerSettings });
+export const ServerConfigSettingsUpdatedPayload = z.looseObject({
+  settings: ServerSettings,
+  ...TelemetryStatusFields,
+});
 export type ServerConfigSettingsUpdatedPayload = z.infer<typeof ServerConfigSettingsUpdatedPayload>;
 export const ServerConfigStreamSettingsUpdatedEvent = z.looseObject({
   version: z.literal(1),
@@ -431,9 +447,22 @@ export type ServerConfigStreamDiscoveryUpdatedEvent = z.infer<
   typeof ServerConfigStreamDiscoveryUpdatedEvent
 >;
 
+/** The caller's cached config is current. Volatile fields can still be refreshed. */
+export const ServerConfigStreamSnapshotUnchangedEvent = z.looseObject({
+  version: z.literal(1),
+  type: z.literal("snapshotUnchanged"),
+  serverTime: IsoDateTime.optional(),
+  lastEventLoopStall: ServerEventLoopStall.optional(),
+  providerCheckStamps: forwardCompatibleArray(ServerProviderCheckStamp).optional(),
+});
+export type ServerConfigStreamSnapshotUnchangedEvent = z.infer<
+  typeof ServerConfigStreamSnapshotUnchangedEvent
+>;
+
 export const ServerConfigStreamEvent = taggedUnionWithUnknown("type", [
   ServerConfigStreamSnapshotEvent,
   ServerConfigStreamCompactSnapshotEvent,
+  ServerConfigStreamSnapshotUnchangedEvent,
   ServerConfigStreamHostPressureUpdatedEvent,
   ServerConfigStreamKeybindingsUpdatedEvent,
   ServerConfigStreamProviderStatusesEvent,

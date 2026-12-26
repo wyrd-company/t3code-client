@@ -101,6 +101,7 @@ export const PullRequestComment = z.looseObject({
   url: z.string().nullable(),
   path: z.string().nullable(),
   reviewState: z.string().nullable(),
+  approvalConfirmed: z.boolean().optional(),
   reactions: z.array(PullRequestReaction).optional(),
   canEdit: z.boolean().optional(),
 });

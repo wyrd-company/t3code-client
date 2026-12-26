@@ -8,6 +8,7 @@
  * `scheduledTaskSchedule.ts`.
  */
 import { z } from "zod";
+import { OrchestrationV2ThreadReference } from "./orchestration/threadLink.ts";
 import {
   CommandId,
   IsoDateTime,
@@ -88,6 +89,7 @@ export const ScheduledTask = z.looseObject({
   interactionMode: ProviderInteractionMode,
   createdBy: OrchestrationV2Actor,
   creationSource: OrchestrationV2CreationSource,
+  createdFrom: OrchestrationV2ThreadReference.optional(),
   createdAt: IsoDateTime,
   updatedAt: IsoDateTime,
   nextRunAt: IsoDateTime.nullable(),

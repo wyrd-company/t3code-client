@@ -165,7 +165,7 @@ export const ExecutionEnvironmentCapabilities = z.looseObject({
   projectWorktreeCleanup: z.boolean().optional(),
   settledWorktreeCleanup: z.boolean().optional(),
   worktreesDirectory: z.boolean().optional(),
-  /** Sent by macOS servers, which honor the `fastWorktreeCheckout` setting. */
+  /** Sent by servers that honor the `fastWorktreeCheckout` setting. */
   fastWorktreeCheckout: z.boolean().optional(),
   /** Server answers `subscribeVcsBranch`. */
   vcsBranchStatus: z.boolean().optional(),
@@ -236,6 +236,15 @@ export const ExecutionEnvironmentCapabilities = z.looseObject({
   linkedThreadRefreshes: z.boolean().optional(),
   /** Honors the `agentFeedback` setting; older servers drop it. */
   agentFeedback: z.boolean().optional(),
+  deleteOldToolCalls: z.boolean().optional(),
+  projectMcpServerEdits: z.boolean().optional(),
+  createWorktreeAhead: z.boolean().optional(),
+  base64FileTransfer: z.boolean().optional(),
+  voiceM4a: forwardCompatibleLiteral(["passthrough", "decode"]).optional(),
+  wrappedHistory: z.boolean().optional(),
+  telemetryTiers: z.boolean().optional(),
+  reviewFileGroups: z.boolean().optional(),
+  cloudMintKeyManifests: z.boolean().optional(),
   issues: z.boolean().optional(),
   issueLinkedThreads: z.boolean().optional(),
   gitLabIssueSummaries: z.boolean().optional(),

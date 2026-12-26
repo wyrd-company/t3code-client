@@ -54,31 +54,39 @@ export const ScheduledTaskWebhookDedupe = z.looseObject({
 });
 export type ScheduledTaskWebhookDedupe = z.infer<typeof ScheduledTaskWebhookDedupe>;
 
+const LegacyWebhookFilterPath = TrimmedNonEmptyString.regex(/^(body|headers|query)(\.|$)/);
 /** Request value in placeholder syntax without braces; `[]` fans out over an array. */
-const WebhookFilterPath = TrimmedNonEmptyString.regex(/^(body|headers|query)(\.|$)/);
+const WebhookFilterPath = TrimmedNonEmptyString.regex(/^(body|headers|query)(\.\s*[^.\s][^.]*)*$/);
 /** Non-empty, without commas or surrounding whitespace. */
 const WebhookFilterListValue = z.string().regex(/^[^,\s](?:[^,]*[^,\s])?$/);
 
-const webhookFilterMembers = [
-  z.looseObject({
-    path: WebhookFilterPath,
-    op: z.enum(["equals", "notEquals", "startsWith"]),
-    value: z.string(),
-  }),
-  z.looseObject({
-    path: WebhookFilterPath,
-    op: z.literal("in"),
-    value: z.array(WebhookFilterListValue).min(1),
-  }),
-  z.looseObject({ path: WebhookFilterPath, op: z.literal("exists") }),
-] as const;
+const webhookFilterMembers = (path: typeof WebhookFilterPath) =>
+  [
+    z.looseObject({
+      path,
+      op: z.enum(["equals", "notEquals", "startsWith"]),
+      value: z.string(),
+    }),
+    z.looseObject({
+      path,
+      op: z.literal("in"),
+      value: z.array(WebhookFilterListValue).min(1),
+    }),
+    z.looseObject({ path, op: z.literal("exists") }),
+  ] as const;
 
 /** A filter as sent. Every filter must match for a request to run the task. */
-export const ScheduledTaskWebhookFilter = z.discriminatedUnion("op", webhookFilterMembers);
+export const ScheduledTaskWebhookFilter = z.discriminatedUnion(
+  "op",
+  webhookFilterMembers(WebhookFilterPath),
+);
 export type ScheduledTaskWebhookFilter = z.infer<typeof ScheduledTaskWebhookFilter>;
 export type ScheduledTaskWebhookFilterOp = ScheduledTaskWebhookFilter["op"];
 /** A stored filter; a newer operator decodes as `{ unknown: true, raw }`. */
-export const ScheduledTaskWebhookFilterRecord = taggedUnionWithUnknown("op", webhookFilterMembers);
+export const ScheduledTaskWebhookFilterRecord = taggedUnionWithUnknown(
+  "op",
+  webhookFilterMembers(LegacyWebhookFilterPath),
+);
 export type ScheduledTaskWebhookFilterRecord = z.infer<typeof ScheduledTaskWebhookFilterRecord>;
 
 const signatureFields = {

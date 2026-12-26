@@ -22,7 +22,7 @@ const results = {
     protocolVersion: watchExample ? 1 : 2,
     agentInfo: { name: "sample-agent", version: "1.0.0" },
     agentCapabilities: {
-      loadSession: false,
+      loadSession: !watchExample,
       providers: {},
       auth: { logout: {} },
       sessionCapabilities: { list: {}, delete: {}, resume: {}, close: {} },
@@ -43,6 +43,20 @@ const results = {
     return {};
   },
   "session/resume": () => ({}),
+  "session/load": ({ sessionId }) => {
+    send({
+      method: "session/update",
+      params: {
+        sessionId,
+        update: {
+          sessionUpdate: "user_message_chunk",
+          content: { type: "text", text: "Sample prompt" },
+        },
+      },
+    });
+    replyWithText(sessionId, "Sample history");
+    return {};
+  },
   "session/close": () => ({}),
   "auth/logout": () => ({}),
   "providers/list": () => ({
