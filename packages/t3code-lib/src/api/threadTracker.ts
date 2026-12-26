@@ -44,7 +44,7 @@ export class ThreadProjectionTracker {
   /** Sequence the projection reflects; events at or below it are not re-applied. */
   #projectedSequence = 0;
   readonly #announced = new Set<RuntimeRequestId>();
-  /** Run ids whose settlement was announced. */
+  /** Terminal runs already seen, including those omitted by a later bounded snapshot. */
   readonly #settled = new Set<RunId>();
 
   get seeded(): boolean {
@@ -62,9 +62,9 @@ export class ThreadProjectionTracker {
   }): Generator<ThreadDerivedItem> {
     this.#projection = snapshot.projection;
     this.#projectedSequence = snapshot.snapshotSequence;
-    this.#settled.clear();
     for (const run of snapshot.projection.runs) {
       if (isRunTerminalStatus(run.status)) this.#settled.add(run.id);
+      else this.#settled.delete(run.id);
     }
     yield* this.#reconcileRequests();
   }
@@ -114,7 +114,13 @@ export class ThreadProjectionTracker {
   ): Generator<ThreadDerivedItem> {
     if (event.type !== "run.updated" && event.type !== "run.created") return;
     const run = projection.runs.find((candidate) => candidate.id === event.payload.id);
-    if (!run || !isRunTerminalStatus(run.status) || this.#settled.has(run.id)) return;
+    if (!run) return;
+    if (!isRunTerminalStatus(run.status)) {
+      // A restore can make this run active again.
+      this.#settled.delete(run.id);
+      return;
+    }
+    if (this.#settled.has(run.id)) return;
     this.#settled.add(run.id);
     const outcome = runOutcome(projection, run);
     if (outcome) yield { kind: "turn-settled", outcome };

@@ -92,21 +92,83 @@ describe("watchThread", () => {
     });
   });
 
-  it("keeps the learned log ID across replacement snapshots and applies events after a restore", async () => {
+  it.each(["snapshot", "event"] as const)(
+    "keeps the learned log ID and re-settles a run restored as active in a %s",
+    async (restoredBy) => {
+      const payloads: unknown[] = [];
+      const completed = makeProjection({
+        runs: [makeRun({ status: "completed", completedAt: at })],
+      });
+      server.handle("orchestration.subscribeThread", (payload, context) => {
+        payloads.push(payload);
+        if (payloads.length < 3) {
+          const first = payloads.length === 1;
+          context.connection.send({
+            _tag: "Chunk",
+            requestId: context.requestId,
+            values: [
+              snapshotItem(first ? 10 : 20, completed),
+              first ? { kind: "synchronized", eventLogId: "run-1" } : { kind: "synchronized" },
+            ],
+          });
+          return { kind: "hang" };
+        }
+        return {
+          kind: "stream",
+          chunks: [
+            [
+              snapshotItem(
+                2,
+                makeProjection({ runs: restoredBy === "snapshot" ? [makeRun()] : [] }),
+              ),
+              { kind: "synchronized", eventLogId: "restored-log" },
+              ...(restoredBy === "event" ? [events.runCreated(3)] : []),
+              events.turnItemUpdated(4, items.assistantMessage("From the restored log")),
+              events.runUpdated(5, { status: "completed", completedAt: at }),
+            ],
+          ],
+        };
+      });
+      const collected: ThreadWatchItem[] = [];
+      for await (const item of watchThread(rpc, ids.threadId)) {
+        collected.push(item);
+        if (item.kind === "synchronized" && payloads.length < 3) {
+          server.connections.at(-1)?.drop();
+        }
+      }
+      expect(payloads[1]).toMatchObject({ afterSequence: 10, eventLogId: "run-1" });
+      expect(payloads[2]).toMatchObject({ afterSequence: 20, eventLogId: "run-1" });
+      expect(collected.flatMap((item) => (item.kind === "event" ? [item.sequence] : []))).toEqual(
+        restoredBy === "event" ? [3, 4, 5] : [4, 5],
+      );
+      expect(collected.find((item) => item.kind === "assistant-delta")).toMatchObject({
+        kind: "assistant-delta",
+        delta: "From the restored log",
+      });
+      expect(collected.at(-1)).toMatchObject({
+        kind: "turn-settled",
+        outcome: { state: "completed" },
+      });
+    },
+  );
+
+  it("does not settle a run twice when a bounded replacement snapshot omits it", async () => {
     const payloads: unknown[] = [];
-    const completed = makeProjection({
-      runs: [makeRun({ status: "completed", completedAt: at })],
+    const completed = { status: "completed", completedAt: at };
+    const recent = makeProjection({
+      runs: [makeRun({ id: "recent-run", ordinal: 2 })],
     });
     server.handle("orchestration.subscribeThread", (payload, context) => {
       payloads.push(payload);
-      if (payloads.length < 3) {
-        const first = payloads.length === 1;
+      if (payloads.length === 1) {
         context.connection.send({
           _tag: "Chunk",
           requestId: context.requestId,
           values: [
-            snapshotItem(first ? 10 : 20, completed),
-            first ? { kind: "synchronized", eventLogId: "run-1" } : { kind: "synchronized" },
+            snapshotItem(10),
+            { kind: "synchronized", eventLogId: "current-log" },
+            events.runCreated(11),
+            events.runUpdated(12, completed),
           ],
         });
         return { kind: "hang" };
@@ -114,36 +176,24 @@ describe("watchThread", () => {
       return {
         kind: "stream",
         chunks: [
-          [
-            snapshotItem(2),
-            { kind: "synchronized", eventLogId: "restored-log" },
-            events.runCreated(3),
-            events.turnItemUpdated(4, items.assistantMessage("From the restored log")),
-            events.runUpdated(5, { status: "completed", completedAt: at }),
-          ],
+          [snapshotItem(200, recent), { kind: "synchronized" }, events.runUpdated(201, completed)],
         ],
       };
     });
     const collected: ThreadWatchItem[] = [];
-    for await (const item of watchThread(rpc, ids.threadId)) {
+    for await (const item of watchThread(rpc, ids.threadId, { acceptBoundedSnapshot: true })) {
       collected.push(item);
-      if (item.kind === "synchronized" && payloads.length < 3) {
-        server.connections.at(-1)?.drop();
-      }
+      if (item.kind === "turn-settled" && payloads.length === 1) server.connections[0]?.drop();
     }
-    expect(payloads[1]).toMatchObject({ afterSequence: 10, eventLogId: "run-1" });
-    expect(payloads[2]).toMatchObject({ afterSequence: 20, eventLogId: "run-1" });
-    expect(collected.flatMap((item) => (item.kind === "event" ? [item.sequence] : []))).toEqual([
-      3, 4, 5,
-    ]);
-    expect(collected.find((item) => item.kind === "assistant-delta")).toMatchObject({
-      kind: "assistant-delta",
-      delta: "From the restored log",
+    expect(payloads[1]).toMatchObject({
+      acceptBoundedSnapshot: true,
+      afterSequence: 12,
+      eventLogId: "current-log",
     });
-    expect(collected.at(-1)).toMatchObject({
-      kind: "turn-settled",
-      outcome: { state: "completed" },
-    });
+    expect(collected.map(sequenceOf)).toContain(201);
+    const settlements = collected.filter((item) => item.kind === "turn-settled");
+    expect(settlements).toHaveLength(1);
+    expect(settlements[0]?.outcome).toMatchObject({ runId: ids.runId, state: "completed" });
   });
 
   it("announces requests that are already open in the snapshot", async () => {
