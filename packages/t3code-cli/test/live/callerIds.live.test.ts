@@ -122,6 +122,36 @@ it("reuses the command ID for omitted IDs and supports concurrent start retries"
   expect(afterSend.runs).toHaveLength(2);
 });
 
+it("returns the original send and start after 11 later user turns", async () => {
+  const startArgs = ["--command-id", "sample-long-start"];
+  const started = await start(...startArgs);
+  const id = threadId(started.data.threadId);
+  await cli<Completed>(["thread", "wait", id]);
+
+  const sendArgs = [
+    "thread",
+    "send",
+    id,
+    prompt,
+    "--command-id",
+    "sample-long-send",
+    "--message-id",
+    "sample-long-message",
+  ];
+  const sent = await cli<Completed>(sendArgs);
+  for (let index = 0; index < 11; index += 1) {
+    const later = await peer.client.threads.startTurn({ threadId: id, text: prompt });
+    expect((await later.completion).state).toBe("completed");
+  }
+
+  const repeated = await cliResult(sendArgs);
+  expect(repeated.exit, repeated.stdout).toBe(0);
+  expect(JSON.parse(repeated.stdout)).toEqual({ ...sent, durationMs: expect.any(Number) });
+  expect(await start(...startArgs)).toEqual(started);
+  const { projection } = await peer.client.threads.detail(id);
+  expect(projection.runs).toHaveLength(13);
+});
+
 it("generates fresh IDs for starts and sends without options", async () => {
   const first = await start();
   expect(first.exitCode).toBe(0);

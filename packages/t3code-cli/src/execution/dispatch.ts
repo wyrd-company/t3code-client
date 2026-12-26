@@ -120,8 +120,8 @@ export async function dispatchPrompt(
     });
     if (command !== undefined) {
       // A replay acknowledges the old command even when the new message ID
-      // was never stored. Confirm the message before following or interrupting it.
-      const projection = await client.threads.projection(existing.id);
+      // was never stored. Read the full thread so a late replay can find its message.
+      const { projection } = await client.threads.detail(existing.id);
       if (!projection.messages.some((candidate) => candidate.id === turn.messageId))
         throw new DispatchIdConflictError();
     }
