@@ -12,6 +12,8 @@ const none = { _tag: "None" } as const;
 const some = <T>(value: T) => ({ _tag: "Some", value }) as const;
 const at = "2026-01-01T00:00:00.000Z";
 const long = `${"x".repeat(maxTextChars)}tail`;
+const longName = `${"n".repeat(maxTextChars)}tail`;
+const clippedName = `${"n".repeat(maxTextChars - 1)}…`;
 
 const process = (pid: number, command: string) => ({
   pid,
@@ -27,31 +29,43 @@ const process = (pid: number, command: string) => ({
   childPids: [],
 });
 
-it("bounds the process list and command lines and unwraps options", async () => {
+it("bounds the process list and its display names and commands and unwraps options", async () => {
   const { client, upstream } = await fixture();
   vi.spyOn(upstream.diagnostics, "processes").mockResolvedValue({
     serverPid: 1,
     readAt: at,
-    processCount: 3,
-    totalRssBytes: 3072,
-    totalCpuPercent: 1.5,
-    processes: [process(2, long), process(3, "sample"), process(4, "sample")],
+    processCount: 4,
+    totalRssBytes: 4096,
+    totalCpuPercent: 2,
+    processes: [
+      { ...process(2, long), name: longName },
+      { ...process(3, "sample"), name: "Sample process" },
+      process(4, "sample"),
+      process(5, "sample"),
+    ],
     error: none,
   });
   const result = await client.callTool({
     name: "server_processes",
-    arguments: { maxProcesses: 2 },
+    arguments: { maxProcesses: 3 },
   });
   const content = result.structuredContent as {
-    processes: { pid: number; command: string; pgid: number | null }[];
+    processes: { pid: number; name?: string; command: string; pgid: number | null }[];
     omittedProcesses: number;
     error: unknown;
   };
-  expect(content.processes.map((row) => row.pid)).toEqual([2, 3]);
+  expect(content.processes.map((row) => row.pid)).toEqual([2, 3, 4]);
+  expect(content.processes[0]?.name).toBe(clippedName);
   expect(content.processes[0]?.command).toHaveLength(maxTextChars);
   expect(content.processes[0]?.command.endsWith("…")).toBe(true);
   expect(content.processes[0]?.pgid).toBe(2);
-  expect(content.processes[1]).toMatchObject({ pid: 3, startTimeMs: 1, command: "sample" });
+  expect(content.processes[1]).toMatchObject({
+    pid: 3,
+    startTimeMs: 1,
+    command: "sample",
+    name: "Sample process",
+  });
+  expect(content.processes[2]).not.toHaveProperty("name");
   expect(content.omittedProcesses).toBe(1);
   expect(content.error).toBeNull();
 });
@@ -128,6 +142,58 @@ it("asks for a 30th of the default window and refuses too many buckets", async (
   });
   expect(refused.isError).toBe(true);
   expect(spy).not.toHaveBeenCalled();
+});
+
+it("bounds resource history display names and commands", async () => {
+  const { client, upstream } = await fixture();
+  const summary = {
+    identity: { pid: 2, startTimeMs: 1 },
+    ppid: 1,
+    depth: 1,
+    name: longName,
+    command: long,
+    category: "server-child" as const,
+    firstSeenAt: at,
+    lastSeenAt: at,
+    currentCpuPercent: 0.5,
+    avgCpuPercent: 0.5,
+    maxCpuPercent: 0.5,
+    cpuTimeMs: 10,
+    currentRssBytes: 1024,
+    peakRssBytes: 1024,
+    ioReadBytes: 0,
+    ioWriteBytes: 0,
+    ioSemantics: "unavailable" as const,
+    sampleCount: 1,
+  };
+  const source = { status: "healthy" as const, lastSampleAt: some(at), lastError: none };
+  vi.spyOn(upstream.diagnostics, "resourceHistory").mockResolvedValue({
+    readAt: at,
+    windowMs: 900_000,
+    bucketMs: 30_000,
+    sampleIntervalMs: 1_000,
+    retainedSampleCount: 1,
+    buckets: [],
+    topProcesses: [summary, { ...summary, name: "Sample process", command: "sample" }],
+    health: {
+      native: source,
+      desktop: source,
+      sidecarVersion: none,
+      sidecarPid: none,
+      restartCount: 0,
+      collectionDurationMicros: 1,
+      scannedProcessCount: 2,
+      retainedProcessCount: 2,
+      inaccessibleProcessCount: 0,
+    },
+  });
+  const result = await client.callTool({ name: "server_resource_history", arguments: {} });
+  expect(result.structuredContent).toMatchObject({
+    topProcesses: [
+      { name: clippedName, command: `${"x".repeat(maxTextChars - 1)}…` },
+      { name: "Sample process", command: "sample" },
+    ],
+  });
 });
 
 it("advertises and forwards an incremental cursor with the same history bounds", async () => {

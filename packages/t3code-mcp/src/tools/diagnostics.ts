@@ -20,6 +20,16 @@ function clipMessage<T extends { readonly message: string }>(error: T | null): T
   return error === null ? null : { ...error, message: clip(error.message) };
 }
 
+function clipProcessLabels<
+  T extends { readonly command: string; readonly name?: string | undefined },
+>(row: T) {
+  return {
+    ...row,
+    command: clip(row.command),
+    ...(row.name === undefined ? {} : { name: clip(row.name) }),
+  };
+}
+
 function capped<T>(rows: readonly T[], limit: number) {
   return { rows: rows.slice(0, limit), omitted: Math.max(0, rows.length - limit) };
 }
@@ -50,7 +60,7 @@ export const diagnosticsTools = [
   ),
   defineTool(
     "server_processes",
-    `List the server's signalable descendants: its child processes and the root processes of agents and terminals, with CPU, memory, status and process name or provider label, in the server's tree order. The server process itself is not in the list or the totals; server_resource_history includes it. Needs diagnostics:read. Returns the first maxProcesses (default ${defaultProcesses}, at most ${maxProcesses}); each process label and the error message is cut to ${maxTextChars} characters. Read-only; does not signal a process. ${untrusted}`,
+    `List the server's signalable descendants: its child processes and the root processes of agents and terminals, with CPU, memory and status, in the server's tree order. The server process itself is not in the list or the totals; server_resource_history includes it. Needs diagnostics:read. Returns the first maxProcesses (default ${defaultProcesses}, at most ${maxProcesses}). Each command, optional display name and error message is cut to ${maxTextChars} characters. Read-only; does not signal a process. ${untrusted}`,
     z.strictObject({ maxProcesses: processLimit }),
     async ({ maxProcesses = defaultProcesses }, client, signal) => {
       const result = await client.diagnostics.processes(signal);
@@ -59,9 +69,8 @@ export const diagnosticsTools = [
         ...result,
         error: clipMessage(optional(result.error)),
         processes: rows.map((row) => ({
-          ...row,
+          ...clipProcessLabels(row),
           pgid: optional(row.pgid),
-          command: clip(row.command),
         })),
         omittedProcesses: omitted,
       };
@@ -75,7 +84,7 @@ export const diagnosticsTools = [
   ),
   defineTool(
     "server_resource_history",
-    `Read the resource use of the server's processes over a window: CPU, memory and IO per bucket, the top processes and monitor health. Needs diagnostics:read. windowMs defaults to ${defaultWindowMs} and is at most ${maxWindowMs}; bucketMs defaults to a 30th of the window, and the window holds at most ${maxBuckets} buckets. For a follow-up with the same window and bucket sizes, pass the latest bucket's startedAt as sinceTimestamp in epoch milliseconds. When incremental is true, merge buckets by startedAt, replacing overlaps. Otherwise the result is the full window. Returns the first maxProcesses top processes (default ${defaultProcesses}); each process name or provider label is cut to ${maxTextChars} characters. ${untrusted}`,
+    `Read the resource use of the server's processes over a window: CPU, memory and IO per bucket, the top processes and monitor health. Needs diagnostics:read. windowMs defaults to ${defaultWindowMs} and is at most ${maxWindowMs}; bucketMs defaults to a 30th of the window, and the window holds at most ${maxBuckets} buckets. For a follow-up with the same window and bucket sizes, pass the latest bucket's startedAt as sinceTimestamp in epoch milliseconds. When incremental is true, merge buckets by startedAt, replacing overlaps. Otherwise the result is the full window. Returns the first maxProcesses top processes (default ${defaultProcesses}). Each command and display name is cut to ${maxTextChars} characters. ${untrusted}`,
     z
       .strictObject({
         windowMs: z.number().int().min(1_000).max(maxWindowMs).optional(),
@@ -105,7 +114,7 @@ export const diagnosticsTools = [
       const { health } = result;
       return {
         ...result,
-        topProcesses: rows.map((row) => ({ ...row, command: clip(row.command) })),
+        topProcesses: rows.map(clipProcessLabels),
         omittedProcesses: omitted,
         health: {
           ...health,
