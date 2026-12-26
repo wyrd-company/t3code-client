@@ -7,8 +7,10 @@ import {
   T3AuthError,
   T3InterruptedError,
   T3PreconditionError,
+  commandId,
   ensureScopes,
   grantedScopes,
+  messageId,
   schemas,
   threadId,
 } from "@wyrd-company/t3code-lib";
@@ -86,6 +88,11 @@ export async function dispatchPrompt(
   const sentMode = options.mode ?? serverMode;
   const runtimeMode = sentMode ?? null;
   const mode = sentMode === undefined ? {} : { runtimeMode: sentMode };
+  const command = options.commandId?.trim();
+  // Keep omitted IDs stable when the caller supplies a retry key.
+  const message = options.messageId?.trim() ?? command;
+  const messageIdentity = message === undefined ? {} : { messageId: messageId(message) };
+  const commandIdentity = command === undefined ? {} : { commandId: commandId(command) };
   if (signals?.interrupted) throw new T3InterruptedError("Operation interrupted.");
   // Retain each sent mutation receipt; a signal prevents the next mutation.
   invocation.errorContext = "dispatch";
@@ -101,6 +108,8 @@ export async function dispatchPrompt(
     const turn = await client.threads.startTurn({
       threadId: existing.id,
       text,
+      ...commandIdentity,
+      ...messageIdentity,
       ...mode,
       ...(options.provider === undefined &&
       options.model === undefined &&
@@ -112,7 +121,7 @@ export async function dispatchPrompt(
     remember(followed);
     return followed;
   }
-  const id = threadId(NodeCrypto.randomUUID());
+  const id = threadId(options.threadId?.trim() ?? command ?? NodeCrypto.randomUUID());
   remember({ threadId: id, runtimeMode });
   const creation = {
     threadId: id,
@@ -121,19 +130,22 @@ export async function dispatchPrompt(
     modelSelection,
     ...mode,
   };
-  if (workspace !== undefined) {
+  if (workspace !== undefined || command !== undefined) {
     const launched = await client.threads.launch({
       ...creation,
-      workspace,
-      initialMessage: { text },
+      ...commandIdentity,
+      workspace: workspace ?? { type: "root" },
+      initialMessage: { text, ...messageIdentity },
     });
     remember({ threadId: launched.threadId, runtimeMode });
-    // A fresh launch owns its initial user message. Follow the server's link,
-    // never a run ordinal or a guess about the thread's active run.
-    const message = launched.projection.messages.find((candidate) => candidate.role === "user");
+    // A replay can return a thread that has already processed follow-up messages.
+    const initialMessage = launched.projection.messages.find((candidate) =>
+      message === undefined ? candidate.role === "user" : candidate.id === message,
+    );
     const linkedRun =
-      message?.runId ??
-      launched.projection.runs.find((run) => run.userMessageId === message?.id)?.id;
+      initialMessage?.runId ??
+      launched.projection.runs.find((run) => run.userMessageId === (message ?? initialMessage?.id))
+        ?.id;
     if (linkedRun === undefined || linkedRun === null)
       throw new T3PreconditionError("Launch returned no linked run.");
     const target = { threadId: launched.threadId, runId: linkedRun, runtimeMode };
@@ -145,7 +157,7 @@ export async function dispatchPrompt(
   const created = await client.threads.create(creation);
   remember({ threadId: created.id, runtimeMode });
   if (signals?.interrupted) throw new T3InterruptedError("Operation interrupted.");
-  const turn = await client.threads.startTurn({ threadId: created.id, text });
+  const turn = await client.threads.startTurn({ threadId: created.id, text, ...messageIdentity });
   const target = { threadId: created.id, turn, runtimeMode };
   remember(target);
   return target;

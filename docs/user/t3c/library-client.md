@@ -220,7 +220,7 @@ Validated orchestration dispatch and bookkeeping ids.
 
 ### commandDispatcher.newCommandId()
 
-Command ids are attempt ids on the server, never idempotency keys: one per dispatch.
+Generate a fresh command ID for a new operation.
 
 ```ts
 newCommandId(): CommandId;

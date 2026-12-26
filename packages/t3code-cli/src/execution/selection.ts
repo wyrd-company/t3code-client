@@ -29,6 +29,9 @@ export interface DispatchOptions extends ModelOptionInput {
   /** Undefined when neither --start-from-origin nor --no-start-from-origin is given. */
   startFromOrigin?: boolean;
   thread?: string;
+  threadId?: string;
+  commandId?: string;
+  messageId?: string;
   promptFile?: string;
   wait?: boolean;
 }
@@ -77,6 +80,13 @@ export function validateDispatchOptions(options: DispatchOptions): void {
   for (const ref of [options.baseRef, options.branch])
     if (ref !== undefined && !schemas.common.GitRefName.safeParse(ref).success)
       throw new T3PreconditionError("Selection cannot be blank.");
+  for (const [flag, id] of [
+    ["--thread-id", options.threadId],
+    ["--command-id", options.commandId],
+    ["--message-id", options.messageId],
+  ]) {
+    if (id !== undefined && !id.trim()) throw new T3PreconditionError(`${flag} cannot be blank.`);
+  }
   parseModelOptions(options.modelOption);
 }
 

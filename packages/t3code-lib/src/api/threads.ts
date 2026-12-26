@@ -359,6 +359,7 @@ export class ThreadsApi {
   /**
    * Requires orchestration:operate. Creates the thread, prepares its workspace, and starts the
    * first run when given a message. Worktree preparation can create Git branches and checkouts.
+   * Supply the command, thread and first message IDs to recover an accepted launch with a retry.
    */
   launch(
     input: ThreadLaunchInput,
@@ -493,6 +494,7 @@ export class ThreadsApi {
    * Dispatches `message.dispatch` and returns a handle that follows the run it starts or joins.
    * `delivery: "queue"` marks an explicit queue entry. The server can steer a later automatic
    * agent message into the active run while the explicitly queued message still waits.
+   * Supply the command and message IDs to recover an accepted send with a retry.
    */
   startTurn(input: StartTurnInput): Promise<TurnHandle> {
     return startThreadTurn(

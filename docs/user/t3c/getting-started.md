@@ -146,6 +146,7 @@ We installed `t3c`, paired a named profile against a T3 Code server, checked con
 
 - Manage multiple servers, renewable DPoP sessions, or Vault storage in [Auth and profiles](auth.md).
 - Look up every command, flag, and default in the [Command-line reference](commands.md).
+- Choose IDs in advance and [retry a thread start or send](dagu.md#retry-a-thread-start-or-send) safely after losing the reply.
 - Understand JSON envelopes, streaming, signals, and exit codes in [Execution, output and exit codes](policy.md).
 - Automate approval reviews in [Send approvals to a reviewer thread](watch-approvals.md), scheduled tasks in [Create and update scheduled tasks](automation.md), webhooks in [Inspect webhooks and deliveries](webhooks.md), provider usage in [Check provider limits and historical usage](providers-and-usage.md), or Dagu pipelines in [Dagu harness](dagu.md).
 - Build a Node integration with the TypeScript library in [Library quick start](guide-quick-start.md).

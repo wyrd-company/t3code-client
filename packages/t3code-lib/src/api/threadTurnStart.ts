@@ -70,8 +70,8 @@ export async function startThreadTurn(
       signal,
     );
   }
-  const commandId = deps.newCommandId();
-  const messageId = deps.newMessageId();
+  const commandId = input.commandId ?? deps.newCommandId();
+  const messageId = input.messageId ?? deps.newMessageId();
   const receipt = await deps.dispatch(
     {
       type: "message.dispatch",

@@ -37,7 +37,11 @@ proposed-design:
     uses library facades instead of owning HTTP routes, RPC envelopes or stores.
   dispatch-and-watch: >-
     New and existing worktree launches use threads.launch; an existing worktree
-    binds the path and branch the server reports through vcs.listRefs. Model
+    binds the path and branch the server reports through vcs.listRefs. A start
+    with a caller-supplied command ID also uses threads.launch at the project
+    root, committing the thread and its first message in one server command.
+    The CLI uses the command ID for any omitted thread and message IDs so a
+    retry can recover the same run. Model
     options are validated against the live model's advertised descriptors before
     dispatch. Existing-thread continuation uses
     threads.startTurn and follows the server-linked message/run identity. Library

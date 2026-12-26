@@ -44,7 +44,7 @@ export class CommandDispatcher {
     this.#ids = options.ids ?? newId;
   }
 
-  /** Command ids are attempt ids on the server, never idempotency keys: one per dispatch. */
+  /** Generate a fresh command ID for a new operation. */
   newCommandId(): CommandId {
     return commandId(this.#ids());
   }

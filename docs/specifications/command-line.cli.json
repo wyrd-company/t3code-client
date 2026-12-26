@@ -470,6 +470,33 @@
           ],
           "options": [
             {
+              "name": "thread-id",
+              "flags": ["--thread-id"],
+              "kind": "option",
+              "value": {
+                "type": "string"
+              },
+              "description": "Choose the ID of the new thread."
+            },
+            {
+              "name": "command-id",
+              "flags": ["--command-id"],
+              "kind": "option",
+              "value": {
+                "type": "string"
+              },
+              "description": "Choose a command ID to reuse when retrying the same start."
+            },
+            {
+              "name": "message-id",
+              "flags": ["--message-id"],
+              "kind": "option",
+              "value": {
+                "type": "string"
+              },
+              "description": "Choose the ID of the first user message."
+            },
+            {
               "name": "prompt-file",
               "flags": ["--prompt-file"],
               "kind": "option",
@@ -771,6 +798,24 @@
             }
           ],
           "options": [
+            {
+              "name": "command-id",
+              "flags": ["--command-id"],
+              "kind": "option",
+              "value": {
+                "type": "string"
+              },
+              "description": "Choose a command ID to reuse when retrying the same send."
+            },
+            {
+              "name": "message-id",
+              "flags": ["--message-id"],
+              "kind": "option",
+              "value": {
+                "type": "string"
+              },
+              "description": "Choose the ID of the user message."
+            },
             {
               "name": "model-option",
               "flags": ["--model-option"],

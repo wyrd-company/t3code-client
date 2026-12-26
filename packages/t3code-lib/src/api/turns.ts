@@ -41,6 +41,10 @@ export type TurnDelivery = "auto" | "steer" | "restart" | "queue" | "start";
 
 export interface StartTurnInput {
   readonly threadId: ThreadId;
+  /** ID of the message dispatch command. Uses a generated ID when omitted. */
+  readonly commandId?: CommandId;
+  /** ID of the user message. Uses a generated ID when omitted. */
+  readonly messageId?: MessageId;
   readonly text: string;
   readonly attachments?: MessageDispatchCommand["attachments"];
   readonly context?: MessageDispatchCommand["context"];

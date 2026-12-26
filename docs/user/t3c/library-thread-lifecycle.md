@@ -44,6 +44,7 @@ async ensure(
 
 Requires orchestration:operate. Creates the thread, prepares its workspace, and starts the
 first run when given a message. Worktree preparation can create Git branches and checkouts.
+Supply the command, thread and first message IDs to recover an accepted launch with a retry.
 
 ```ts
 launch(
