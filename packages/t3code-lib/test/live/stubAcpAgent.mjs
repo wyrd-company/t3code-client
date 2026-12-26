@@ -9,6 +9,7 @@ import * as NodeReadline from "node:readline";
 
 const log = process.argv[2];
 const watchExample = process.argv[3] === "watch-example";
+const loadHistory = process.argv[3] === "load-history";
 const refusedProvider = "sample-refused";
 const sessions = [{ sessionId: "sample-session", cwd: process.cwd(), title: "Sample session" }];
 const providers = new Map([
@@ -22,7 +23,7 @@ const results = {
     protocolVersion: watchExample ? 1 : 2,
     agentInfo: { name: "sample-agent", version: "1.0.0" },
     agentCapabilities: {
-      loadSession: !watchExample,
+      loadSession: loadHistory,
       providers: {},
       auth: { logout: {} },
       sessionCapabilities: { list: {}, delete: {}, resume: {}, close: {} },

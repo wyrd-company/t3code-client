@@ -240,6 +240,8 @@ When reading a scheduled task, use `sendMode ?? "queue"` for the stored mode, in
 
 When the server advertises `scheduledTaskSendMode`, set `sendMode: "auto"` in an upsert or update to let future deliveries steer an eligible active run in the continuing thread. Set `"queue"` to queue instead, or omit the field to keep the stored mode. This requires `orchestration:operate` and the update method also reads the task with `orchestration:read`.
 
+When writing a webhook filter on stock 0.1.18, use nonempty path segments such as `body.action` or `headers.x-event`. A stored filter with an empty or trailing segment can still be read. Correct its path before sending it in a new filter list.
+
 Use `gateScript` with `client.scheduledTasks.upsert` or `update` to run a shell command on the server in the target thread's working directory or the task's project context before a timed run. The server uses `/bin/sh -c` or Windows `cmd.exe /d /s /c` and gives the command 60 seconds. Exit zero lets the timed run proceed. A nonzero exit skips the occurrence. If the command cannot start or times out, the server skips the occurrence and records the cause in `lastRunError`. Run Now and webhook deliveries bypass the timed gate.
 
 Omit `gateScript` to keep the stored command or pass `null` to clear it. Changes require `orchestration:operate`. Read the stored command through `client.scheduledTasks.get` with `orchestration:read`.

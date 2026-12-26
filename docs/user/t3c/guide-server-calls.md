@@ -149,8 +149,7 @@ reference. The route needs `settings:write`. Starting with T3 Code 0.1.12,
 a secret reference also needs `providers:manage`. Set `key` to `null` to remove it.
 A cloud failure is a `T3HttpError` with
 status 422 and tag `CloudSpeechError`; `schemas.speech.CloudSpeechError` decodes
-its `body`. A local failure has reason `invalid_audio`, `speech_unavailable` or
-`speech_busy`.
+its `body`. Local failures include `invalid_audio`, `speech_unavailable` and `speech_busy`. On stock 0.1.18, `speech_model_unmatched` indicates the requested model does not match the selected one.
 
 `T3Client.openSpeechStream` transcribes while the audio arrives, over its own
 socket. It needs `orchestration:operate`. Send at most 64,000 bytes in each `sendAudio` call. The server defaults to Float32. When `voice.status` reports `supported: true` and `supportsStreamPcm16: true`, set `audioEncoding: "pcm16"` and send signed 16-bit little-endian samples. Set `partialText: false` to keep the acknowledgement for each chunk with `text: null`. `finish` asks for the final text. Unknown events arrive as unknown variants:
@@ -539,12 +538,7 @@ needs `settings:write`: the server sends an empty export to the URL, and the ans
 is `Accepted`, `Rejected` or `Unreachable`. `server.retryResourceTelemetry` needs
 `diagnostics:read` and `environment:maintain`.
 
-`server.getDatabaseStorage` reports `canReclaim` when a supervisor, such as the
-desktop app or the background service, can restart the server. Then
-`server.reclaimDatabaseSpace` (`environment:maintain`) restarts the server to return
-free database pages to disk, and the connection closes. Otherwise it fails with
-`DatabaseReclaimError`, whose `reason` names the offline command to run instead. A
-failed repair shows as `reclaimFailure` on the next status.
+`server.getDatabaseStorage` reports `canReclaim` for a database that needs a full vacuum. On stock 0.1.18, read `canReclaimIncremental` for a database with `incrementalVacuumEnabled`. With a restart supervisor, `server.reclaimDatabaseSpace` (`environment:maintain`) can restart the server to return free pages to disk, closing the connection. `DatabaseReclaimError.reason` explains refusals, including when less than 1 GiB remains in a database that shrinks automatically. A failed repair shows as `reclaimFailure` on the next status. A cleanup entry can report `bytesFreed` for space recovered inside a worktree that was kept.
 
 `server.listTextGeneratorModels` (`settings:write`) lists the models of a text
 generator: a saved one by `id`, or unsaved settings in `config`. `test: true` also

@@ -90,7 +90,7 @@ describe.skipIf(!hasLiveServer)("ACP registry methods", () => {
             config: {
               source: "local",
               commandPath: process.execPath,
-              commandArgs: [stubAgent, requestLog],
+              commandArgs: [stubAgent, requestLog, "load-history"],
             },
           },
           [codex]: {
