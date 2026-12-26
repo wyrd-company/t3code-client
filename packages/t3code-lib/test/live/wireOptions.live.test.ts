@@ -189,7 +189,7 @@ describe.skipIf(!hasLiveServer)("stock 0.1.18 wire negotiation", () => {
       "subscribeResourceTelemetry",
       {},
       {
-        signal: AbortSignal.timeout(40_000),
+        signal: AbortSignal.timeout(80_000),
       },
     );
     const samples = telemetry[Symbol.asyncIterator]();
@@ -208,23 +208,23 @@ describe.skipIf(!hasLiveServer)("stock 0.1.18 wire negotiation", () => {
         "server.getProcessResourceHistory",
         "server.getResourceTelemetryHistory",
       ] as const) {
-        const query = { windowMs: 120_000, bucketMs: 1_000 };
-        const initial = await waitFor(
+        const query = { windowMs: 20_000, bucketMs: 1_000 };
+        const { initial, update } = await waitFor(
           async () => {
             const history = await client.rpc.call(name, query);
             const sampled = history.buckets.filter((bucket) => bucket.maxProcessCount > 0);
-            return sampled.length >= 4 ? history : undefined;
+            if (sampled.length < 4) return undefined;
+            const boundary = sampled.at(-1)!;
+            const update = await client.rpc.call(name, {
+              ...query,
+              sinceTimestamp: Date.parse(boundary.startedAt),
+            });
+            // A gap in the sidecar samples can require a full reply until it leaves the window.
+            return update.incremental === true ? { initial: history, update } : undefined;
           },
-          "six telemetry buckets",
-          { timeoutMs: 25_000 },
+          `${name} to return incremental telemetry after a sampled cursor`,
+          { timeoutMs: 35_000 },
         );
-        const boundary = initial.buckets.findLast((bucket) => bucket.maxProcessCount > 0);
-        if (boundary === undefined) throw new Error("Expected the latest telemetry bucket.");
-        const update = await client.rpc.call(name, {
-          ...query,
-          sinceTimestamp: Date.parse(boundary.startedAt),
-        });
-        expect(update.incremental, name).toBe(true);
         expect(update.buckets.length).toBeLessThan(initial.buckets.length);
       }
     } finally {
