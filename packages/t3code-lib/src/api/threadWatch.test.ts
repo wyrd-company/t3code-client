@@ -92,6 +92,27 @@ describe("watchThread", () => {
     });
   });
 
+  it("announces one settlement when archiving briefly puts a completed run back into waiting", async () => {
+    const completed = { status: "completed", completedAt: at };
+    server.handle("orchestration.subscribeThread", () => ({
+      kind: "stream",
+      chunks: [
+        [snapshotItem(10, makeProjection({ runs: [makeRun()] }))],
+        [events.runUpdated(11, completed)],
+        [events.runUpdated(12, { status: "waiting", completedAt: null })],
+        [events.runUpdated(13, completed)],
+      ],
+    }));
+    const collected: ThreadWatchItem[] = [];
+    for await (const item of watchThread(rpc, ids.threadId)) collected.push(item);
+    expect(collected.map(sequenceOf).filter((sequence) => sequence !== undefined)).toEqual([
+      11, 12, 13,
+    ]);
+    const settlements = collected.filter((item) => item.kind === "turn-settled");
+    expect(settlements).toHaveLength(1);
+    expect(settlements[0]?.outcome).toMatchObject({ runId: ids.runId, state: "completed" });
+  });
+
   it.each(["snapshot", "event"] as const)(
     "keeps the learned log ID and re-settles a run restored as active in a %s",
     async (restoredBy) => {

@@ -60,6 +60,8 @@ export class ThreadProjectionTracker {
     readonly snapshotSequence: number;
     readonly projection: OrchestrationV2ThreadProjection;
   }): Generator<ThreadDerivedItem> {
+    // A lower sequence means the event log was restored, so an omitted run can end again.
+    if (snapshot.snapshotSequence < this.#projectedSequence) this.#settled.clear();
     this.#projection = snapshot.projection;
     this.#projectedSequence = snapshot.snapshotSequence;
     for (const run of snapshot.projection.runs) {
@@ -114,13 +116,7 @@ export class ThreadProjectionTracker {
   ): Generator<ThreadDerivedItem> {
     if (event.type !== "run.updated" && event.type !== "run.created") return;
     const run = projection.runs.find((candidate) => candidate.id === event.payload.id);
-    if (!run) return;
-    if (!isRunTerminalStatus(run.status)) {
-      // A restore can make this run active again.
-      this.#settled.delete(run.id);
-      return;
-    }
-    if (this.#settled.has(run.id)) return;
+    if (!run || !isRunTerminalStatus(run.status) || this.#settled.has(run.id)) return;
     this.#settled.add(run.id);
     const outcome = runOutcome(projection, run);
     if (outcome) yield { kind: "turn-settled", outcome };
