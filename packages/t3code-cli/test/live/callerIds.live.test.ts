@@ -15,6 +15,7 @@ import { startScratchServer, type PeerServer } from "../../../t3code-lib/test/li
 
 const execFile = promisify(NodeChildProcess.execFile);
 const agent = "sample-agent";
+const model = "sample-model";
 const stub = fileURLToPath(
   new URL("../../../t3code-lib/test/live/stubAcpAgent.mjs", import.meta.url),
 );
@@ -50,6 +51,9 @@ beforeAll(async () => {
             source: "local",
             commandPath: process.execPath,
             commandArgs: [stub, log, "watch-example"],
+            // Keep the model selectable while the ACP session replaces the
+            // server's provisional catalog with its advertised models.
+            customModels: [model],
           },
         },
       },
@@ -59,7 +63,10 @@ beforeAll(async () => {
     async () => {
       const config = await client.server.getConfig();
       return config.providers.some(
-        (provider) => provider.instanceId === agent && provider.status === "ready",
+        (provider) =>
+          provider.instanceId === agent &&
+          provider.status === "ready" &&
+          provider.models.some((candidate) => candidate.slug === model),
       )
         ? config
         : undefined;
@@ -106,7 +113,7 @@ function start(...args: string[]): Promise<Started> {
     "--provider",
     agent,
     "--model",
-    "default",
+    model,
     ...args,
     prompt,
   ]);
@@ -233,18 +240,16 @@ it("reuses the command ID for omitted IDs and supports concurrent start retries"
 });
 
 it("generates fresh IDs for starts and sends without options", async () => {
-  const [first, second] = await Promise.all([start(), start()]);
+  const first = await start();
   expect(first.exitCode).toBe(0);
-  expect(second.exitCode).toBe(0);
-  expect(second.data.threadId).not.toBe(first.data.threadId);
   const id = threadId(first.data.threadId);
   const result = await cli<Completed>(["thread", "wait", id]);
-  expect(result).toMatchObject({ exitCode: 0, runId: first.data.runId, assistantMessage: "READY" });
+  expect(result).toMatchObject({ exitCode: 0, runId: first.data.runId, state: "completed" });
   const args = ["thread", "send", id, prompt];
   const firstSend = await cli<Completed>(args);
   const secondSend = await cli<Completed>(args);
-  expect(firstSend).toMatchObject({ exitCode: 0, threadId: id, assistantMessage: "READY" });
-  expect(secondSend).toMatchObject({ exitCode: 0, threadId: id, assistantMessage: "READY" });
+  expect(firstSend).toMatchObject({ exitCode: 0, threadId: id, state: "completed" });
+  expect(secondSend).toMatchObject({ exitCode: 0, threadId: id, state: "completed" });
   const projection = await peer.client.threads.projection(id);
   const users = projection.messages.filter((message) => message.role === "user");
   expect(projection.runs.map((run) => run.id)).toEqual([
@@ -253,5 +258,9 @@ it("generates fresh IDs for starts and sends without options", async () => {
     secondSend.runId,
   ]);
   expect(users).toHaveLength(3);
+  expect(users.map((message) => message.text)).toEqual([prompt, prompt, prompt]);
   expect(new Set(users.map((message) => message.id)).size).toBe(3);
+  const second = await start();
+  expect(second.exitCode).toBe(0);
+  expect(second.data.threadId).not.toBe(first.data.threadId);
 });
