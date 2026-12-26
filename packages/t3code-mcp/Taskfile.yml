@@ -29,12 +29,19 @@ tasks:
   package:
     desc: Pack MCP/library and verify the installed executable and API
     cmds: [pnpm run package]
+  docs:
+    desc: Generate the published MCP tool reference from source tool definitions
+    cmds: [pnpm run build, node scripts/docs.mjs]
+  docs:check:
+    desc: Verify the generated published MCP tool reference
+    cmds: [pnpm run build, node scripts/docs.mjs --check]
   check:
     desc: All MCP gates
     cmds:
       - task: build
       - task: lint
       - task: typecheck
+      - task: docs:check
       - task: test
       - task: test:live
       - task: package

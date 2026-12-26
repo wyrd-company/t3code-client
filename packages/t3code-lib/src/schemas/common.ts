@@ -141,9 +141,9 @@ export type ClientWebDeployment = z.infer<typeof ClientWebDeployment>;
 export type KnownOr<T extends string> = T | (string & {});
 
 export function forwardCompatibleLiteral<const T extends readonly [string, ...string[]]>(
-  _known: T,
+  known: T,
 ): z.ZodType<KnownOr<T[number]>> {
-  return z.string() as unknown as z.ZodType<KnownOr<T[number]>>;
+  return z.string().meta({ examples: [...known] }) as unknown as z.ZodType<KnownOr<T[number]>>;
 }
 
 export function isKnownLiteral<const T extends readonly string[]>(

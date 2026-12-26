@@ -154,4 +154,4 @@ answer it in T3 Code. Press Ctrl-C in the watcher terminal when you finish.
 
 The example's approval rule is for this test project. Node passes the reviewer prompt directly to
 `t3c thread send` as a single argument without a shell.
-See [Watch pending requests](commands.md#watch-pending-requests).
+See [the `t3c requests watch` command reference](commands.md#t3c-requests-watch).

@@ -1,16 +1,18 @@
 $schema: https://refinery.systems/ontology/technical-design
 title: Public documentation and generated library reference
-objective: Publish authored usage guides and a reproducible full library API projection with canonical contract references.
+objective: Publish compliant user and developer documentation for t3c and t3mcp with generated CLI, configuration, library, and MCP references, relative links, downloadable examples, and drift/asset checks.
 relationships:
   references:
     - command-line
-    - cli-surface
+    - docs/specifications/command-line.cli.json
+    - configuration
     - library
     - api
     - library-reference
+    - mcp
     - releasing
 proposed-design:
-  high-level-overview: "`docs/user/t3c` contains authored guides, generated developer reference pages and the registered demo GIF. `docs/user/t3mcp` contains MCP setup and tool guides. `docs/user/docs.yml` describes the products, their own navigation and registered SVG marks. The t3c Developers section holds the generated API. Authored guides explain the CLI specification and library behavior. Structured technical designs describe implementation ownership and operating mechanisms. Only the library API reference pages are generated; JSDoc template data stays in memory."
+  high-level-overview: "`docs/user/t3c` holds published CLI user and TypeScript library developer pages, downloadable examples, generated reference pages, generated native definition copies (`assets/command-line.cli.json`, `assets/configuration.schema.v1.json`), and terminal captures. `docs/user/t3mcp` holds published MCP setup, how-to, explanation, generated tool reference, downloadable examples, and assets. `docs/user/docs.yml` describes both products with audience/kind navigation (`Users` and `Developers`, each grouped into `Tutorials`, `How-to guides`, `Explanation`, and `References`) and lists every published asset relative to `docs/user/`. Builder design documents and source-tree files stay outside `docs/user/` and are never linked from published pages."
   library-reference: |
     Generate [the public API reference](../api.md) with `task lib:docs` and verify
     it with `task lib:docs:check`. The generator uses `jsdoc-to-markdown` on
@@ -18,47 +20,19 @@ proposed-design:
     types. The `typescript-api` development alias supplies the TypeScript 6 compiler
     API, because TypeScript 7 does not ship the classic API; Renovate keeps the
     alias below 7. Build and typecheck remain TypeScript 7. Missing public JSDoc
-    fails generation.
+    fails generation. The preamble links only to published `t3c` pages (`user/t3c/profiles-and-credentials.md` and `user/t3c/guide-overview.md`), never to private design documents.
   publication-and-generation: |
-    `docs/user/t3c/getting-started.md`, `auth.md`, `commands.md`, `policy.md` and `dagu.md`
-    are authored usage guides, in navigation orders 1 through 5. `task docs` invokes
-    `cli:docs`, which runs `lib:docs` before projecting the complete `docs/api.md`
-    into `docs/user/t3c/library-reference.md` and `library-*.md` developer pages.
-    The landing retains the library reference URL and links to the complete page
-    inventory. Child pages group public classes, facades and support areas, with
-    separate thread lifecycle, run, server summary and server method sections.
-    Each page body holds at most 480 lines of source sections; a section is an
-    intact summary entry, class introduction, method or support declaration.
-    Oversized indivisible sections fail generation for an explicit structural
-    split. Summary descriptions, signatures, examples and explicit anchors are
-    preserved. Markdown and HTML links resolve to each API anchor's rendered
-    wyrd.foo page URL; same-page links retain their local fragment. Raw Markdown
-    routes are not used for API navigation;
-    links to other repository documentation use canonical repository URLs.
-    Publishing metadata keeps every page in product `t3c`, ordered from 6.
-    The same page inventory generates the Developers navigation groups in
-    docs/user/docs.yml. Other sections and product/version metadata remain
-    authored. A missing or changed generated navigation section fails check mode.
-    `cli:docs:check` compares every expected output and rejects missing, changed
-    and extra generated pages. Regeneration removes stale `library-*.md` pages
-    only when their generated marker establishes ownership. Authored files are
-    preserved, and an authored file or symbolic link at an expected output path
-    fails before any output changes.
-    `complementary-tools.md` links to the separate t3mcp product at order 7.
-    `automation.md` explains schedule configuration, webhook diagnostics, provider
-    status and usage queries at order 8.
-    The `guide-*.md` pages are authored library guides, from order 40, in the
-    Library guides navigation section. The library README stays a brief overview that
-    links to them.
-    `task check` runs both freshness checks. `docs/user/docs.yml` registers the GIF
-    and product logos. Publish consumes `docs/user` on CLI/MCP code and product
-    docs release records and on manual runs; each product docs unit changelog is
-    ingested as release data, not as a page. Published pages and registered assets remain separate
-    inputs. The `assets` list is relative to
-    `docs/user`; the product fields (`media`, `logo`, `favicon`, `social-image`)
-    are relative to each product folder, such as `docs/user/t3c`.
-    Internal structured
-    artifacts stay outside `docs/user`.
+    `task docs` runs `cli:docs` (which runs `lib:docs`, `packages/t3code-cli/scripts/docs.mjs`) and `mcp:docs` (`packages/t3code-mcp/scripts/docs.mjs`).
+    `cli:docs` generates four sets of outputs under `docs/user/t3c`:
+    1. Library API pages (`library-reference.md` and `library-*.md`) projected from `docs/api.md`, bounded to 480 lines of source sections per page body. Summary descriptions, signatures, examples and explicit anchors are preserved. `library-reference.md` groups child pages by JSDoc category and by functional area (`Library`, `Workspace facades`, `Threads`, `Server and automation`). All same-product Markdown and HTML links emit relative `.md` paths and `#fragment` anchors so links work both locally and when rewritten by wyrd.foo; any unmapped link to an unpublished path fails generation.
+    2. The `Developers -> References` navigation group in `docs/user/docs.yml`, managed by `docsNavigation.mjs` while preserving authored `Users` and `Developers` sections (`Tutorials`, `How-to guides`, `Explanation`).
+    3. Command-line reference (`commands.md`) and downloadable native definition copy (`assets/command-line.cli.json`) generated from `docs/specifications/command-line.cli.json` by `commandReference.mjs`.
+    4. Credential configuration reference (`credential-settings.md`) and downloadable schema copy (`assets/configuration.schema.v1.json`) generated from `docs/specifications/configuration.yml` and `docs/specifications/configuration.schema.v1.json` by `configurationReference.mjs`.
+    `mcp:docs` generates `docs/user/t3mcp/tools.md` from the compiled tool declarations in `packages/t3code-mcp/dist/tools/index.js` using Zod's JSON Schema projection.
+    `task check` runs `lib:docs:check`, `cli:docs:check`, `mcp:docs:check`, and the `scripts/docs/` test suite. Check mode rejects missing, changed, or stale owned outputs without modifying files, and refuses to overwrite authored or non-regular files.
+    `scripts/docs/` verifies 1:1 navigation coverage, audience/kind structure, relative link/fragment/download resolution within each product, absence of links into private design documents or source-tree files (including full GitHub URLs), per-listed-asset usage (`assets` entries must be linked from an owning-product page or named by a product field), specification-definition naming layout, and downloadable example validity.
+    Publish consumes `docs/user` on CLI/MCP code and product docs release records and on manual runs; each product docs unit changelog is ingested as release data, not as a page. The `assets` list is relative to `docs/user`; product fields (`media`, `logo`, `favicon`, `social-image`) are relative to each product folder (`docs/user/t3c` or `docs/user/t3mcp`).
+    Workflow captures are reproduced with `task demo` (`docs/user/t3c/assets/demo.gif`), `packages/t3code-cli/demo/watchApprovals.mjs` (`docs/user/t3c/assets/watch-approvals.gif`), and `task docs:captures` (`scripts/docs/captureWorkflows.mjs`, producing `docs/user/t3c/assets/auth-profiles.gif`, `docs/user/t3c/assets/automation.gif`, `docs/user/t3c/assets/webhooks.gif`, `docs/user/t3c/assets/providers-and-usage.gif`, `docs/user/t3c/assets/dagu-workflow.gif`, `docs/user/t3c/assets/library-quickstart.gif`, `docs/user/t3mcp/assets/t3mcp-setup.gif`, and `docs/user/t3mcp/assets/t3mcp-inspect.gif` against a fresh isolated pinned server).
   mcp-install-configurations: |
     `docs/user/docs.yml` owns the t3mcp install entries for Claude Code,
     Claude Desktop, Codex, Cursor, OpenCode, Pi and Antigravity, plus generic
@@ -69,16 +43,12 @@ proposed-design:
     the `wyrd.foo@v2` publisher, because any other method fails publication of
     the whole manifest. Codex, OpenCode, Pi and Antigravity have no native
     method there; each is a `method: other` entry with the host name as its
-    `label`, which names its tab. The getting-started page lists each host's
-    configuration file, because the site gives no per-host guidance. The page
-    sets `install: true` so the publisher renders the selector there as well as
-    on the product page.
+    `label`, which names its tab. The getting-started page sets `install: true`
+    so the publisher renders the selector there as well as on the product page,
+    and `configure-hosts.md` lists each host's configuration file.
     Publisher ingestion derives catalog metadata from this manifest; catalog
     output is not an independent source of install configurations.
     `scripts/docs/mcpInstall.test.ts` checks the host inventory, the v2 method set, single default,
     configuration shapes and shared launch arguments without starting hosts.
   canonical-inputs: >-
-    The CLI specification and native cli-surface.json asset are colocated in
-    docs/specifications. Build copies that native input to the packaged command
-    surface. Public guides reference the specification; they are explanatory
-    usage documentation rather than independently generated contract projections.
+    Canonical specifications live in `docs/specifications/` as `<slug>.yml` with colocated flat native definitions `<slug>.<name>.<format>`: `command-line.yml` with `command-line.cli.json`, and `configuration.yml` with `configuration.schema.v1.json`. Build copies those native inputs into the CLI package, and `task docs` generates their published reference pages and downloadable copies under `docs/user/t3c/`.

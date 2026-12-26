@@ -94,7 +94,7 @@ proposed-design:
 
     **Existing commands and tools**
 
-    These rows cover all 46 companion CLI leaves and 31 MCP tools. The CLI comparison includes a selected paired profile. The MCP comparison uses a team agent running inside a T3 thread. [CLI surface](../specifications/cli-surface.json) · [MCP inventory](../../packages/t3code-mcp/test/protocol/stdio.test.ts) · [Stock caller visibility](https://github.com/pingdotgg/t3code/blob/v0.1.17/apps/server/src/mcp/McpInvocationContext.ts)
+    These rows cover all 46 companion CLI leaves and 31 MCP tools. The CLI comparison includes a selected paired profile. The MCP comparison uses a team agent running inside a T3 thread. [CLI surface](../specifications/command-line.cli.json) · [MCP inventory](../../packages/t3code-mcp/test/protocol/stdio.test.ts) · [Stock caller visibility](https://github.com/pingdotgg/t3code/blob/v0.1.17/apps/server/src/mcp/McpInvocationContext.ts)
 
     | Existing surface | Gate 1 | Gate 2 |
     | --- | --- | --- |
@@ -188,7 +188,7 @@ proposed-design:
 
     **Existing commands and tools**
 
-    The following rows cover all 46 t3c command leaves and the 32 companion MCP registrations reviewed for this update. The Stop removal leaves 31 registrations. CLI comparisons include use of a selected remote profile. MCP comparisons use the tools available to an agent running inside a thread. [CLI surface](../specifications/cli-surface.json) · [MCP inventory](../../packages/t3code-mcp/test/protocol/stdio.test.ts)
+    The following rows cover all 46 t3c command leaves and the 32 companion MCP registrations reviewed for this update. The Stop removal leaves 31 registrations. CLI comparisons include use of a selected remote profile. MCP comparisons use the tools available to an agent running inside a thread. [CLI surface](../specifications/command-line.cli.json) · [MCP inventory](../../packages/t3code-mcp/test/protocol/stdio.test.ts)
 
     | Existing surface | Gate 1 | Gate 2 |
     | --- | --- | --- |
@@ -283,7 +283,7 @@ proposed-design:
 
     **Existing commands and tools**
 
-    The following rows cover the 46 command leaves in the native CLI surface and the 32 companion MCP tools. Paired-profile behavior, caller visibility and scopes are part of the comparison. [CLI surface](../specifications/cli-surface.json) · [Companion MCP inventory](../../packages/t3code-mcp/test/protocol/stdio.test.ts)
+    The following rows cover the 46 command leaves in the native CLI surface and the 32 companion MCP tools. Paired-profile behavior, caller visibility and scopes are part of the comparison. [CLI surface](../specifications/command-line.cli.json) · [Companion MCP inventory](../../packages/t3code-mcp/test/protocol/stdio.test.ts)
 
     | Existing surface | Gate 1 | Gate 2 |
     | --- | --- | --- |
@@ -373,7 +373,7 @@ proposed-design:
 
     **Existing commands and tools**
 
-    The review covers all 43 command leaves in the native CLI surface and all 30 companion tool registrations. The two local `config` leaves are explicit here. [CLI surface](../specifications/cli-surface.json) · [MCP inventory](../../packages/t3code-mcp/test/protocol/stdio.test.ts)
+    The review covers all 43 command leaves in the native CLI surface and all 30 companion tool registrations. The two local `config` leaves are explicit here. [CLI surface](../specifications/command-line.cli.json) · [MCP inventory](../../packages/t3code-mcp/test/protocol/stdio.test.ts)
 
     | Existing surface | Gate 1 | Gate 2 |
     | --- | --- | --- |

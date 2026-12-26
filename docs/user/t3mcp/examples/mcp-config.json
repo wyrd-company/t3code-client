@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "t3mcp": {
+      "command": "npx",
+      "args": ["-y", "@wyrd-company/t3code-mcp", "--profile", "sample"]
+    }
+  }
+}

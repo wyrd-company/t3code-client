@@ -2,7 +2,7 @@ $schema: https://refinery.systems/ontology/specification
 title: t3c command-line contract
 description: >-
   t3c is a Node command-line interface to stock T3 Code. The colocated native
-  asset cli-surface.json defines commands, arguments, options, constraint groups,
+  asset command-line.cli.json defines commands, arguments, options, constraint groups,
   output modes and exit codes. Command and global notes define dispatch,
   connection, profile, request, signal, deadline and failure behavior. The public
   usage guides explain this contract. The CLI composes @wyrd-company/t3code-lib
@@ -15,7 +15,7 @@ description: >-
   its occurrences. With --ignore-defaults, only filter flags apply.
 format: cli
 validation-criteria: >-
-  Validate cli-surface.json against the CLI Command Specification schema and
+  Validate command-line.cli.json against the CLI Command Specification schema and
   this artifact against the specification type's defined fields. Compare help
   and command registration with the native input. Verify source-to-built surface
   equality, supported golden paths and likely failures. Verify real commands
@@ -26,7 +26,7 @@ validation-criteria: >-
 relationships:
   references:
     - tool-scope
-    - cli-surface
+    - docs/specifications/command-line.cli.json
     - cli-architecture
     - request-watch
     - library

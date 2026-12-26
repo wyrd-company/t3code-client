@@ -59,8 +59,14 @@ tasks:
       HOMEBREW_NO_INSTALL_CLEANUP: "1"
     cmds: [scripts/release/test-homebrew.sh]
   docs:
-    desc: Generate the published library API reference
-    cmds: [{ task: "cli:docs" }]
+    desc: Generate published CLI, configuration, library and MCP references
+    cmds:
+      - task: cli:docs
+      - task: mcp:docs
+  docs:captures:
+    desc: Capture workflow GIFs and screenshots on a fresh isolated pinned server
+    deps: [build]
+    cmds: [node scripts/docs/captureWorkflows.mjs]
   demo:check:
     desc: Render and verify real demo commands without changing tracked assets
     cmds: [{ task: "cli:demo:check" }]
@@ -75,6 +81,7 @@ tasks:
       - task: typecheck
       - task: lib:docs:check
       - task: cli:docs:check
+      - task: mcp:docs:check
       - task: test
       - task: test:live
       - task: package

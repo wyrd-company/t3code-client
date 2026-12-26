@@ -13,7 +13,9 @@
       "name": "config",
       "flags": ["--config", "-c"],
       "kind": "option",
-      "value": { "type": "file" },
+      "value": {
+        "type": "file"
+      },
       "description": "Read CLI settings from this YAML file.",
       "env-vars": ["T3C_CONFIG"]
     },
@@ -96,7 +98,8 @@
       "value": {
         "type": "url"
       },
-      "env-vars": ["T3_SERVER_URL"]
+      "env-vars": ["T3_SERVER_URL"],
+      "description": "Target T3 Code server URL. Overrides T3_SERVER_URL and the current profile."
     },
     {
       "name": "credentials",
@@ -104,12 +107,14 @@
       "kind": "option",
       "value": {
         "type": "file"
-      }
+      },
+      "description": "Path to a credential JSON file. Overrides T3_TOKEN and the profile credential store."
     },
     {
       "name": "json",
       "flags": ["--json"],
-      "kind": "flag"
+      "kind": "flag",
+      "description": "Emit structured JSON output on stdout."
     },
     {
       "name": "log-level",
@@ -119,7 +124,8 @@
         "type": "enum",
         "values": ["silent", "error", "warn", "info", "debug"]
       },
-      "default": "warn"
+      "default": "warn",
+      "description": "Minimum diagnostic log level written to stderr."
     },
     {
       "name": "connect-timeout",
@@ -128,7 +134,8 @@
       "value": {
         "type": "duration"
       },
-      "default": "30s"
+      "default": "30s",
+      "description": "Connection handshake deadline as a duration (bare numbers are seconds)."
     },
     {
       "name": "version",
@@ -149,7 +156,8 @@
           "value": {
             "type": "string"
           },
-          "conflicts-with": ["prompt-file"]
+          "conflicts-with": ["prompt-file"],
+          "description": "Prompt text to dispatch. Omit to read from --prompt-file or stdin."
         }
       ],
       "options": [
@@ -169,7 +177,8 @@
           "value": {
             "type": "string"
           },
-          "conflicts-with": ["project-path"]
+          "conflicts-with": ["project-path"],
+          "description": "Select an existing server project by ID."
         },
         {
           "name": "project-path",
@@ -178,7 +187,8 @@
           "value": {
             "type": "directory"
           },
-          "conflicts-with": ["project"]
+          "conflicts-with": ["project"],
+          "description": "Resolve or create the project for a server workspace directory."
         },
         {
           "name": "provider",
@@ -195,7 +205,8 @@
           "kind": "option",
           "value": {
             "type": "string"
-          }
+          },
+          "description": "Select a model slug or alias from the live server catalog."
         },
         {
           "name": "model-option",
@@ -228,12 +239,14 @@
           "kind": "option",
           "value": {
             "type": "string"
-          }
+          },
+          "description": "Thread title."
         },
         {
           "name": "worktree",
           "flags": ["--worktree"],
-          "kind": "flag"
+          "kind": "flag",
+          "description": "Create and bind a new Git worktree for the thread."
         },
         {
           "name": "base-ref",
@@ -303,7 +316,8 @@
           "kind": "option",
           "value": {
             "type": "duration"
-          }
+          },
+          "description": "Maximum wait duration for the run (bare numbers are seconds)."
         },
         {
           "name": "on-timeout",
@@ -313,7 +327,8 @@
             "type": "enum",
             "values": ["detach", "interrupt"]
           },
-          "default": "interrupt"
+          "default": "interrupt",
+          "description": "Action to take when --timeout expires: detach (leave running, exit 5) or interrupt (request interruption, exit 6)."
         },
         {
           "name": "on-request",
@@ -332,12 +347,14 @@
           "value": {
             "type": "enum",
             "values": ["accept", "reject"]
-          }
+          },
+          "description": "Automatically accept or reject pending approval requests during the run."
         },
         {
           "name": "stream",
           "flags": ["--stream"],
-          "kind": "flag"
+          "kind": "flag",
+          "description": "Stream incremental assistant deltas in text mode or newline-delimited JSON events with --json."
         }
       ],
       "groups": [
@@ -447,7 +464,8 @@
               "value": {
                 "type": "string"
               },
-              "conflicts-with": ["prompt-file"]
+              "conflicts-with": ["prompt-file"],
+              "description": "Prompt text to dispatch. Omit to read from --prompt-file or stdin."
             }
           ],
           "options": [
@@ -467,7 +485,8 @@
               "value": {
                 "type": "string"
               },
-              "conflicts-with": ["project-path"]
+              "conflicts-with": ["project-path"],
+              "description": "Select an existing server project by ID."
             },
             {
               "name": "project-path",
@@ -476,7 +495,8 @@
               "value": {
                 "type": "directory"
               },
-              "conflicts-with": ["project"]
+              "conflicts-with": ["project"],
+              "description": "Resolve or create the project for a server workspace directory."
             },
             {
               "name": "provider",
@@ -493,7 +513,8 @@
               "kind": "option",
               "value": {
                 "type": "string"
-              }
+              },
+              "description": "Select a model slug or alias from the live server catalog."
             },
             {
               "name": "model-option",
@@ -526,12 +547,14 @@
               "kind": "option",
               "value": {
                 "type": "string"
-              }
+              },
+              "description": "Thread title."
             },
             {
               "name": "worktree",
               "flags": ["--worktree"],
-              "kind": "flag"
+              "kind": "flag",
+              "description": "Create and bind a new Git worktree for the thread."
             },
             {
               "name": "base-ref",
@@ -601,7 +624,8 @@
               "kind": "option",
               "value": {
                 "type": "duration"
-              }
+              },
+              "description": "Maximum wait duration for the run (bare numbers are seconds)."
             },
             {
               "name": "on-timeout",
@@ -611,7 +635,8 @@
                 "type": "enum",
                 "values": ["detach", "interrupt"]
               },
-              "default": "interrupt"
+              "default": "interrupt",
+              "description": "Action to take when --timeout expires: detach (leave running, exit 5) or interrupt (request interruption, exit 6)."
             },
             {
               "name": "on-request",
@@ -630,17 +655,20 @@
               "value": {
                 "type": "enum",
                 "values": ["accept", "reject"]
-              }
+              },
+              "description": "Automatically accept or reject pending approval requests during the run."
             },
             {
               "name": "stream",
               "flags": ["--stream"],
-              "kind": "flag"
+              "kind": "flag",
+              "description": "Stream incremental assistant deltas in text mode or newline-delimited JSON events with --json."
             },
             {
               "name": "wait",
               "flags": ["--wait"],
-              "kind": "flag"
+              "kind": "flag",
+              "description": "Wait for the started run to settle, using the same timeout and output policies as run."
             }
           ],
           "output": {
@@ -729,7 +757,8 @@
               "required": true,
               "value": {
                 "type": "string"
-              }
+              },
+              "description": "Target T3 Code thread ID."
             },
             {
               "name": "prompt",
@@ -737,7 +766,8 @@
               "required": true,
               "value": {
                 "type": "string"
-              }
+              },
+              "description": "Prompt text to send to the thread."
             }
           ],
           "options": [
@@ -763,7 +793,8 @@
               "kind": "option",
               "value": {
                 "type": "duration"
-              }
+              },
+              "description": "Maximum wait duration for the run (bare numbers are seconds)."
             },
             {
               "name": "on-timeout",
@@ -773,7 +804,8 @@
                 "type": "enum",
                 "values": ["detach", "interrupt"]
               },
-              "default": "interrupt"
+              "default": "interrupt",
+              "description": "Action to take when --timeout expires: detach (leave running, exit 5) or interrupt (request interruption, exit 6)."
             }
           ],
           "output": {
@@ -850,7 +882,8 @@
               "required": true,
               "value": {
                 "type": "string"
-              }
+              },
+              "description": "Target T3 Code thread ID."
             }
           ],
           "options": [
@@ -860,7 +893,8 @@
               "kind": "option",
               "value": {
                 "type": "duration"
-              }
+              },
+              "description": "Maximum wait duration for the run (bare numbers are seconds)."
             },
             {
               "name": "on-timeout",
@@ -870,7 +904,8 @@
                 "type": "enum",
                 "values": ["detach", "interrupt"]
               },
-              "default": "detach"
+              "default": "detach",
+              "description": "Action to take when --timeout expires: detach (leave running, exit 5) or interrupt (request interruption, exit 6)."
             }
           ],
           "output": {
@@ -947,7 +982,8 @@
               "required": true,
               "value": {
                 "type": "string"
-              }
+              },
+              "description": "Target T3 Code thread ID."
             }
           ],
           "options": [
@@ -955,13 +991,15 @@
               "name": "last",
               "flags": ["--last"],
               "kind": "flag",
-              "conflicts-with": ["full"]
+              "conflicts-with": ["full"],
+              "description": "Print only the last assistant message."
             },
             {
               "name": "full",
               "flags": ["--full"],
               "kind": "flag",
-              "conflicts-with": ["last"]
+              "conflicts-with": ["last"],
+              "description": "Print the full visible transcript."
             }
           ]
         },
@@ -1023,7 +1061,8 @@
               "required": true,
               "value": {
                 "type": "string"
-              }
+              },
+              "description": "Target T3 Code thread ID."
             }
           ],
           "notes": [
@@ -1041,7 +1080,8 @@
               "required": true,
               "value": {
                 "type": "string"
-              }
+              },
+              "description": "Target T3 Code thread ID."
             }
           ],
           "notes": [
@@ -1058,7 +1098,8 @@
               "required": true,
               "value": {
                 "type": "string"
-              }
+              },
+              "description": "Target T3 Code thread ID."
             }
           ],
           "notes": [
@@ -1075,7 +1116,8 @@
               "required": true,
               "value": {
                 "type": "string"
-              }
+              },
+              "description": "Target T3 Code thread ID."
             }
           ],
           "options": [
@@ -1114,7 +1156,8 @@
               "required": true,
               "value": {
                 "type": "string"
-              }
+              },
+              "description": "Search query string."
             }
           ],
           "options": [
@@ -1154,7 +1197,8 @@
               "required": true,
               "value": {
                 "type": "string"
-              }
+              },
+              "description": "Target T3 Code thread ID."
             }
           ]
         },
@@ -1168,7 +1212,8 @@
               "required": true,
               "value": {
                 "type": "string"
-              }
+              },
+              "description": "Target T3 Code thread ID."
             }
           ],
           "options": [
@@ -1179,7 +1224,8 @@
               "required": true,
               "value": {
                 "type": "string"
-              }
+              },
+              "description": "Pending request ID to answer."
             },
             {
               "name": "answer",
@@ -1194,12 +1240,14 @@
             {
               "name": "accept",
               "flags": ["--accept"],
-              "kind": "flag"
+              "kind": "flag",
+              "description": "Accept the pending approval request."
             },
             {
               "name": "reject",
               "flags": ["--reject"],
-              "kind": "flag"
+              "kind": "flag",
+              "description": "Reject the pending approval request."
             }
           ],
           "groups": [
@@ -1218,7 +1266,10 @@
               "name": "threadId",
               "position": 0,
               "required": true,
-              "value": { "type": "string" }
+              "value": {
+                "type": "string"
+              },
+              "description": "Target T3 Code thread ID."
             }
           ],
           "options": [
@@ -1226,14 +1277,18 @@
               "name": "project",
               "flags": ["--project"],
               "kind": "option",
-              "value": { "type": "string" },
+              "value": {
+                "type": "string"
+              },
               "description": "Move to this existing project id."
             },
             {
               "name": "directory",
               "flags": ["--directory"],
               "kind": "option",
-              "value": { "type": "directory" },
+              "value": {
+                "type": "directory"
+              },
               "description": "Use this existing directory on the selected server."
             },
             {
@@ -1246,7 +1301,9 @@
               "name": "project-directory",
               "flags": ["--project-directory"],
               "kind": "option",
-              "value": { "type": "directory" },
+              "value": {
+                "type": "directory"
+              },
               "description": "Repair the current project's missing root with this server-side directory."
             }
           ],
@@ -1271,7 +1328,8 @@
               "required": true,
               "value": {
                 "type": "string"
-              }
+              },
+              "description": "Target T3 Code thread ID."
             }
           ],
           "options": [
@@ -1299,7 +1357,8 @@
               "required": true,
               "value": {
                 "type": "string"
-              }
+              },
+              "description": "Target T3 Code thread ID."
             },
             {
               "name": "tag",
@@ -1307,7 +1366,8 @@
               "required": true,
               "value": {
                 "type": "string"
-              }
+              },
+              "description": "Single-line tag (trimmed, at most 64 characters, case-sensitive)."
             }
           ],
           "options": [
@@ -1336,7 +1396,8 @@
                   "required": true,
                   "value": {
                     "type": "string"
-                  }
+                  },
+                  "description": "Target T3 Code thread ID."
                 }
               ],
               "notes": [
@@ -1353,7 +1414,8 @@
                   "required": true,
                   "value": {
                     "type": "string"
-                  }
+                  },
+                  "description": "Target T3 Code thread ID."
                 },
                 {
                   "name": "runId",
@@ -1361,7 +1423,8 @@
                   "required": true,
                   "value": {
                     "type": "string"
-                  }
+                  },
+                  "description": "Queued run ID from thread status."
                 }
               ],
               "notes": [
@@ -1394,7 +1457,8 @@
               "required": true,
               "value": {
                 "type": "directory"
-              }
+              },
+              "description": "Server workspace directory path."
             }
           ]
         }
@@ -1438,19 +1502,22 @@
               "value": {
                 "type": "string"
               },
-              "requires": ["server"]
+              "requires": ["server"],
+              "description": "Single-use pairing token to exchange with --server."
             },
             {
               "name": "pairing-token-stdin",
               "flags": ["--pairing-token-stdin"],
               "kind": "flag",
-              "requires": ["server"]
+              "requires": ["server"],
+              "description": "Read a single-use pairing token from stdin."
             },
             {
               "name": "token-stdin",
               "flags": ["--token-stdin"],
               "kind": "flag",
-              "requires": ["server"]
+              "requires": ["server"],
+              "description": "Import an already-issued session token from stdin."
             },
             {
               "name": "renewable",
@@ -1491,7 +1558,8 @@
               "required": true,
               "value": {
                 "type": "string"
-              }
+              },
+              "description": "Saved profile name."
             }
           ]
         },
@@ -1505,7 +1573,8 @@
               "required": false,
               "value": {
                 "type": "string"
-              }
+              },
+              "description": "Saved profile name."
             }
           ]
         }
@@ -1547,14 +1616,18 @@
               "name": "project",
               "flags": ["--project"],
               "kind": "option",
-              "value": { "type": "string" },
+              "value": {
+                "type": "string"
+              },
               "description": "Read the defaults for this project id."
             },
             {
               "name": "thread",
               "flags": ["--thread"],
               "kind": "option",
-              "value": { "type": "string" },
+              "value": {
+                "type": "string"
+              },
               "description": "Read the effective switches for this thread id."
             }
           ],
@@ -1732,7 +1805,8 @@
               "required": true,
               "value": {
                 "type": "string"
-              }
+              },
+              "description": "Scheduled task ID."
             }
           ]
         },
@@ -1755,7 +1829,8 @@
               "kind": "option",
               "value": {
                 "type": "string"
-              }
+              },
+              "description": "Scheduled task title."
             },
             {
               "name": "prompt",
@@ -1764,7 +1839,8 @@
               "value": {
                 "type": "string"
               },
-              "conflicts-with": ["prompt-file"]
+              "conflicts-with": ["prompt-file"],
+              "description": "Prompt text to send when the scheduled task runs."
             },
             {
               "name": "prompt-file",
@@ -1820,7 +1896,8 @@
               "value": {
                 "type": "string"
               },
-              "conflicts-with": ["project-path"]
+              "conflicts-with": ["project-path"],
+              "description": "Select an existing server project by ID."
             },
             {
               "name": "project-path",
@@ -1829,7 +1906,8 @@
               "value": {
                 "type": "directory"
               },
-              "conflicts-with": ["project"]
+              "conflicts-with": ["project"],
+              "description": "Resolve or create the project for a server workspace directory."
             },
             {
               "name": "thread",
@@ -1875,7 +1953,8 @@
               "kind": "option",
               "value": {
                 "type": "string"
-              }
+              },
+              "description": "Select a model slug or alias from the live server catalog."
             },
             {
               "name": "model-option",
@@ -2009,7 +2088,8 @@
               "required": true,
               "value": {
                 "type": "string"
-              }
+              },
+              "description": "Scheduled task ID."
             }
           ],
           "options": [
@@ -2028,7 +2108,8 @@
               "kind": "option",
               "value": {
                 "type": "string"
-              }
+              },
+              "description": "Scheduled task title."
             },
             {
               "name": "prompt",
@@ -2037,7 +2118,8 @@
               "value": {
                 "type": "string"
               },
-              "conflicts-with": ["prompt-file"]
+              "conflicts-with": ["prompt-file"],
+              "description": "Prompt text to send when the scheduled task runs."
             },
             {
               "name": "prompt-file",
@@ -2093,7 +2175,8 @@
               "value": {
                 "type": "string"
               },
-              "conflicts-with": ["project-path"]
+              "conflicts-with": ["project-path"],
+              "description": "Select an existing server project by ID."
             },
             {
               "name": "project-path",
@@ -2102,7 +2185,8 @@
               "value": {
                 "type": "directory"
               },
-              "conflicts-with": ["project"]
+              "conflicts-with": ["project"],
+              "description": "Resolve or create the project for a server workspace directory."
             },
             {
               "name": "thread",
@@ -2157,7 +2241,8 @@
               "kind": "option",
               "value": {
                 "type": "string"
-              }
+              },
+              "description": "Select a model slug or alias from the live server catalog."
             },
             {
               "name": "model-option",
@@ -2290,7 +2375,8 @@
               "required": true,
               "value": {
                 "type": "string"
-              }
+              },
+              "description": "Scheduled task ID."
             }
           ]
         },
@@ -2304,7 +2390,8 @@
               "required": true,
               "value": {
                 "type": "string"
-              }
+              },
+              "description": "Scheduled task ID."
             }
           ]
         },
@@ -2318,7 +2405,8 @@
               "required": true,
               "value": {
                 "type": "string"
-              }
+              },
+              "description": "Scheduled task ID."
             }
           ]
         },
@@ -2332,7 +2420,8 @@
               "required": true,
               "value": {
                 "type": "string"
-              }
+              },
+              "description": "Scheduled task ID."
             }
           ]
         },
@@ -2346,7 +2435,8 @@
               "required": true,
               "value": {
                 "type": "string"
-              }
+              },
+              "description": "Scheduled task ID."
             }
           ]
         },
@@ -2360,7 +2450,8 @@
               "required": true,
               "value": {
                 "type": "string"
-              }
+              },
+              "description": "Scheduled task ID."
             }
           ]
         },
@@ -2377,7 +2468,8 @@
                   "required": true,
                   "value": {
                     "type": "string"
-                  }
+                  },
+                  "description": "Scheduled task ID."
                 }
               ]
             },
@@ -2391,7 +2483,8 @@
                   "required": true,
                   "value": {
                     "type": "string"
-                  }
+                  },
+                  "description": "Scheduled task ID."
                 },
                 {
                   "name": "deliveryId",
@@ -2399,7 +2492,8 @@
                   "required": true,
                   "value": {
                     "type": "string"
-                  }
+                  },
+                  "description": "Recorded webhook delivery ID."
                 }
               ]
             }
@@ -2442,7 +2536,8 @@
               "required": false,
               "value": {
                 "type": "string"
-              }
+              },
+              "description": "Optional exact provider instance ID to inspect."
             }
           ],
           "notes": [
@@ -2496,7 +2591,8 @@
               "value": {
                 "type": "enum",
                 "values": ["day", "hour"]
-              }
+              },
+              "description": "Bucket granularity for historical usage: day or hour."
             },
             {
               "name": "since-time",
@@ -2533,14 +2629,18 @@
               "name": "max-stale-ms",
               "flags": ["--max-stale-ms"],
               "kind": "option",
-              "value": { "type": "string" },
+              "value": {
+                "type": "string"
+              },
               "description": "Reuse a covering scan within this nonnegative age in milliseconds. For a fresh read, omit this option. Provisional mode ignores it."
             },
             {
               "name": "if-revision",
               "flags": ["--if-revision"],
               "kind": "option",
-              "value": { "type": "string" },
+              "value": {
+                "type": "string"
+              },
               "description": "Return only metadata when the usage buckets match this previous revision."
             }
           ],

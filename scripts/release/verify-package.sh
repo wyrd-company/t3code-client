@@ -59,7 +59,7 @@ if [[ "$unit" == t3code-cli ]]; then
     const packed = JSON.parse(fs.readFileSync(0, "utf8"));
     const canonical = JSON.parse(fs.readFileSync(process.argv[1], "utf8"));
     assert.deepEqual(packed, canonical, "Packed CLI command surface differs from canonical source.");
-  ' "$root/docs/specifications/cli-surface.json"
+  ' "$root/docs/specifications/command-line.cli.json"
   tar -xOf "$tarball" package/npm-shrinkwrap.json | node --input-type=module -e '
     let input = "";
     for await (const chunk of process.stdin) input += chunk;

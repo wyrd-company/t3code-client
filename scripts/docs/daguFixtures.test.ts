@@ -13,15 +13,25 @@ const fixture = (name: string): Record<string, unknown> =>
     string,
     unknown
   >;
+const publishedExample = (name: string): Record<string, unknown> =>
+  parse(
+    NodeFS.readFileSync(
+      new URL(`../../docs/user/t3c/examples/dagu-${name}.yaml`, import.meta.url),
+      "utf8",
+    ),
+  ) as Record<string, unknown>;
 
-it("keeps documented Dagu JSON inputs within the actual new-run and continuation interfaces", () => {
+it("keeps published Dagu examples aligned with repository fixtures and documented JSON inputs", () => {
+  for (const name of ["verification", "continuation"]) {
+    expect(publishedExample(name), name).toEqual(fixture(name));
+  }
   const inputs = [...guide.matchAll(/--params '([^']+)'/gu)].map(
     ([, json]) => JSON.parse(json!) as Record<string, string>,
   );
   expect(inputs).toHaveLength(3);
   const cases = ["verification", "continuation", "verification"];
   for (const [index, input] of inputs.entries()) {
-    const spec = fixture(cases[index]!);
+    const spec = publishedExample(cases[index]!);
     const defaults = Object.assign({}, ...(spec["params"] as Record<string, string>[])) as Record<
       string,
       string

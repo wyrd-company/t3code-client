@@ -1,7 +1,7 @@
 // ---
 // relationships:
 //   verifies: command-line
-//   references: cli-surface
+//   references: docs/specifications/command-line.cli.json
 // ---
 import * as NodeFS from "node:fs";
 import { describe, expect, it } from "vite-plus/test";
@@ -15,7 +15,7 @@ type Command = {
 
 const surface = JSON.parse(
   NodeFS.readFileSync(
-    new URL("../../docs/specifications/cli-surface.json", import.meta.url),
+    new URL("../../docs/specifications/command-line.cli.json", import.meta.url),
     "utf8",
   ),
 ) as { commands: Command[] };
