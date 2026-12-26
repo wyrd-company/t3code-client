@@ -95,7 +95,7 @@ proposed-design:
 
     **Existing commands and tools**
 
-    These rows cover the 46 companion CLI leaves and 31 MCP registrations. The only newly shared CLI path is the `usage` parent. The stock leaves are `limits`, `tokens` and `cost`, and the companion leaf is `summary`. The MCP tool names are disjoint even when the stock deferred proxy is included. [CLI command contract](../specifications/cli-surface.json) · [Companion MCP inventory](../../packages/t3code-mcp/test/protocol/stdio.test.ts)
+    These rows cover the 46 companion CLI leaves and 31 MCP registrations. The only newly shared CLI path is the `usage` parent. The stock leaves are `limits`, `tokens` and `cost`, and the companion leaf is `summary`. The MCP tool names are disjoint even when the stock deferred proxy is included. [CLI command contract](../specifications/command-line.cli.json) · [Companion MCP inventory](../../packages/t3code-mcp/test/protocol/stdio.test.ts)
 
     | Existing surface | Gate 1 | Gate 2 |
     | --- | --- | --- |
@@ -139,7 +139,7 @@ proposed-design:
 
     | MCP input | Library source | Decision |
     | --- | --- | --- |
-    | `configure_scheduled_task.configuration` | `ScheduledTaskUpsertInput`, including nested workspace strategy and model selection | Keep the strict pick of project, thread, model, runtime, interaction and workspace. `createdFrom` is creation provenance and is excluded. Webhook filters belong to the schedule shape, outside this pick. Keep the existing model instance identifier and worktree requirements. Stock model aliases serve its own launch and configuration input. |
+    | `configure_scheduled_task.configuration` | `ScheduledTaskUpsertInput`, including nested workspace strategy and model selection | Keep the strict pick of project, thread, model, runtime, interaction and workspace. `createdFrom` is creation provenance and is excluded. Webhook filters belong to the schedule shape, outside this pick. Keep the existing model instance identifier and worktree requirements. Advertised runtime and interaction examples guide selection within the existing string inputs. Stock model aliases serve its own launch and configuration input. |
     | `thread_move_workspace` | `ThreadWorkspaceMoveInput` | Keep the idle move parameters. The server's message/run continuation rules apply to the distinct underlying workspace update command. |
     | `thread_search_content` | `OrchestrationV2SearchThreadInput` | Keep the current fields, including the `start` pick of `entryId` and `occurrence`. The proposed none-selected label belongs to cross-thread search. |
     | `local_servers`, `usage_summary` | Configured probed URLs and `UsageSummaryInput` | Keep the current inputs. The added usage provider literal and usage/limit fields occur in results. |
