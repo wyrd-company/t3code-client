@@ -176,13 +176,14 @@ export function webhookUrlParams(path: string): { hookId: string; token: string 
 
 ## encodeSpeechPcmRequest()
 
-Frames 16 kHz mono PCM with its recognition options as the body of `voice.transcribe`
-or `voice.transcribeCloud`. Raises `T3PreconditionError` for invalid options, for audio that is
-not whole samples and for options over `SPEECH_MAX_OPTIONS_BYTES`.
+Frames audio and recognition options for `voice.transcribe` or `voice.transcribeCloud`.
+Send `{ m4a }` to the local route when `voiceM4a` is `decode`, or to the cloud route when
+it is `passthrough` or `decode`. M4A bytes are passed through to the server. Raises
+`T3PreconditionError` for missing audio, incomplete PCM samples, or invalid or oversized options.
 
 ```ts
 export function encodeSpeechPcmRequest(
-  pcm: SpeechPcm,
+  upload: SpeechUpload,
   options: SpeechTranscriptionOptions = DEFAULT_SPEECH_TRANSCRIPTION_OPTIONS,
 ): Uint8Array<ArrayBuffer>;
 ```
