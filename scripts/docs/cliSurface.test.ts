@@ -52,10 +52,18 @@ describe("normative CLI surface content", () => {
       "thread wait",
       "requests watch",
     ]);
+    const commonExitCodes = meanings.map((meaning, code) => ({ code, meaning }));
+    const idConflict = {
+      code: 11,
+      meaning:
+        "An ID conflicts with an earlier command or was already rejected. JSON reports id_conflict.",
+    };
     for (const [path, node] of outputs.filter(([path]) => path !== "requests watch")) {
-      expect(node.output?.["exit-codes"], path).toEqual(
-        meanings.map((meaning, code) => ({ code, meaning })),
-      );
+      const expected =
+        path === "thread start" || path === "thread send"
+          ? [...commonExitCodes, idConflict]
+          : commonExitCodes;
+      expect(node.output?.["exit-codes"], path).toEqual(expected);
     }
   });
 
