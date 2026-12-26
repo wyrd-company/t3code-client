@@ -238,6 +238,8 @@ proposed-design:
     `access:write`. A patch with only these access settings needs only
     `access:write`.
 
+    Stock 0.1.18 uses `settings:write` for `deleteOldToolCalls`, `eagerMcpServers`, `setMcpServerEager` and `eager` in a project settings override. A project override with a transport or a patch containing `setProjectMcpServer` needs both `settings:write` and `providers:manage`. Telemetry tier changes go through `server.setTelemetryTier`.
+
     `server.retryResourceTelemetry` restarts the server's resource monitor, so it
     needs `diagnostics:read` and `environment:maintain`.
 
@@ -302,6 +304,8 @@ proposed-design:
     to give a better error.
 
     Stock 0.1.18 adds three unary server methods. `server.getWrappedHistory` takes `{}`, requires `diagnostics:read` and `orchestration:read`, and returns indexed annual activity and optional spend. `server.reportClientError` requires `orchestration:read`, validates the client error source and bounded app frames, and returns whether the server queued the report for Full telemetry. `server.setTelemetryTier` requires `settings:write` and returns configured and effective tiers. It can fail with `TelemetryLockedError` and applies the host's settings and telemetry queue changes together.
+
+    `subscribeServerConfig` accepts a `knownConfigDigest` for a cached full snapshot with the same options. Stock 0.1.18 returns `snapshotUnchanged` on a match. It can carry `serverTime`, `lastEventLoopStall` and per-provider stamps for the provider check, usage limits and version advisory. A missing or unmatched digest yields a snapshot.
 
     Orchestration RPC methods (`ORCHESTRATION_V2_WS_METHODS` in the contracts;
     scope in `apps/server/src/auth/RpcAuthorization.ts`):

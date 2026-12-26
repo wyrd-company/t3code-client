@@ -164,6 +164,9 @@ prepareTriage(
 ### serverApi.watchConfig()
 
 Watch configuration changes with inline model options. Decode failures remain stream items.
+Use `serverConfigSnapshotDigest` with the same subscription options to reuse a full snapshot.
+If stock replies with `snapshotUnchanged`, apply it to the cached config with
+`expandSnapshotUnchangedConfig`.
 
 ```ts
 async *watchConfig(

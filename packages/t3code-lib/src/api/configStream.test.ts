@@ -4,7 +4,11 @@ import { FakeT3Server } from "../../test/support/fakeServer.ts";
 import { RpcClient } from "../rpc/client.ts";
 import { rpcMethods } from "../rpc/registry.ts";
 import { applyServerProviderDeltas } from "../schemas/providerDelta.ts";
-import { ServerConfig } from "../schemas/server.ts";
+import {
+  expandSnapshotUnchangedConfig,
+  ServerConfig,
+  serverConfigSnapshotDigest,
+} from "../schemas/server.ts";
 import { HttpTransport } from "../transport/http.ts";
 import { RpcConnection } from "../transport/rpcConnection.ts";
 import { SocketTransport } from "../transport/socket.ts";
@@ -42,6 +46,95 @@ const pressure = {
     { threadId: null, agent: "sample-agent", memoryBytes: 1_500_000, cpuCores: null },
   ],
 };
+
+it("negotiates cached config and applies returned provider check stamps", async () => {
+  const baseProvider = config.providers[0];
+  if (!baseProvider) throw new Error("Expected a provider in the stock fixture");
+  const before = "2026-01-01T00:00:00Z";
+  const after = "2026-01-02T00:00:00Z";
+  const provider = {
+    ...baseProvider,
+    checkedAt: before,
+    catalogDigest: "sample-catalog",
+    usageLimits: { checkedAt: before, windows: [] },
+    versionAdvisory: {
+      status: "unknown",
+      currentVersion: null,
+      latestVersion: null,
+      updateCommand: null,
+      message: null,
+      checkedAt: before,
+    },
+  };
+  const cached = ServerConfig.parse({
+    ...config,
+    providers: [provider],
+    hostPressure: pressure,
+    serverTime: before,
+  });
+  const event = {
+    version: 1,
+    type: "snapshotUnchanged",
+    serverTime: after,
+    providerCheckStamps: [
+      {
+        instanceId: provider.instanceId,
+        checkedAt: after,
+        usageLimitsCheckedAt: after,
+        versionAdvisoryCheckedAt: null,
+      },
+    ],
+  };
+  const digest = serverConfigSnapshotDigest(cached);
+  const server = await FakeT3Server.start();
+  const connection = new RpcConnection(new SocketTransport({ url: async () => server.wsUrl }));
+  const api = new ServerApi(
+    new RpcClient(connection, rpcMethods),
+    new HttpTransport({ baseUrl: server.httpUrl, getAccessToken: async () => undefined }),
+  );
+  try {
+    server.handle("subscribeServerConfig", (payload) => {
+      const known = rpcMethods.subscribeServerConfig.payload.parse(payload).knownConfigDigest;
+      return {
+        kind: "stream",
+        chunks: [[known === digest ? event : { version: 1, type: "snapshot", config: cached }]],
+      };
+    });
+    for (const options of [{}, { knownConfigDigest: "stale" }, { knownConfigDigest: digest }]) {
+      for await (const result of api.watchConfig(options)) {
+        if (!("type" in result) || result.type !== "snapshotUnchanged") {
+          expect(options.knownConfigDigest).not.toBe(digest);
+          expect(result).toMatchObject({ type: "snapshot" });
+          continue;
+        }
+        expect(options.knownConfigDigest).toBe(digest);
+        expect(result).toEqual(event);
+        const updated = expandSnapshotUnchangedConfig(cached, result);
+        expect(updated).not.toHaveProperty("hostPressure");
+        expect(updated).toMatchObject({
+          serverTime: after,
+          providers: [
+            {
+              checkedAt: after,
+              usageLimits: { checkedAt: after },
+              versionAdvisory: { checkedAt: null },
+            },
+          ],
+        });
+        expect(serverConfigSnapshotDigest(updated)).toBe(digest);
+        expect(
+          serverConfigSnapshotDigest({
+            ...updated,
+            settings: { ...updated.settings, environmentName: "Changed" },
+          }),
+        ).not.toBe(digest);
+      }
+    }
+  } finally {
+    await connection.close();
+    await server.close();
+  }
+});
 
 it("decodes compact configuration and pressure on the wire and expands model options in the facade", async () => {
   const baseProvider = config.providers[0];

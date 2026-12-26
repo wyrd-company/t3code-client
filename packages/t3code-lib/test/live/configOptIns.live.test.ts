@@ -3,11 +3,38 @@
 //   verifies: library
 // ---
 import { describe, expect, it } from "vite-plus/test";
-import { type ServerConfigWatchEvent } from "../../src/index.ts";
+import { schemas, type ServerConfigWatchEvent } from "../../src/index.ts";
 import { firstItem as firstWatchedItem } from "../../src/api/streamItems.ts";
 import { connect, firstItem, hasLiveServer } from "./liveClient.ts";
 
 const opts = () => ({ signal: AbortSignal.timeout(20_000) });
+
+it.skipIf(!hasLiveServer)("matches stock 0.1.18's config snapshot digest", async () => {
+  const client = connect();
+  const options = { omitKeybindings: true, workspaceSnapshotsOnDemand: true } as const;
+  try {
+    const initial = await firstWatchedItem(
+      client.server.watchConfig({ ...options, ...opts() }),
+      "config",
+    );
+    if (!("type" in initial) || initial.type !== "snapshot") {
+      throw new Error("Expected the initial stock config snapshot");
+    }
+    const knownConfigDigest = schemas.server.serverConfigSnapshotDigest(initial.config);
+    const matched = await firstWatchedItem(
+      client.server.watchConfig({ ...options, knownConfigDigest, ...opts() }),
+      "matching config",
+    );
+    expect(matched).toMatchObject({ type: "snapshotUnchanged" });
+    const stale = await firstWatchedItem(
+      client.server.watchConfig({ ...options, knownConfigDigest: "stale", ...opts() }),
+      "stale config",
+    );
+    expect(stale).toMatchObject({ type: "snapshot" });
+  } finally {
+    await client.close();
+  }
+});
 
 describe.skipIf(!hasLiveServer)("stock 0.1.14 config stream opt-ins", () => {
   it("keeps an ordinary snapshot when compression is omitted and expands compact model catalogs", async () => {

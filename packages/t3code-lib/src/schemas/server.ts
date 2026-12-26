@@ -44,6 +44,10 @@ export {
   TelemetryLockSource,
   TelemetryTier,
 } from "./telemetry.ts";
+export {
+  expandSnapshotUnchangedConfig,
+  serverConfigSnapshotDigest,
+} from "./configSnapshotCache.ts";
 export * from "./settingsWire.ts";
 import { UsageModelFilter } from "./usage.ts";
 import { UsageLimitSourceSnapshots } from "./usageLimitSources.ts";
@@ -170,12 +174,7 @@ export const ServerSettings = z.looseObject({
     .record(
       TrimmedNonEmptyString,
       z.looseObject({
-        mcpServers: z
-          .record(
-            McpServerProjectOverrides.keyType,
-            McpServerProjectOverrides.valueType.extend({ eager: z.boolean().optional() }),
-          )
-          .optional(),
+        mcpServers: McpServerProjectOverrides.optional(),
         disabledSkills: DisabledSkillsProjectOverride.optional(),
       }),
     )

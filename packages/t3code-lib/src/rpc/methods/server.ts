@@ -201,7 +201,9 @@ export const serverMethods = {
   }),
   /**
    * The patch determines its scopes. Provider-only settings such as `autoUpdateProviders`
-   * use `providers:manage`. Removing a project MCP server also needs `settings:write`.
+   * use `providers:manage`. Setting or removing a project MCP server needs both scopes.
+   * An eager command server can start with each session. `deleteOldToolCalls`
+   * permits history pruning under database storage pressure.
    */
   "server.updateSettings": defineOptInMethod({
     payload: ServerUpdateSettingsInput,
@@ -336,6 +338,8 @@ export const serverMethods = {
       hostPressure: z.boolean().optional(),
       /** Share repeated model option descriptors through a per-event profile table. */
       modelCapabilityProfiles: z.boolean().optional(),
+      /** Fingerprint of a cached full config snapshot from the same subscription options. */
+      knownConfigDigest: TrimmedNonEmptyString.optional(),
     }),
     success: ServerConfigStreamEvent,
     stream: true,

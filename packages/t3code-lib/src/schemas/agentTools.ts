@@ -84,6 +84,8 @@ export const McpServerProjectOverride = z.looseObject({
   enabled: z.boolean().optional(),
   /** Adds or replaces a server. Omit this to switch an inherited server on or off. */
   transport: McpServerTransport.optional(),
+  /** Start this project's command server with each session. Omission follows `eagerMcpServers`. */
+  eager: z.boolean().optional(),
 });
 export type McpServerProjectOverride = z.infer<typeof McpServerProjectOverride>;
 

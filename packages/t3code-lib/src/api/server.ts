@@ -36,6 +36,8 @@ export interface WatchServerConfigOptions {
   readonly hostPressure?: boolean;
   /** Ask the server to share repeated model option descriptors. The watcher restores them inline. */
   readonly modelCapabilityProfiles?: boolean;
+  /** Send the digest of a full cached snapshot. A match yields `snapshotUnchanged`. */
+  readonly knownConfigDigest?: string;
   readonly signal?: AbortSignal;
 }
 
@@ -518,7 +520,12 @@ export class ServerApi {
     return this.rpc.call("server.prepareTriage", input, signal);
   }
 
-  /** Watch configuration changes with inline model options. Decode failures remain stream items. */
+  /**
+   * Watch configuration changes with inline model options. Decode failures remain stream items.
+   * Use `serverConfigSnapshotDigest` with the same subscription options to reuse a full snapshot.
+   * If stock replies with `snapshotUnchanged`, apply it to the cached config with
+   * `expandSnapshotUnchangedConfig`.
+   */
   async *watchConfig(
     options: WatchServerConfigOptions = {},
   ): AsyncIterable<DecodedStreamItem<ServerConfigWatchEvent>> {
@@ -533,6 +540,7 @@ export class ServerApi {
       providerStatusDeltas,
       hostPressure,
       modelCapabilityProfiles,
+      knownConfigDigest,
     } = options;
     const stream = this.rpc.stream(
       "subscribeServerConfig",
@@ -546,6 +554,7 @@ export class ServerApi {
         ...(providerStatusDeltas === undefined ? {} : { providerStatusDeltas }),
         ...(hostPressure === undefined ? {} : { hostPressure }),
         ...(modelCapabilityProfiles === undefined ? {} : { modelCapabilityProfiles }),
+        ...(knownConfigDigest === undefined ? {} : { knownConfigDigest }),
       },
       signal === undefined ? undefined : { signal },
     );

@@ -347,6 +347,8 @@ const { keybindings, issues } = await client.rpc.call("server.upsertKeybinding",
 
 With `settings:write`, set `threadGroupsEnabled` for every client on the server, `backgroundCompactionEnabled` to let supported harnesses compact context in the background, `dismissedMcpSignIns` to suppress sign-in notices for those names in new threads, and `disabledAgentMcpServers` to skip those named servers from agent configurations. Each names list replaces the stored list.
 
+When the server advertises `deleteOldToolCalls`, set that option with `settings:write` to let the host remove old tool calls under database storage pressure.
+
 On 0.1.17, `autoUpdateProviders` enables automatic updates for eligible provider executables and requires `providers:manage`. Use `revokeCodexMcpToolApprovals` with `settings:write` to revoke selected remembered approvals by `projectId`, `instanceId`, `server` (`t3-code` or `t3-code-direct`), and `tool`. A user grants a new remembered approval through the originating request. The stock theme tooling validates and writes the default sidebar layout and its timestamp.
 
 Check `environment.capabilities.textGeneratorUpdates` before sending a guarded generator edit. Older servers reject the `{ update }` form. With `providers:manage`, write `textGenerators[id]: { update: config }` to replace a generator's configuration only while that ID exists. Use the plain config to create or replace an entry, or `null` to remove it. A secret reference keeps its existing scope checks.
@@ -434,6 +436,10 @@ The command requires `orchestration:operate` and replaces the thread's switches 
 
 An environment `mcpServers` patch requires `providers:manage`. It replaces each supplied server and removes entries set to null. A project override under `projectSettingsOverrides` needs `settings:write`. An entry with just `enabled` switches an inherited server. An entry with a `transport` defines or replaces the server for that project and also requires `providers:manage`. Servers can use a local `stdio` command or an `http` URL. T3 runs enabled commands in its provider sessions. Sensitive environment variables, headers and OAuth client secrets are stored by the server. To keep a saved value when editing, send its `valueRedacted: true` marker back with an empty or omitted value. Set `storedAs` to the previous saved name when renaming.
 
+With `settings:write`, set `eagerMcpServers` to replace the environment's list of command servers to start with agent sessions. Use `setMcpServerEager: { name, eager }` to change one name. A project's own command server can set `eager` to override the environment list for that project. Starting a configured server can run its command or contact its upstream services.
+
+When the server advertises `projectMcpServerEdits`, use `setProjectMcpServer: { projectId, name, server }` to save one entry while preserving concurrent edits to other project settings. This operation needs both `settings:write` and `providers:manage`.
+
 `disabledSkills` is a list of skill names on the environment. The project's `disabledSkills` override is a map from name to boolean, where `true` disables and `false` enables again. Both settings use `settings:write`.
 
 Use `tools.agentMcpServers` with `providers:manage` to find MCP servers configured separately by installed agents. The result can expose local commands and private addresses. `valuesToEnter` lists values the user must supply again, and `unsupported: "sse"` identifies a legacy server transport the gateway cannot use.
@@ -489,6 +495,8 @@ for await (const event of client.server.watchConfig({
 ```
 
 `modelCapabilityProfiles: true` lets the server share repeated model option descriptors. The watcher restores them inline in both the provider catalog and its per-workspace models. If you call `client.rpc.stream("subscribeServerConfig", ...)` directly, use each event's `modelCapabilityProfiles` table to look up the model's `optionProfileId`. Compact initial events use the `compactSnapshot` tag. Passing `providerStatusDeltas: true` yields incremental provider changes. Apply them to your previous provider list with `applyServerProviderDeltas` after resolving profiles, or use the watcher to receive expanded deltas.
+
+To reuse a full snapshot when reconnecting, compute `schemas.server.serverConfigSnapshotDigest(cachedConfig)` and pass it as `knownConfigDigest` with the same options to `watchConfig` or `subscribeServerConfig`. A match yields `snapshotUnchanged`. Call `schemas.server.expandSnapshotUnchangedConfig(cachedConfig, event)` to use the cached config with fresh timestamps. It discards stream-only measurements and lists, which can arrive as subsequent updates. Use the incoming config when the server sends a snapshot.
 
 ## Diagnostics
 

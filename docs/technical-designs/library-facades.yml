@@ -203,7 +203,7 @@ proposed-design:
       getWrappedHistory(): Promise<WrappedHistory>; // annual activity and estimated API-price spend
       reportClientError(input: ServerReportClientErrorInput): Promise<boolean>; // true when queued for telemetry
       setTelemetryTier(input: ServerSetTelemetryTierInput): Promise<ServerTelemetryStatus>; // saves the host's choice
-      watchConfig(options?); // usageLimitsCommand, workspaceSnapshotsOnDemand, providerCatalogsOnDemand and more
+      watchConfig(options?); // usageLimitsCommand, workspaceSnapshotsOnDemand, providerCatalogsOnDemand, knownConfigDigest and more
       watchLifecycle();
       watchDatabaseStorage(options?); // server.getDatabaseStorage stream
       environment();

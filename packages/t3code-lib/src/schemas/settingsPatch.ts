@@ -10,7 +10,12 @@
  * server goes through `rpc.callRaw`.
  */
 import { z } from "zod";
-import { DisabledSkills, McpServerConfig, McpServerName } from "./agentTools.ts";
+import {
+  DisabledSkills,
+  McpServerConfig,
+  McpServerName,
+  McpServerProjectOverride,
+} from "./agentTools.ts";
 import type { AuthEnvironmentScope } from "./auth.ts";
 import { ProjectId, ProviderInstanceId, ProviderSlug, TrimmedNonEmptyString } from "./common.ts";
 import { EasDeviceHosts, SimlockDeviceHosts, SshDeviceHosts } from "./deviceHosts.ts";
@@ -71,12 +76,18 @@ export const ServerSettingsPatch = z
     githubStarPromptDismissed: z.boolean(),
     /** Lets the server update eligible provider executables automatically. */
     autoUpdateProviders: z.boolean(),
+    /** Settings write. Allows the server to prune old tool calls under database storage pressure. */
+    deleteOldToolCalls: z.boolean(),
     /** Legacy switch for servers before 0.1.18. */
     mcpGatewayEnabled: z.boolean(),
     /** Suppress notices for these MCP sign-ins in new threads. */
     dismissedMcpSignIns: z.array(z.string()),
     /** Skip these MCP servers from agent configurations. */
     disabledAgentMcpServers: z.array(z.string()),
+    /** Settings write. Replaces the names of command servers started with each agent session. */
+    eagerMcpServers: z.array(z.string()),
+    /** Settings write. Changes one command server's startup without replacing the list. */
+    setMcpServerEager: z.looseObject({ name: z.string(), eager: z.boolean() }),
     /** Switch one agent-configured MCP server off or back on without replacing the list. */
     setAgentMcpServerOff: z.looseObject({ name: z.string(), off: z.boolean() }),
     /** Match and revoke the remembered approvals. New approvals go through the originating request. */
@@ -144,6 +155,12 @@ export const ServerSettingsPatch = z
     projectSettingsOverrides: z.record(ProjectKey, ProjectSettingsOverride.nullable()),
     /** Remove one project MCP server while keeping other project settings. */
     removeProjectMcpServer: z.looseObject({ projectId: ProjectId, name: McpServerName }),
+    /** Settings and provider management. A transport can run a command or contact an MCP endpoint. */
+    setProjectMcpServer: z.looseObject({
+      projectId: ProjectId,
+      name: McpServerName,
+      server: McpServerProjectOverride,
+    }),
     enableAgentDeviceAccess: z.boolean(),
     enableDeviceSupport: z.boolean(),
     deviceOnboardingCompleted: z.boolean(),
@@ -274,6 +291,7 @@ export function requiredScopesForSettingsUpdate(
   const changesProviders =
     input.providerInstanceMutation !== undefined ||
     input.patch.removeProjectMcpServer !== undefined ||
+    input.patch.setProjectMcpServer !== undefined ||
     keys.some((key) => PROVIDER_PATCH_KEYS.has(key)) ||
     containsSecretReference(input.patch) ||
     Object.values(input.patch.projectSettingsOverrides ?? {}).some((entry) =>
