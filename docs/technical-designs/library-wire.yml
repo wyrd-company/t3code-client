@@ -301,6 +301,8 @@ proposed-design:
     `Die` with a string defect, so the client validates payloads before sending
     to give a better error.
 
+    Stock 0.1.18 adds three unary server methods. `server.getWrappedHistory` takes `{}`, requires `diagnostics:read` and `orchestration:read`, and returns indexed annual activity and optional spend. `server.reportClientError` requires `orchestration:read`, validates the client error source and bounded app frames, and returns whether the server queued the report for Full telemetry. `server.setTelemetryTier` requires `settings:write` and returns configured and effective tiers. It can fail with `TelemetryLockedError` and applies the host's settings and telemetry queue changes together.
+
     Orchestration RPC methods (`ORCHESTRATION_V2_WS_METHODS` in the contracts;
     scope in `apps/server/src/auth/RpcAuthorization.ts`):
 

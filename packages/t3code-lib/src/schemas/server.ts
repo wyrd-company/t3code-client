@@ -36,7 +36,14 @@ import {
   ServerConfigStreamSettingsPatchedEvent,
 } from "./settingsWire.ts";
 import { TelemetryTier, TelemetryStatusFields } from "./telemetry.ts";
-export { ServerTelemetryStatus, TelemetryTier } from "./telemetry.ts";
+export {
+  ClientErrorSource,
+  ServerReportClientErrorInput,
+  ServerSetTelemetryTierInput,
+  ServerTelemetryStatus,
+  TelemetryLockSource,
+  TelemetryTier,
+} from "./telemetry.ts";
 export * from "./settingsWire.ts";
 import { UsageModelFilter } from "./usage.ts";
 import { UsageLimitSourceSnapshots } from "./usageLimitSources.ts";

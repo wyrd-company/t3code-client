@@ -46,6 +46,7 @@ export * as deviceHosts from "./deviceHosts.ts";
 export * as server from "./server.ts";
 export * as serverActions from "./serverActions.ts";
 export * as serverRelease from "./serverRelease.ts";
+export * as wrapped from "./wrapped.ts";
 export * as serverSelfUpdate from "./serverSelfUpdate.ts";
 export * as settingsPatch from "./settingsPatch.ts";
 export * as issues from "./issues.ts";

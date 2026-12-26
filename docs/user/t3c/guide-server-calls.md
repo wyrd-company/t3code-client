@@ -460,6 +460,17 @@ does not allow fails with `use-disallowed-provider`. A scheduled task that the p
 `blockedByPolicy` reason. When the policy does not allow remote clients,
 `auth.createPairingCredential` fails with a 403 `EnvironmentHttpForbiddenError`.
 
+### Set the host's telemetry tier
+
+Use `client.server.setTelemetryTier` with `settings:write` to save the user's choice of `off`, `minimal` or `full`. Set `raise: true` after the user opts into sending more data from this host. When syncing a choice from another device, send `source: "fleet_sync"` with `updatedAt`. A fleet sync can only lower the tier and an older sync loses to a newer saved choice. Lowering the tier drops queued telemetry that the new tier disallows. A policy or environment lock returns `TelemetryLockedError` with the effective tier and the source of the lock.
+
+```ts
+const status = await client.server.setTelemetryTier({ tier: "off" });
+console.log(status.effectiveTier);
+```
+
+At Full telemetry, `client.server.reportClientError` can queue a web or desktop error class and up to eight app frames for delivery to T3 Code. Call it with `orchestration:read` and pass a class such as `TypeError` as `errorTag` and app-relative frames such as `assets/index-abc.js:1`. The boolean result is true when the server queued the report. Reports below Full and throttled repeats return false.
+
 ## Watch host pressure and model options
 
 Use `client.server.watchConfig` with `orchestration:read`. When `environment.capabilities.hostPressure` is true, ask for `hostPressure` to receive `hostPressureUpdated` events and a snapshot measurement when available. The payload reports memory, CPU, disk and I/O levels, free disk space when measurable, the heaviest agents, and when severe episodes began. On macOS, `macOSMemory` can report when memory pressure began and the bytes attributable to agents. Null means the host could not provide a warning-level attribution.
@@ -484,6 +495,8 @@ for await (const event of client.server.watchConfig({
 The server reads its traces, its process tree and its host. Most of these reads need
 `diagnostics:read`. A failed read is part of the result: `error` is an `Option`
 record and the result keeps what the server could read.
+
+`client.server.getWrappedHistory()` reads one host's annual activity with `diagnostics:read` and `orchestration:read`. Prompt, task, settle, turn and spend rows use indexes into the returned `threads` and `models` arrays. The result carries timing and model metadata while keeping prompt text and unlisted model names on the host. The server can fetch public model prices when its cache is stale. If rates are unavailable, `spend` is omitted.
 
 T3 Code 0.1.14 reports process names or provider labels in `command`. Use `pid` and `startTimeMs` to identify a process when signaling it.
 

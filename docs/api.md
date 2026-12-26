@@ -3140,6 +3140,9 @@ A settings endpoint has a null variable. These flags and fields do not change a 
   - [.probe()](#ServerApi+probe)
   - [.getConfig()](#ServerApi+getConfig)
   - [.getSettings()](#ServerApi+getSettings)
+  - [.getWrappedHistory()](#ServerApi+getWrappedHistory)
+  - [.reportClientError()](#ServerApi+reportClientError)
+  - [.setTelemetryTier()](#ServerApi+setTelemetryTier)
   - [.refreshProviders()](#ServerApi+refreshProviders)
   - [.getProviderRuntimeModeLimits()](#ServerApi+getProviderRuntimeModeLimits)
   - [.getNpmRelease()](#ServerApi+getNpmRelease)
@@ -3183,6 +3186,53 @@ Read server settings, which the server serves as part of its configuration.
 
 ```ts
 async getSettings(signal?: AbortSignal): Promise<ServerSettings>;
+```
+
+**Kind**: instance method of [<code>ServerApi</code>](#ServerApi)  
+<a name="ServerApi+getWrappedHistory"></a>
+
+### serverApi.getWrappedHistory()
+
+Read this host's annual activity and estimated API-price spend (`diagnostics:read`
+and `orchestration:read`). Rows use indexes into `threads` and `models`.
+The server can fetch public model prices when its cached table is stale.
+
+```ts
+getWrappedHistory(
+    signal?: AbortSignal,
+  ): Promise<RpcSuccess<RpcMethods, "server.getWrappedHistory">>;
+```
+
+**Kind**: instance method of [<code>ServerApi</code>](#ServerApi)  
+<a name="ServerApi+reportClientError"></a>
+
+### serverApi.reportClientError()
+
+Report a web or desktop error (`orchestration:read`). At Full telemetry the
+server can queue the error class and app frames for delivery to T3 Code.
+The reply says whether it queued the report. Pass an error class as `errorTag`.
+
+```ts
+reportClientError(
+    input: RpcPayload<RpcMethods, "server.reportClientError">,
+    signal?: AbortSignal,
+  ): Promise<boolean>;
+```
+
+**Kind**: instance method of [<code>ServerApi</code>](#ServerApi)  
+<a name="ServerApi+setTelemetryTier"></a>
+
+### serverApi.setTelemetryTier()
+
+Save the host's telemetry choice (`settings:write`). The server drops queued
+data the lower tier disallows. Set `raise` after the user opts into more data
+being sent from this host. An environment or policy lock yields `TelemetryLockedError`.
+
+```ts
+setTelemetryTier(
+    input: RpcPayload<RpcMethods, "server.setTelemetryTier">,
+    signal?: AbortSignal,
+  ): Promise<RpcSuccess<RpcMethods, "server.setTelemetryTier">>;
 ```
 
 **Kind**: instance method of [<code>ServerApi</code>](#ServerApi)  

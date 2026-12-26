@@ -54,6 +54,12 @@ import {
 } from "../../schemas/textGenerator.ts";
 import { SourceControlDiscoveryResult } from "../../schemas/sourceControl.ts";
 import { UsagePricing, UsageSummary, UsageSummaryInput } from "../../schemas/usage.ts";
+import {
+  ServerReportClientErrorInput,
+  ServerSetTelemetryTierInput,
+  ServerTelemetryStatus,
+} from "../../schemas/telemetry.ts";
+import { WrappedHistory } from "../../schemas/wrapped.ts";
 
 export const serverMethods = {
   "server.probe": defineMethod({
@@ -68,6 +74,27 @@ export const serverMethods = {
     success: ServerConfig,
     stream: false,
     scope: "orchestration:read",
+  }),
+  "server.getWrappedHistory": defineMethod({
+    payload: z.looseObject({}),
+    success: WrappedHistory,
+    stream: false,
+    scope: "diagnostics:read",
+    payloadScopes: () => ["orchestration:read"],
+  }),
+  /** The server can queue a report for T3 telemetry when the effective tier is full. */
+  "server.reportClientError": defineMethod({
+    payload: ServerReportClientErrorInput,
+    success: z.boolean(),
+    stream: false,
+    scope: "orchestration:read",
+  }),
+  /** Saves the host's telemetry choice. The host applies its locks and queue policy. */
+  "server.setTelemetryTier": defineMethod({
+    payload: ServerSetTelemetryTierInput,
+    success: ServerTelemetryStatus,
+    stream: false,
+    scope: "settings:write",
   }),
   "server.getProviderRuntimeModeLimits": defineMethod({
     payload: ProviderRuntimeModeLimitsInput,

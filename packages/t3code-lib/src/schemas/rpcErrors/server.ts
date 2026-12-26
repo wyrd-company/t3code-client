@@ -2,7 +2,8 @@
 import { z } from "zod";
 import { AcpRegistryProbeAuthMethod, AcpRegistryUrlAuthAction } from "../acpRegistry.ts";
 import { AuthGrantedScope } from "../auth.ts";
-import { ThreadId, forwardCompatibleLiteral } from "../common.ts";
+import { ThreadId, TrimmedNonEmptyString, forwardCompatibleLiteral } from "../common.ts";
+import { TelemetryLockSource, TelemetryTier } from "../telemetry.ts";
 import { Defect, taggedError } from "./shared.ts";
 
 export const EnvironmentAuthorizationError = taggedError("EnvironmentAuthorizationError", {
@@ -115,6 +116,12 @@ export const ServerNpmReleaseError = taggedError("ServerNpmReleaseError", {
 });
 export const ServerPrepareTriageError = taggedError("ServerPrepareTriageError", {
   cause: Defect.optional(),
+});
+export const WrappedReadError = taggedError("WrappedReadError", { cause: Defect });
+export const TelemetryLockedError = taggedError("TelemetryLockedError", {
+  lockedBy: TelemetryLockSource,
+  lockDetail: TrimmedNonEmptyString.optional(),
+  effectiveTier: TelemetryTier,
 });
 export const ServerProviderUpdateError = taggedError("ServerProviderUpdateError", {
   provider: z.string(),

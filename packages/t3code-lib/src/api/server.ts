@@ -433,6 +433,41 @@ export class ServerApi {
   }
 
   /**
+   * Read this host's annual activity and estimated API-price spend (`diagnostics:read`
+   * and `orchestration:read`). Rows use indexes into `threads` and `models`.
+   * The server can fetch public model prices when its cached table is stale.
+   */
+  getWrappedHistory(
+    signal?: AbortSignal,
+  ): Promise<RpcSuccess<RpcMethods, "server.getWrappedHistory">> {
+    return this.rpc.call("server.getWrappedHistory", {}, signal);
+  }
+
+  /**
+   * Report a web or desktop error (`orchestration:read`). At Full telemetry the
+   * server can queue the error class and app frames for delivery to T3 Code.
+   * The reply says whether it queued the report. Pass an error class as `errorTag`.
+   */
+  reportClientError(
+    input: RpcPayload<RpcMethods, "server.reportClientError">,
+    signal?: AbortSignal,
+  ): Promise<boolean> {
+    return this.rpc.call("server.reportClientError", input, signal);
+  }
+
+  /**
+   * Save the host's telemetry choice (`settings:write`). The server drops queued
+   * data the lower tier disallows. Set `raise` after the user opts into more data
+   * being sent from this host. An environment or policy lock yields `TelemetryLockedError`.
+   */
+  setTelemetryTier(
+    input: RpcPayload<RpcMethods, "server.setTelemetryTier">,
+    signal?: AbortSignal,
+  ): Promise<RpcSuccess<RpcMethods, "server.setTelemetryTier">> {
+    return this.rpc.call("server.setTelemetryTier", input, signal);
+  }
+
+  /**
    * Refresh the selected provider instances. `reloadSecrets` reads secret
    * references again and can prompt on the host. `workspaceSnapshotsOnDemand`
    * replies without snapshots or, with `instanceId` and `cwd`, with only that
