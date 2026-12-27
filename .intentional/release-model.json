@@ -40,7 +40,9 @@
     },
     "t3code-cli": {
       "changelog": "packages/t3code-cli/CHANGELOG.md",
-      "depends_on": [],
+      "depends_on": [
+        "t3code-lib"
+      ],
       "disposition": "managed",
       "ecosystems": [
         "npm"
@@ -114,7 +116,9 @@
     },
     "t3code-mcp": {
       "changelog": "packages/t3code-mcp/CHANGELOG.md",
-      "depends_on": [],
+      "depends_on": [
+        "t3code-lib"
+      ],
       "disposition": "managed",
       "ecosystems": [
         "npm"

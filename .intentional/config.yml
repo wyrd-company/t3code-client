@@ -26,6 +26,8 @@ release-units:
         template: "{id}@{version}"
   t3code-cli:
     path: packages/t3code-cli
+    depends-on:
+      - t3code-lib
     projections:
       - adapter: npm
         file: package.json
@@ -40,6 +42,8 @@ release-units:
         template: "{id}@{version}"
   t3code-mcp:
     path: packages/t3code-mcp
+    depends-on:
+      - t3code-lib
     projections:
       - adapter: npm
         file: package.json
