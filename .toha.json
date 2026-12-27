@@ -15,10 +15,10 @@
         "homebrew_tap": "wyrd-company/homebrew-tools",
         "homebrew_unit": "t3code-cli",
         "hooks": [
-          "t3c-product-docs publish-docs.yml t3code-cli follows=npm,homebrew tag-input=ref secrets=WYRD_TOOLS_DOCS_PUBLISHER_APP_ID,WYRD_TOOLS_DOCS_PUBLISHER_PRIVATE_KEY",
-          "t3mcp-product-docs publish-docs.yml t3code-mcp follows=npm tag-input=ref secrets=WYRD_TOOLS_DOCS_PUBLISHER_APP_ID,WYRD_TOOLS_DOCS_PUBLISHER_PRIVATE_KEY",
-          "t3c-docs publish-docs.yml t3c-docs follows=npm,homebrew tag-input=ref secrets=WYRD_TOOLS_DOCS_PUBLISHER_APP_ID,WYRD_TOOLS_DOCS_PUBLISHER_PRIVATE_KEY",
-          "t3mcp-docs publish-docs.yml t3mcp-docs follows=npm tag-input=ref secrets=WYRD_TOOLS_DOCS_PUBLISHER_APP_ID,WYRD_TOOLS_DOCS_PUBLISHER_PRIVATE_KEY"
+          "t3c-product-docs publish-docs.yml t3code-cli follows=npm,homebrew tag-input=ref permissions=contents:write secrets=WYRD_TOOLS_DOCS_PUBLISHER_APP_ID,WYRD_TOOLS_DOCS_PUBLISHER_PRIVATE_KEY",
+          "t3mcp-product-docs publish-docs.yml t3code-mcp follows=npm,homebrew tag-input=ref permissions=contents:write secrets=WYRD_TOOLS_DOCS_PUBLISHER_APP_ID,WYRD_TOOLS_DOCS_PUBLISHER_PRIVATE_KEY",
+          "t3c-docs publish-docs.yml t3c-docs follows=npm,homebrew tag-input=ref permissions=contents:write secrets=WYRD_TOOLS_DOCS_PUBLISHER_APP_ID,WYRD_TOOLS_DOCS_PUBLISHER_PRIVATE_KEY",
+          "t3mcp-docs publish-docs.yml t3mcp-docs follows=npm,homebrew tag-input=ref permissions=contents:write secrets=WYRD_TOOLS_DOCS_PUBLISHER_APP_ID,WYRD_TOOLS_DOCS_PUBLISHER_PRIVATE_KEY"
         ],
         "keep_staged_files": false,
         "npm_build_recipe": "./.github/actions/build-npm",
@@ -71,7 +71,9 @@
             },
             "t3code-cli": {
               "changelog": "packages/t3code-cli/CHANGELOG.md",
-              "depends_on": [],
+              "depends_on": [
+                "t3code-lib"
+              ],
               "disposition": "managed",
               "ecosystems": [
                 "npm"
@@ -145,7 +147,9 @@
             },
             "t3code-mcp": {
               "changelog": "packages/t3code-mcp/CHANGELOG.md",
-              "depends_on": [],
+              "depends_on": [
+                "t3code-lib"
+              ],
               "disposition": "managed",
               "ecosystems": [
                 "npm"
@@ -407,7 +411,7 @@
           "origin": "toha"
         },
         ".github/intentional/plan.json": {
-          "blob": "3b72faf188d6b7e4bce31b835c96bee163c7bc88",
+          "blob": "35f903b1debbd883f22b4e3f618bd52f5795b928",
           "mode": "100644",
           "origin": "toha"
         },
@@ -437,7 +441,7 @@
           "origin": "toha"
         },
         ".github/workflows/release.yml": {
-          "blob": "6b4b964ad8d5702609dd2e71a90f2581938c833d",
+          "blob": "71fc4c295eb86476d1cc5064dd0aaa25a14043f2",
           "mode": "100644",
           "origin": "toha"
         },

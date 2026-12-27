@@ -3,7 +3,9 @@
     "npm-t3code-cli": {
       "kind": "npm",
       "release_unit": "t3code-cli",
-      "follows": [],
+      "follows": [
+        "npm-t3code-lib"
+      ],
       "consumer_path": {
         "packages": [
           "@wyrd-company/t3code-cli"
@@ -25,7 +27,9 @@
     "npm-t3code-mcp": {
       "kind": "npm",
       "release_unit": "t3code-mcp",
-      "follows": [],
+      "follows": [
+        "npm-t3code-lib"
+      ],
       "consumer_path": {
         "packages": [
           "@wyrd-company/t3code-mcp"
@@ -61,7 +65,8 @@
       "follows": [
         "npm-t3code-cli",
         "npm-t3code-lib",
-        "npm-t3code-mcp"
+        "npm-t3code-mcp",
+        "homebrew"
       ],
       "tag_input": "ref"
     },
@@ -80,7 +85,8 @@
       "follows": [
         "npm-t3code-cli",
         "npm-t3code-lib",
-        "npm-t3code-mcp"
+        "npm-t3code-mcp",
+        "homebrew"
       ],
       "tag_input": "ref"
     }

@@ -117,7 +117,7 @@ jobs:
       staged: ${{ needs.build.outputs.staged }}
 
   publish-npm-t3code-cli:
-    needs: [claim, build, smoke-npm-t3code-cli, smoke-npm-t3code-lib, smoke-npm-t3code-mcp, smoke-homebrew]
+    needs: [claim, build, smoke-npm-t3code-cli, smoke-npm-t3code-lib, smoke-npm-t3code-mcp, smoke-homebrew, publish-npm-t3code-lib]
     if: >-
       !failure() && !cancelled() && needs.claim.outputs.claimed == 'true' && needs.build.result == 'success' &&
       fromJSON(inputs.plan).targets['npm-t3code-cli'].kind == 'npm'
@@ -145,7 +145,7 @@ jobs:
       staged: ${{ needs.build.outputs.staged }}
 
   publish-npm-t3code-mcp:
-    needs: [claim, build, smoke-npm-t3code-cli, smoke-npm-t3code-lib, smoke-npm-t3code-mcp, smoke-homebrew]
+    needs: [claim, build, smoke-npm-t3code-cli, smoke-npm-t3code-lib, smoke-npm-t3code-mcp, smoke-homebrew, publish-npm-t3code-lib]
     if: >-
       !failure() && !cancelled() && needs.claim.outputs.claimed == 'true' && needs.build.result == 'success' &&
       fromJSON(inputs.plan).targets['npm-t3code-mcp'].kind == 'npm'
@@ -178,7 +178,7 @@ jobs:
       !failure() && !cancelled() && needs.claim.outputs.claimed == 'true' && needs.build.result == 'success' &&
       fromJSON(inputs.plan).hooks['t3c-product-docs'].release_unit == 't3code-cli'
     permissions:
-      contents: read
+      contents: write
     uses: ./.github/workflows/publish-docs.yml
     with:
       "ref": ${{ fromJSON(needs.claim.outputs.tags)['t3code-cli'] }}
@@ -187,12 +187,12 @@ jobs:
       WYRD_TOOLS_DOCS_PUBLISHER_PRIVATE_KEY: ${{ secrets.WYRD_TOOLS_DOCS_PUBLISHER_PRIVATE_KEY }}
 
   hook-t3mcp-product-docs:
-    needs: [claim, build, smoke-npm-t3code-cli, smoke-npm-t3code-lib, smoke-npm-t3code-mcp, smoke-homebrew, publish-npm-t3code-cli, publish-npm-t3code-lib, publish-npm-t3code-mcp]
+    needs: [claim, build, smoke-npm-t3code-cli, smoke-npm-t3code-lib, smoke-npm-t3code-mcp, smoke-homebrew, publish-npm-t3code-cli, publish-npm-t3code-lib, publish-npm-t3code-mcp, publish-homebrew]
     if: >-
       !failure() && !cancelled() && needs.claim.outputs.claimed == 'true' && needs.build.result == 'success' &&
       fromJSON(inputs.plan).hooks['t3mcp-product-docs'].release_unit == 't3code-mcp'
     permissions:
-      contents: read
+      contents: write
     uses: ./.github/workflows/publish-docs.yml
     with:
       "ref": ${{ fromJSON(needs.claim.outputs.tags)['t3code-mcp'] }}
@@ -206,7 +206,7 @@ jobs:
       !failure() && !cancelled() && needs.claim.outputs.claimed == 'true' && needs.build.result == 'success' &&
       fromJSON(inputs.plan).hooks['t3c-docs'].release_unit == 't3c-docs'
     permissions:
-      contents: read
+      contents: write
     uses: ./.github/workflows/publish-docs.yml
     with:
       "ref": ${{ fromJSON(needs.claim.outputs.tags)['t3c-docs'] }}
@@ -215,12 +215,12 @@ jobs:
       WYRD_TOOLS_DOCS_PUBLISHER_PRIVATE_KEY: ${{ secrets.WYRD_TOOLS_DOCS_PUBLISHER_PRIVATE_KEY }}
 
   hook-t3mcp-docs:
-    needs: [claim, build, smoke-npm-t3code-cli, smoke-npm-t3code-lib, smoke-npm-t3code-mcp, smoke-homebrew, publish-npm-t3code-cli, publish-npm-t3code-lib, publish-npm-t3code-mcp]
+    needs: [claim, build, smoke-npm-t3code-cli, smoke-npm-t3code-lib, smoke-npm-t3code-mcp, smoke-homebrew, publish-npm-t3code-cli, publish-npm-t3code-lib, publish-npm-t3code-mcp, publish-homebrew]
     if: >-
       !failure() && !cancelled() && needs.claim.outputs.claimed == 'true' && needs.build.result == 'success' &&
       fromJSON(inputs.plan).hooks['t3mcp-docs'].release_unit == 't3mcp-docs'
     permissions:
-      contents: read
+      contents: write
     uses: ./.github/workflows/publish-docs.yml
     with:
       "ref": ${{ fromJSON(needs.claim.outputs.tags)['t3mcp-docs'] }}
