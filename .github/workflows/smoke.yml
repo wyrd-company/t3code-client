@@ -81,12 +81,18 @@ jobs:
             homebrew)
               files="$(jq -c '[.consumer_path.path | split("/") | last]' <<<"$settings")"
               # The formula installs an npm package, which npm does not have
-              # yet: its smoke test gets the staged tarballs.
-              files="$(jq -c --argjson files "$files" --arg version "$version" '
-                $files + [.targets.homebrew.follows[] as $target
-                          | .targets[$target] | select(.kind == "npm")
-                          | .consumer_path.packages[] | ltrimstr("@") | sub("/"; "-") | . + "-" + $version + ".tgz"]
+              # yet: its smoke test gets the staged tarballs, including any
+              # transitive npm dependencies in this release.
+              dependencies="$(jq -c -L .github/actions/intentional-release/builds --arg target "$target" --argjson targets "$TARGETS" --argjson versions "$VERSIONS" '
+                include "npm-packages";
+                . as $config | .targets as $plan
+                | [$target | recurse($plan[.].follows[] | . as $name
+                    | select($plan[$name].kind == "npm" and ($targets | index($name)) != null))]
+                | (unique - [$target]) as $dependencies
+                | $config | npm_packages($dependencies; $versions)
               ' .github/intentional/plan.json)"
+              files="$(jq -c --argjson deps "$dependencies" '. + ($deps | map(.file))' <<<"$files")"
+              echo "npm-dependencies=$dependencies" >>"$GITHUB_OUTPUT"
               ;;
             *) echo "::error::Unsupported smoke target $target."; exit 1 ;;
           esac
@@ -233,4 +239,5 @@ jobs:
         env:
           STAGING_TAG: ${{ needs.download.outputs.staging-tag }}
           NPM_VERSION: ${{ needs.download.outputs.version }}
+          NPM_DEPENDENCIES: ${{ needs.download.outputs.npm-dependencies }}
         run: bash .github/actions/intentional-release/download/smoke-homebrew.sh
