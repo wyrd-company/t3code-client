@@ -1,6 +1,6 @@
 {
   "name": "@wyrd-company/t3code-cli",
-  "version": "0.3.4",
+  "version": "0.3.5",
   "description": "Node command-line client for stock T3 Code.",
   "homepage": "https://github.com/wyrd-company/t3code-client/tree/main/packages/t3code-cli#readme",
   "bugs": {
@@ -38,7 +38,7 @@
     "package": "node scripts/package.mjs"
   },
   "dependencies": {
-    "@wyrd-company/t3code-lib": "workspace:*",
+    "@wyrd-company/t3code-lib": "workspace:0.13.1",
     "commander": "^15.0.0",
     "semver": "^7.8.5",
     "yaml": "^2.9.1",

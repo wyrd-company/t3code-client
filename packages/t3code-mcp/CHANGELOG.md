@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.3
+
+### Fixes
+
+- Update internal dependency `t3code-lib` to `0.13.1`.
+
 ## 0.3.2
 
 ### Fixes

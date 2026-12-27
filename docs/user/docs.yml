@@ -23,8 +23,8 @@ assets:
 products:
   t3c:
     name: t3c
-    version: 0.3.4
-    docs-version: 0.4.15
+    version: 0.3.5
+    docs-version: 0.4.16
     release-unit: t3code-cli
     tagline: Run T3 Code conversations from your terminal and automation.
     blurb:
@@ -126,7 +126,7 @@ products:
     favicon: assets/logo.svg
   t3mcp:
     name: t3mcp
-    version: 0.3.2
+    version: 0.3.3
     docs-version: 0.1.13
     release-unit: t3code-mcp
     tagline: Inspect and control T3 Code through complementary MCP tools.

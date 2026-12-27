@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.16
+
+### Fixes
+
+- Choose thread, command and message IDs for t3c thread starts and sends so scripts can retry an accepted command and recover its original run.
+
 ## 0.4.15
 
 ### Features

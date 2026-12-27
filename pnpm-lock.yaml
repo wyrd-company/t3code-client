@@ -201,7 +201,7 @@ importers:
   packages/t3code-cli:
     dependencies:
       '@wyrd-company/t3code-lib':
-        specifier: workspace:*
+        specifier: workspace:0.13.1
         version: link:../t3code-lib
       commander:
         specifier: ^15.0.0
@@ -263,7 +263,7 @@ importers:
         specifier: 2.6.0
         version: 2.6.0
       '@wyrd-company/t3code-lib':
-        specifier: workspace:*
+        specifier: workspace:0.13.1
         version: link:../t3code-lib
       zod:
         specifier: ^4.6.5

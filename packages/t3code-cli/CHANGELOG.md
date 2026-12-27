@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.3.5
+
+### Features
+
+- Choose thread, command and message IDs for t3c thread starts and sends so scripts can retry an accepted command and recover its original run.
+
+### Fixes
+
+- Update internal dependency `t3code-lib` to `0.13.1`.
+
 ## 0.3.4
 
 ### Fixes

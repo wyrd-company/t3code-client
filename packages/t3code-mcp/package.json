@@ -1,6 +1,6 @@
 {
   "name": "@wyrd-company/t3code-mcp",
-  "version": "0.3.2",
+  "version": "0.3.3",
   "description": "Complementary MCP tools for T3 Code scheduling, inspection and provider usage.",
   "keywords": [
     "mcp",
@@ -48,7 +48,7 @@
   },
   "dependencies": {
     "@modelcontextprotocol/server": "2.6.0",
-    "@wyrd-company/t3code-lib": "workspace:*",
+    "@wyrd-company/t3code-lib": "workspace:0.13.1",
     "zod": "^4.6.5"
   },
   "devDependencies": {
