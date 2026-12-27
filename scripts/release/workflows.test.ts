@@ -36,6 +36,8 @@ describe("release-chain workflow agreements", () => {
       .map((target) => target.release_unit)
       .sort();
     expect(npmUnits).toEqual(packageUnits);
+    expect(releasePlan.targets["npm-t3code-cli"]?.follows).toEqual(["npm-t3code-lib"]);
+    expect(releasePlan.targets["npm-t3code-mcp"]?.follows).toEqual(["npm-t3code-lib"]);
     expect(releasePlan.targets["homebrew"]).toMatchObject({
       kind: "homebrew",
       release_unit: "t3code-cli",
@@ -61,6 +63,9 @@ describe("release-chain workflow agreements", () => {
     expect(workflow).toContain("workflow_call:");
     expect(workflow).toContain("workflow_dispatch:");
     expect(workflow).not.toContain("branches:");
+    expect(workflow).toContain("ensure-product-releases:");
+    expect(workflow).toContain("needs: ensure-product-releases");
+    expect(workflow).toContain("scripts/release/ensure-product-releases.sh");
     expect(workflow).toMatch(
       /^[ \t]+uses: wyrd-company\/wyrd\.foo\/\.github\/workflows\/publish-docs\.yml@[0-9a-f]{40}[ \t]+# v2[ \t]*$/m,
     );

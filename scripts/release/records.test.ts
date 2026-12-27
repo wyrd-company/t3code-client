@@ -27,12 +27,13 @@ function setup() {
     ".intentional/config.yml",
     NodeFS.readFileSync(new URL("../../.intentional/config.yml", import.meta.url), "utf8"),
   );
-  for (const unit of ["t3code-lib", "t3code-cli", "t3code-mcp"])
-    write(
-      root,
-      `packages/${unit}/package.json`,
-      JSON.stringify({ name: `@wyrd-company/${unit}`, version: "0.0.0" }),
-    );
+  for (const unit of ["t3code-lib", "t3code-cli", "t3code-mcp"]) {
+    const manifest: Record<string, unknown> = { name: `@wyrd-company/${unit}`, version: "0.0.0" };
+    if (unit !== "t3code-lib") {
+      manifest["dependencies"] = { "@wyrd-company/t3code-lib": "workspace:*" };
+    }
+    write(root, `packages/${unit}/package.json`, JSON.stringify(manifest));
+  }
   write(
     root,
     "features/src/t3code-proxy/devcontainer-feature.json",
@@ -76,15 +77,16 @@ function release(root: string, unit = "t3code-lib") {
 }
 
 describe("Intentional record agreement", () => {
-  it("releases one unit without bumping the other", () => {
+  it("releases a dependent unit without bumping the library or sibling unit", () => {
     const root = setup();
-    release(root);
-    const result = run(root, "verify-plan.sh", ["t3code-lib@0.1.0", "release-plan.json"]);
+    release(root, "t3code-cli");
+    const result = run(root, "verify-plan.sh", ["t3code-cli@0.1.0", "release-plan.json"]);
     expect(result.status, result.stderr).toBe(0);
-    expect(
-      JSON.parse(NodeFS.readFileSync(`${root}/packages/t3code-cli/package.json`, "utf8")).version,
-    ).toBe("0.0.0");
-    const checked = run(root, "verify-release-tag.sh", ["t3code-lib@0.1.0"]);
+    for (const unit of ["t3code-lib", "t3code-mcp"])
+      expect(
+        JSON.parse(NodeFS.readFileSync(`${root}/packages/${unit}/package.json`, "utf8")).version,
+      ).toBe("0.0.0");
+    const checked = run(root, "verify-release-tag.sh", ["t3code-cli@0.1.0"]);
     expect(checked.status, checked.stderr).toBe(0);
   });
   it("releases the MCP unit alone with its own record", () => {
