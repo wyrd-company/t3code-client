@@ -39,6 +39,7 @@ permissions: {}
 concurrency:
   group: publish-t3code-client-docs
   cancel-in-progress: false
+  queue: max
 
 jobs:
   ensure-product-releases:

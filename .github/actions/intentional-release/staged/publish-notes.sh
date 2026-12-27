@@ -17,8 +17,12 @@ repo="${GITHUB_REPOSITORY:?the repository is required}"
 version="$(jq -er --arg tag "$tag" '.units[] | select(.tag == $tag) | .version' <<<"$PLAN")"
 release="$(gh release view --repo "$repo" --json isDraft,assets -- "$tag")"
 keep="${KEEP_STAGED_FILES:-false}"
-remove="$(jq -r --argjson staged "$STAGED" --arg keep "$keep" '
-  ($staged.targets | to_entries
+remove="$(jq -r --argjson staged "$STAGED" --argjson plan "$PLAN" --arg tag "$tag" --arg keep "$keep" '
+  ([$plan.units[] | select(.tag == $tag) | .id] | first) as $unit
+  | ($staged.targets | to_entries
+    | map(select(
+        ($plan.targets[.key].kind == "npm" and $plan.targets[.key].release_unit == $unit) | not
+      ))
     | map(select($keep != "true" or .key == "cloudflare-worker" or .key == "ghcr" or .key == "devcontainer-feature") | .value.files[].name)) as $names
   | .assets[].name | select(. as $name | $names | index($name))
 ' <<<"$release")"

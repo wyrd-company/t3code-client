@@ -63,6 +63,7 @@ describe("release-chain workflow agreements", () => {
     expect(workflow).toContain("workflow_call:");
     expect(workflow).toContain("workflow_dispatch:");
     expect(workflow).not.toContain("branches:");
+    expect(workflow).toContain("queue: max");
     expect(workflow).toContain("ensure-product-releases:");
     expect(workflow).toContain("needs: ensure-product-releases");
     expect(workflow).toContain("scripts/release/ensure-product-releases.sh");
@@ -73,6 +74,18 @@ describe("release-chain workflow agreements", () => {
     expect(workflow).not.toContain("secrets: inherit");
     expect(workflow).toContain("secrets.WYRD_TOOLS_DOCS_PUBLISHER_APP_ID");
     expect(workflow).toContain("secrets.WYRD_TOOLS_DOCS_PUBLISHER_PRIVATE_KEY");
+  });
+
+  it("restores per-package GitHub Releases before staging cleanup and guards Homebrew checksum conflicts", () => {
+    const release = readWorkflow("release");
+    const pkgIdx = release.indexOf("scripts/release/publish-package-releases.sh");
+    const notesIdx = release.indexOf(".github/actions/intentional-release/staged/publish-notes.sh");
+    expect(pkgIdx).toBeGreaterThan(0);
+    expect(notesIdx).toBeGreaterThan(pkgIdx);
+
+    const homebrew = readWorkflow("publish-homebrew");
+    expect(homebrew).toContain("scripts/release/check-homebrew-formula.sh");
+    expect(homebrew).toContain("skip-equal");
   });
 });
 

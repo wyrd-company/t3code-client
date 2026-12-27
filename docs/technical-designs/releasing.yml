@@ -198,45 +198,26 @@ proposed-design:
     5. Review and update t3c and t3code-mcp as
        [tool-scope](tool-scope.yml) `upstream-updates` defines.
   recovery-and-verification: |
-    - Release failed before tagging (`version.yml`): fix main and let `version.yml`
-      run again. No release tag was created.
-    - Release step failed after tagging (build, smoke test, npm publish, Homebrew
-      tap update, docs hook or GitHub Release publication): open the **Release**
-      run for that release and re-run its failed jobs (`gh run rerun --failed
-      "$release_run_id"` or `gh run rerun --job "$job_id"`). Only the failed jobs
-      and downstream jobs run again, reusing the verified staged files on the
-      draft GitHub Release.
-    - Release run was not started or its run artifacts expired: dispatch
-      **Release** at the release's first version tag (`--ref "$release_tag"`)
-      with the `release` and `plan` inputs, or run **Abandon release**
-      (`abandon.yml`) with that tag to clear the in-flight mark and draft before
-      cutting a new release.
+    - Release failed before tagging (`version.yml`): fix main and let `version.yml` run again. No release tag was created.
+    - Release step failed after tagging (build, smoke test, npm publish, Homebrew tap update, docs hook or GitHub Release publication): open the **Release** run for that release and re-run its failed jobs (`gh run rerun --failed "$release_run_id"` or `gh run rerun --job "$job_id"`). Only the failed jobs and downstream jobs run again, reusing the verified staged files on the draft GitHub Release.
+    - Release was tagged (`intentional-release/in-flight` points at the release commit) but no **Release** run ever claimed it (`refs/intentional-release/claim/<commit>` does not exist): dispatch **Release** (`release.yml`) at the release's first version tag (`--ref "$release_tag"`) with the `release` and `plan` inputs.
+    - Claimed **Release** run whose run artifacts or re-run window expired: a fresh dispatch of `release.yml` cannot resume a claimed release because `claim.sh` sees the earlier run ID in `refs/intentional-release/claim/<commit>` and outputs `claimed=false`. Run **Abandon release** (`abandon.yml`) on `main` with any version tag of that release to end it, clean up any unwanted draft release manually, and cut a new release with a follow-up intent if unpublished units remain.
+    - What **Abandon release** (`abandon.yml`) does and leaves behind: it deletes `intentional-release/in-flight`, deletes `refs/intentional-release/claim/<commit>` (and any promotion claim ref), and dispatches `version.yml` on `main`. It leaves behind the draft GitHub Release and its staged assets (delete the draft manually if no longer needed), the version commit on `main`, the immutable version tags, and any targets already published before failure.
     - Docs-only recovery: dispatch `publish-docs.yml` with `-f ref=<tag>`.
-    - Missing baseline at a nonzero version: stop and recover authoritative history.
-      The ephemeral baseline check accepts only missing zero-version units.
+    - Missing baseline at a nonzero version: stop and recover authoritative history. The ephemeral baseline check accepts only missing zero-version units.
 
-    `task release:test`, `actionlint` and `shellcheck -x scripts/release/*.sh` validate
-    local release boundaries. Actual main/tag events, npm provenance, GitHub assets
-    and registry installation remain finalization gates.
+    `task release:test`, `actionlint` and `shellcheck -x scripts/release/*.sh` validate local release boundaries. Actual main/tag events, npm provenance, GitHub assets and registry installation remain finalization gates.
   repository-setup: |
-    | Secret                    | Used by | Purpose                                |
-    | ------------------------- | ------- | -------------------------------------- |
-    | `WYRD_CI_APP_PRIVATE_KEY` | Release | Private key for the `wyrd-ci` App      |
-    | `NPM_TOKEN`               | Publish | npm automation token for package units |
-    | `FORMULAE_PUBLISH_KEY`    | Publish | Organization secret containing the writable Homebrew tap deploy key |
-    | `WYRD_TOOLS_DOCS_PUBLISHER_APP_ID` | Publish | Organization secret; mints the wyrd.foo publisher token |
-    | `WYRD_TOOLS_DOCS_PUBLISHER_PRIVATE_KEY` | Publish | Organization secret; the publisher App key |
+    | Secret | Used by | Purpose |
+    | --- | --- | --- |
+    | `WYRD_CI_APP_PRIVATE_KEY` | `version.yml` | Private key for the `wyrd-ci` App |
+    | `FORMULAE_PUBLISH_KEY` | `release.yml` (`publish-homebrew.yml`) | Organization secret containing the writable Homebrew tap deploy key |
+    | `WYRD_TOOLS_DOCS_PUBLISHER_APP_ID` | `release.yml` (`publish-docs.yml`) | Organization secret; mints the wyrd.foo publisher token |
+    | `WYRD_TOOLS_DOCS_PUBLISHER_PRIVATE_KEY` | `release.yml` (`publish-docs.yml`) | Organization secret; the publisher App key |
 
-    `NPM_TOKEN` must be able to create a package in the `@wyrd-company` scope, because the
-    first publication of a package creates it. npm provenance needs no trusted publisher.
-    A Feature's first publication creates its GHCR package with the workflow token. Check that an
-    anonymous client can read it, and an organization owner sets it public if it is not.
+    `publish-npm.yml` authenticates to npm via GitHub Actions OIDC trusted publishing (`id-token: write`) rather than `NPM_TOKEN`. Because npm trusted publishing authorizes the top-level caller workflow filename, all three packages (`@wyrd-company/t3code-lib`, `@wyrd-company/t3code-cli`, and `@wyrd-company/t3code-mcp`) must authorize `release.yml` in `wyrd-company/t3code-client` on npmjs.com (replacing any prior `publish.yml` trusted-publisher entry). The npm organization owner (`boblangley`) must complete this trusted-publisher update before merging the release-chain adoption or before the first automatic release on `main` runs. A Feature's first publication creates its GHCR package with the workflow token; check that an anonymous client can read it, and an organization owner sets it public if it is not.
 
-    The Release workflow sets the public client ID of the `wyrd-ci` GitHub App. Use a private key from that App for `WYRD_CI_APP_PRIVATE_KEY`.
-    The App needs Contents write. Publish requires an Intentional release record
-    whose commit is on main. A tag ruleset allowing only the App to create
-    `t3code-lib@*`, `t3code-cli@*`, `t3code-mcp@*`, `t3c-docs@*`, `t3mcp-docs@*` records enforces that release
-    authority.
+    The Version workflow sets the public client ID of the `wyrd-ci` GitHub App. Use a private key from that App for `WYRD_CI_APP_PRIVATE_KEY`. The App needs Contents write. Release requires an Intentional release record whose commit is on main. A tag ruleset allowing only the App to create `t3code-lib@*`, `t3code-cli@*`, `t3code-mcp@*`, `t3c-docs@*`, `t3mcp-docs@*` records enforces that release authority.
   documentation-and-homebrew-finalization: |
     The CLI/MCP code records, product docs records and manual runs publish `docs/user` to wyrd.foo
     (see publication). Everything under `docs/user` is published, and assets are listed in

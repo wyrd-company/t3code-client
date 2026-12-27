@@ -101,6 +101,7 @@ jobs:
           persist-credentials: false
           sparse-checkout: |
             .github/actions/intentional-release
+            scripts/release
       - name: Checkout the tap's default branch
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -124,13 +125,28 @@ jobs:
           fi
           staged_formula="$RUNNER_TEMP/homebrew-formula/${FORMULA##*/}"
           if [[ -f "$FORMULA" ]]; then
-            newer_version="$(bash "$GITHUB_WORKSPACE/.github/actions/intentional-release/publish/newer-release.sh" formula-newer "$FORMULA" "$staged_formula" "${VERSION:-}")"
-            if [[ -n "$newer_version" ]]; then
-              message="Leaving $FORMULA at version $newer_version: it is newer than the staged formula for $RELEASE."
-              echo "::notice::$message"
-              printf '%s\n\n' "$message" >>"${GITHUB_STEP_SUMMARY:-/dev/null}"
-              exit 0
-            fi
+            decision="$(bash "$GITHUB_WORKSPACE/scripts/release/check-homebrew-formula.sh" "$FORMULA" "$staged_formula" "${VERSION:-}")"
+            case "$decision" in
+              skip-newer\ *)
+                newer_version="${decision#skip-newer }"
+                message="Leaving $FORMULA at version $newer_version: it is newer than the staged formula for $RELEASE."
+                echo "::notice::$message"
+                printf '%s\n\n' "$message" >>"${GITHUB_STEP_SUMMARY:-/dev/null}"
+                exit 0
+                ;;
+              skip-equal\ *)
+                same_version="${decision#skip-equal }"
+                message="Leaving $FORMULA at version $same_version: tap formula checksum already matches the staged formula for $RELEASE."
+                echo "::notice::$message"
+                printf '%s\n\n' "$message" >>"${GITHUB_STEP_SUMMARY:-/dev/null}"
+                exit 0
+                ;;
+              update) ;;
+              *)
+                echo "::error::Unexpected Homebrew formula check result: $decision"
+                exit 1
+                ;;
+            esac
           fi
           install -D -m 0644 -- "$staged_formula" "$FORMULA"
           git add -- "$FORMULA"
