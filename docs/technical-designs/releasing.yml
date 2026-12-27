@@ -198,35 +198,20 @@ proposed-design:
     5. Review and update t3c and t3code-mcp as
        [tool-scope](tool-scope.yml) `upstream-updates` defines.
   recovery-and-verification: |
-    - Release failed before its atomic push: fix main and dispatch again with the
-      reviewed expected record set. No request tag needs deletion.
-    - Tap update failed after npm publication: open the **Publish** run named
-      for the CLI record. The **Release** summary links to the **Publish** runs.
-      **Publish Homebrew formula** reports download, byte verification and push
-      failures as job failures. Re-run that job from the same **Publish** run to
-      reuse the immutable record and its package artifact. The job checks out
-      current tap main again, including after a rejected non-fast-forward push.
-      In the CLI, set `publish_run_id` to the numeric ID from the run URL:
-
-      ```bash
-      job_id="$(gh run view "$publish_run_id" --json jobs --jq \
-        '.jobs[] | select(.name == "Publish Homebrew formula") | .databaseId')"
-      gh run rerun --job "$job_id"
-      ```
-
-      If GitHub no longer retains the package artifact or allows the job rerun,
-      dispatch **Publish** with `--ref main` and pass the same annotated CLI
-      record as `ref` with `publish-package=true`. This uses main's workflow
-      and the record's package source. **Release** consumes intents, so recovery
-      starts from the existing release record.
-    - Publish failed: rerun Publish for the same record. Existing artifacts must
-      match; different bytes fail. If no run was created, dispatch package recovery
-      explicitly without deleting or replacing the release record:
-
-      ```bash
-      gh workflow run publish.yml --ref main \
-        -f ref=t3code-lib@0.3.0 -f publish-package=true
-      ```
+    - Release failed before tagging (`version.yml`): fix main and let `version.yml`
+      run again. No release tag was created.
+    - Release step failed after tagging (build, smoke test, npm publish, Homebrew
+      tap update, docs hook or GitHub Release publication): open the **Release**
+      run for that release and re-run its failed jobs (`gh run rerun --failed
+      "$release_run_id"` or `gh run rerun --job "$job_id"`). Only the failed jobs
+      and downstream jobs run again, reusing the verified staged files on the
+      draft GitHub Release.
+    - Release run was not started or its run artifacts expired: dispatch
+      **Release** at the release's first version tag (`--ref "$release_tag"`)
+      with the `release` and `plan` inputs, or run **Abandon release**
+      (`abandon.yml`) with that tag to clear the in-flight mark and draft before
+      cutting a new release.
+    - Docs-only recovery: dispatch `publish-docs.yml` with `-f ref=<tag>`.
     - Missing baseline at a nonzero version: stop and recover authoritative history.
       The ephemeral baseline check accepts only missing zero-version units.
 
