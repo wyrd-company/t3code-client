@@ -1,0 +1,35 @@
+name: Render Homebrew formula
+description: Render Formula/t3c.rb from the staged @wyrd-company/t3code-cli npm tarball.
+inputs:
+  release:
+    description: Staging GitHub Release tag
+    required: true
+  version:
+    description: Bare version of the t3code-cli release unit
+    required: true
+  output:
+    description: Path to write the rendered Homebrew formula to
+    required: true
+  npm-directory:
+    description: Directory holding the staged npm tarballs and intentional-release-npm.json
+    required: true
+runs:
+  using: composite
+  steps:
+    - name: Render formula
+      shell: bash
+      env:
+        VERSION: ${{ inputs.version }}
+        OUTPUT: ${{ inputs.output }}
+        NPM_DIRECTORY: ${{ inputs.npm-directory }}
+      run: |
+        set -euo pipefail
+        manifest="$NPM_DIRECTORY/intentional-release-npm.json"
+        tarball_file="$(jq -r '(.packages // .)[] | select(.name == "@wyrd-company/t3code-cli") | .file' "$manifest")"
+        if [[ -z "$tarball_file" ]]; then
+          echo "::error::@wyrd-company/t3code-cli not found in $manifest"
+          exit 1
+        fi
+        tarball="$NPM_DIRECTORY/$tarball_file"
+        url="https://registry.npmjs.org/@wyrd-company/t3code-cli/-/t3code-cli-${VERSION}.tgz"
+        python3 scripts/release/render-homebrew.py "$tarball" "$url" "$OUTPUT"
