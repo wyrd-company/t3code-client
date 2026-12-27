@@ -1,0 +1,74 @@
+name: Publish docs
+run-name: Publish docs ${{ inputs.ref || github.ref_name }}
+
+on:
+  workflow_call:
+    inputs:
+      ref:
+        type: string
+    secrets:
+      WYRD_TOOLS_DOCS_PUBLISHER_APP_ID:
+        required: true
+      WYRD_TOOLS_DOCS_PUBLISHER_PRIVATE_KEY:
+        required: true
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Tag or commit to publish
+        required: true
+        type: string
+      feature:
+        description: Feature a product on the front page
+        type: boolean
+        default: false
+      feature-product:
+        description: The product key to feature; empty when the repo has one product
+        type: string
+        default: ""
+      feature-days:
+        description: How long the feature lasts, in days
+        type: string
+        default: "14"
+      feature-reason:
+        description: For example "New MCP server"; default "New release"
+        type: string
+        default: ""
+
+permissions: {}
+
+concurrency:
+  group: publish-t3code-client-docs
+  cancel-in-progress: false
+  queue: max
+
+jobs:
+  ensure-product-releases:
+    name: Ensure public product GitHub Releases
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref || github.ref_name }}
+          persist-credentials: false
+      - name: Ensure product code-tag Releases are public
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash scripts/release/ensure-product-releases.sh docs/user/docs.yml
+
+  docs:
+    name: Publish documentation to wyrd.foo
+    needs: ensure-product-releases
+    permissions:
+      contents: read
+    uses: wyrd-company/wyrd.foo/.github/workflows/publish-docs.yml@5b0c4d53299c778e83426e0946274ba715447f92 # v2
+    with:
+      ref: ${{ inputs.ref || github.ref_name }}
+      feature: ${{ inputs.feature || false }}
+      feature-product: ${{ inputs.feature-product || '' }}
+      feature-days: ${{ inputs.feature-days || '14' }}
+      feature-reason: ${{ inputs.feature-reason || '' }}
+    secrets:
+      WYRD_TOOLS_DOCS_PUBLISHER_APP_ID: ${{ secrets.WYRD_TOOLS_DOCS_PUBLISHER_APP_ID }}
+      WYRD_TOOLS_DOCS_PUBLISHER_PRIVATE_KEY: ${{ secrets.WYRD_TOOLS_DOCS_PUBLISHER_PRIVATE_KEY }}

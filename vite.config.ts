@@ -13,7 +13,12 @@ export default defineConfig({
   fmt: {
     ignorePatterns: [
       "**/.t3-live/**",
+      ".github/actions/intentional-release/**",
+      ".github/actions/intentional/**",
+      ".github/intentional/**",
+      ".github/workflows/**",
       ".intentional/**",
+      ".toha.json",
       ".tmp/**",
       "CHANGELOG.md",
       "**/dist/**",
@@ -26,6 +31,7 @@ export default defineConfig({
   lint: {
     ignorePatterns: [
       "**/.t3-live/**",
+      ".github/actions/intentional-release/**",
       "**/dist/**",
       "node_modules",
       "pnpm-lock.yaml",

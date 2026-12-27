@@ -1,0 +1,38 @@
+name: Build and pack npm package
+description: Build the selected workspace package and pack it into output-directory.
+inputs:
+  release-unit:
+    description: Intentional release unit ID to build (t3code-lib, t3code-cli, or t3code-mcp)
+    required: true
+  version:
+    description: Version of the release unit
+    required: true
+  output-directory:
+    description: Existing directory to write the npm tarball to
+    required: true
+runs:
+  using: composite
+  steps:
+    - name: Setup Vite+
+      uses: voidzero-dev/setup-vp@18364cd6654b7cbd8e66ce9e864c858e19681f28 # v1.23.1
+      with:
+        node-version: "26"
+        cache: true
+        cache-prune: false
+        run-install: true
+
+    - name: Build and pack package
+      shell: bash
+      env:
+        UNIT: ${{ inputs.release-unit }}
+        VERSION: ${{ inputs.version }}
+        OUTPUT_DIRECTORY: ${{ inputs.output-directory }}
+      run: |
+        set -euo pipefail
+        pnpm --filter "@wyrd-company/${UNIT}..." run build
+        tarball="$(scripts/release/verify-package.sh "$UNIT" "$OUTPUT_DIRECTORY")"
+        actual_version="$(tar -xOf "$tarball" package/package.json | node -e 'const fs = require("node:fs"); process.stdout.write(JSON.parse(fs.readFileSync(0, "utf8")).version);')"
+        if [[ "$actual_version" != "$VERSION" ]]; then
+          echo "::error::Packed ${UNIT} version ${actual_version} does not match release version ${VERSION}."
+          exit 1
+        fi

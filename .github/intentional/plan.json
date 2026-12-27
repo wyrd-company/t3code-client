@@ -1,0 +1,110 @@
+{
+  "targets": {
+    "npm-t3code-cli": {
+      "kind": "npm",
+      "release_unit": "t3code-cli",
+      "follows": [
+        "npm-t3code-lib"
+      ],
+      "consumer_path": {
+        "packages": [
+          "@wyrd-company/t3code-cli"
+        ],
+        "registry": "https://registry.npmjs.org"
+      }
+    },
+    "npm-t3code-lib": {
+      "kind": "npm",
+      "release_unit": "t3code-lib",
+      "follows": [],
+      "consumer_path": {
+        "packages": [
+          "@wyrd-company/t3code-lib"
+        ],
+        "registry": "https://registry.npmjs.org"
+      }
+    },
+    "npm-t3code-mcp": {
+      "kind": "npm",
+      "release_unit": "t3code-mcp",
+      "follows": [
+        "npm-t3code-lib"
+      ],
+      "consumer_path": {
+        "packages": [
+          "@wyrd-company/t3code-mcp"
+        ],
+        "registry": "https://registry.npmjs.org"
+      }
+    },
+    "homebrew": {
+      "kind": "homebrew",
+      "release_unit": "t3code-cli",
+      "follows": [
+        "npm-t3code-cli"
+      ],
+      "consumer_path": {
+        "path": "Formula/t3c.rb",
+        "repository": "wyrd-company/homebrew-tools"
+      }
+    }
+  },
+  "hooks": {
+    "t3c-product-docs": {
+      "release_unit": "t3code-cli",
+      "follows": [
+        "npm-t3code-cli",
+        "npm-t3code-lib",
+        "npm-t3code-mcp",
+        "homebrew"
+      ],
+      "tag_input": "ref"
+    },
+    "t3mcp-product-docs": {
+      "release_unit": "t3code-mcp",
+      "follows": [
+        "npm-t3code-cli",
+        "npm-t3code-lib",
+        "npm-t3code-mcp",
+        "homebrew"
+      ],
+      "tag_input": "ref"
+    },
+    "t3c-docs": {
+      "release_unit": "t3c-docs",
+      "follows": [
+        "npm-t3code-cli",
+        "npm-t3code-lib",
+        "npm-t3code-mcp",
+        "homebrew"
+      ],
+      "tag_input": "ref"
+    },
+    "t3mcp-docs": {
+      "release_unit": "t3mcp-docs",
+      "follows": [
+        "npm-t3code-cli",
+        "npm-t3code-lib",
+        "npm-t3code-mcp",
+        "homebrew"
+      ],
+      "tag_input": "ref"
+    }
+  },
+  "environments": [],
+  "workflows": {
+    "built": "build.yml",
+    "smoked:npm-t3code-cli": "smoke.yml",
+    "smoked:npm-t3code-lib": "smoke.yml",
+    "smoked:npm-t3code-mcp": "smoke.yml",
+    "smoked:homebrew": "smoke.yml",
+    "published:npm-t3code-cli": "publish-npm.yml",
+    "published:npm-t3code-lib": "publish-npm.yml",
+    "published:npm-t3code-mcp": "publish-npm.yml",
+    "published:homebrew": "publish-homebrew.yml",
+    "ran:t3c-product-docs": "publish-docs.yml",
+    "ran:t3mcp-product-docs": "publish-docs.yml",
+    "ran:t3c-docs": "publish-docs.yml",
+    "ran:t3mcp-docs": "publish-docs.yml"
+  }
+}
