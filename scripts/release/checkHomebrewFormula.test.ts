@@ -77,4 +77,14 @@ describe("check-homebrew-formula.sh", () => {
     expect(missing.status, missing.stderr).toBe(0);
     expect(missing.stdout.trim()).toBe("update");
   });
+
+  it("fails closed when an existing formula version cannot be established reliably", () => {
+    const handEdited = formula("0.3.5", shaA).replace(
+      '  license "MIT"\n',
+      '  version("0.3.5")\n  license "MIT"\n',
+    );
+    const res = runCheck(handEdited, formula("0.3.5", shaB), "0.3.5");
+    expect(res.status).toBe(1);
+    expect(res.stderr).toContain("Could not reliably determine the version");
+  });
 });

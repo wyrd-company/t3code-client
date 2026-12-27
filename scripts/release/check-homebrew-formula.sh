@@ -9,6 +9,7 @@
 #   - newer tap version -> prints "skip-newer <existing-version>" and exits 0
 #   - equal tap version with matching sha256 -> prints "skip-equal <version>" and exits 0
 #   - equal tap version with differing or missing sha256 -> prints error and exits 1
+#   - existing tap formula whose version cannot be established reliably -> prints error and exits 1
 #
 # Usage: check-homebrew-formula.sh <existing-formula> <staged-formula> [staged-version]
 set -euo pipefail
@@ -189,22 +190,33 @@ const existing = parseFormula(readFileSync(existingPath, "utf8"));
 const staged = parseFormula(readFileSync(stagedPath, "utf8"));
 const stagedVersion = staged.version ?? (stagedVersionArg ? parseSemVer(stagedVersionArg) : null);
 
-if (existing.version && stagedVersion) {
-  const cmp = compareSemVer(existing.version, stagedVersion);
-  if (cmp > 0) {
-    console.log(`skip-newer ${existing.version.raw}`);
-    process.exit(0);
+if (!existing.version) {
+  console.error(
+    `::error::Could not reliably determine the version of existing tap formula ${existingPath}.`,
+  );
+  process.exit(1);
+}
+if (!stagedVersion) {
+  console.error(
+    `::error::Could not reliably determine the version of staged formula ${stagedPath}.`,
+  );
+  process.exit(1);
+}
+
+const cmp = compareSemVer(existing.version, stagedVersion);
+if (cmp > 0) {
+  console.log(`skip-newer ${existing.version.raw}`);
+  process.exit(0);
+}
+if (cmp === 0) {
+  if (!existing.sha256 || !staged.sha256 || existing.sha256 !== staged.sha256) {
+    console.error(
+      `::error::Tap formula ${existingPath} at version ${existing.version.raw} has sha256 ${existing.sha256 ?? "<missing>"}, which differs from staged sha256 ${staged.sha256 ?? "<missing>"}.`,
+    );
+    process.exit(1);
   }
-  if (cmp === 0) {
-    if (!existing.sha256 || !staged.sha256 || existing.sha256 !== staged.sha256) {
-      console.error(
-        `::error::Tap formula ${existingPath} at version ${existing.version.raw} has sha256 ${existing.sha256 ?? "<missing>"}, which differs from staged sha256 ${staged.sha256 ?? "<missing>"}.`,
-      );
-      process.exit(1);
-    }
-    console.log(`skip-equal ${existing.version.raw}`);
-    process.exit(0);
-  }
+  console.log(`skip-equal ${existing.version.raw}`);
+  process.exit(0);
 }
 
 console.log("update");

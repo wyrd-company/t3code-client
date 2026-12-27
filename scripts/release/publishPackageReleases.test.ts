@@ -26,7 +26,14 @@ function sha256(content: string): string {
   return NodeCrypto.createHash("sha256").update(content).digest("hex");
 }
 
-function createFixture(initialReleases: Record<string, ReleaseState>) {
+interface FixtureOptions {
+  corruptUploads?: Record<string, string>;
+}
+
+function createFixture(
+  initialReleases: Record<string, ReleaseState>,
+  options: FixtureOptions = {},
+) {
   const root = NodeFS.mkdtempSync(NodePath.join(NodeOS.tmpdir(), "t3c-pkg-releases-"));
   directories.push(root);
 
@@ -76,6 +83,7 @@ import * as path from "node:path";
 
 const statePath = ${JSON.stringify(statePath)};
 const logPath = ${JSON.stringify(logPath)};
+const corruptUploads = ${JSON.stringify(options.corruptUploads ?? {})};
 const args = process.argv.slice(2);
 fs.appendFileSync(logPath, args.join(" ") + "\\n");
 
@@ -157,7 +165,9 @@ if (sub === "create") {
     assets: {},
   };
   if (assetPath) {
-    state[tag].assets[path.basename(assetPath)] = fs.readFileSync(assetPath, "utf8");
+    const assetName = path.basename(assetPath);
+    state[tag].assets[assetName] =
+      assetName in corruptUploads ? corruptUploads[assetName] : fs.readFileSync(assetPath, "utf8");
   }
   save();
   process.exit(0);
@@ -171,7 +181,9 @@ if (sub === "upload") {
     process.stderr.write(\`release \${tag} not found\\n\`);
     process.exit(1);
   }
-  rel.assets[path.basename(assetPath)] = fs.readFileSync(assetPath, "utf8");
+  const assetName = path.basename(assetPath);
+  rel.assets[assetName] =
+    assetName in corruptUploads ? corruptUploads[assetName] : fs.readFileSync(assetPath, "utf8");
   save();
   process.exit(0);
 }
@@ -380,6 +392,50 @@ describe("publish-package-releases.sh + publish-notes.sh", () => {
     expect(res.status).toBe(1);
     expect(res.stderr).toContain("wyrd-company-t3code-lib-0.13.1.tgz");
     expect(res.stderr).toContain("expected");
+  });
+
+  it("fails closed when post-upload checksum verification detects corrupted uploaded bytes", () => {
+    const fixture = createFixture(
+      {
+        "t3c-docs@0.4.16": {
+          isDraft: true,
+          assets: {
+            "wyrd-company-t3code-lib-0.13.1.tgz": libBytes,
+            "wyrd-company-t3code-cli-0.3.5.tgz": cliBytes,
+            "wyrd-company-t3code-mcp-0.3.3.tgz": mcpBytes,
+            "t3c.rb": formulaBytes,
+          },
+        },
+        "t3code-cli@0.3.5": {
+          isDraft: false,
+          latest: true,
+          assets: {},
+        },
+      },
+      {
+        corruptUploads: {
+          "wyrd-company-t3code-cli-0.3.5.tgz": "corrupted-uploaded-bytes",
+        },
+      },
+    );
+
+    const res = runScript(
+      fixture,
+      "scripts/release/publish-package-releases.sh",
+      "t3c-docs@0.4.16",
+      combinedPlan,
+      combinedStaged,
+    );
+    expect(res.status).toBe(1);
+    expect(res.stderr).toContain(
+      "Uploaded asset wyrd-company-t3code-cli-0.3.5.tgz on GitHub Release t3code-cli@0.3.5",
+    );
+    expect(res.stderr).toContain("expected");
+    expect(fixture.readState()["t3c-docs@0.4.16"]?.isDraft).toBe(true);
+    expect(fixture.readState()["t3c-docs@0.4.16"]?.assets).toHaveProperty(
+      "wyrd-company-t3code-cli-0.3.5.tgz",
+      cliBytes,
+    );
   });
 
   it("retains the staging package's own tarball when the staging tag is a package tag", () => {
