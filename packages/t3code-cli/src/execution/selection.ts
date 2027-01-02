@@ -13,6 +13,7 @@ import {
   type T3Client,
 } from "@wyrd-company/t3code-lib";
 import { parseModelOptions, resolveModelOptions, type ModelOptionInput } from "./modelOptions.ts";
+import { SafePreconditionError } from "../errors.ts";
 import type { ServerProvider } from "./providerCatalog.ts";
 
 export interface DispatchOptions extends ModelOptionInput {
@@ -50,7 +51,7 @@ export function validateDispatchOptions(options: DispatchOptions): void {
   if (options.messageId !== undefined && options.commandId === undefined)
     throw new T3PreconditionError("--message-id requires --command-id.");
   if (options.freshContext && options.thread === undefined)
-    throw new T3PreconditionError("--fresh-context requires --thread.");
+    throw new SafePreconditionError("--fresh-context requires --thread.");
   if (options.thread !== undefined && options.threadId !== undefined)
     throw new T3PreconditionError("--thread-id conflicts with --thread.");
   if (options.project !== undefined && options.projectPath !== undefined)
