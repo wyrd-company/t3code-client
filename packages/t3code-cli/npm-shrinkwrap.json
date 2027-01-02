@@ -1,12 +1,12 @@
 {
   "name": "@wyrd-company/t3code-cli",
-  "version": "0.3.5",
+  "version": "0.3.6",
   "lockfileVersion": 3,
   "requires": true,
   "packages": {
     "": {
       "name": "@wyrd-company/t3code-cli",
-      "version": "0.3.5",
+      "version": "0.3.6",
       "dependencies": {
         "@wyrd-company/t3code-lib": "0.13.1",
         "commander": "^15.0.0",
