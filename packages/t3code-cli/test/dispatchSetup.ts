@@ -66,6 +66,9 @@ export function setup() {
   const getProject = vi.spyOn(client.projects, "get").mockResolvedValue(project);
   vi.spyOn(client.projects, "ensureScratch").mockResolvedValue({ projectId: project.id });
   const getThread = vi.spyOn(client.threads, "get").mockResolvedValue(existing);
+  const detail = vi.spyOn(client.threads, "detail").mockResolvedValue({
+    projection: { messages: [] },
+  } as unknown as Awaited<ReturnType<typeof client.threads.detail>>);
   const pendingRequests = vi.spyOn(client.threads, "pendingRequests").mockResolvedValue([]);
   const create = vi.spyOn(client.threads, "create").mockResolvedValue(existing);
   const update = vi.spyOn(client.threads, "update").mockResolvedValue();
@@ -88,6 +91,7 @@ export function setup() {
     settings,
     getProject,
     getThread,
+    detail,
     pendingRequests,
     create,
     update,

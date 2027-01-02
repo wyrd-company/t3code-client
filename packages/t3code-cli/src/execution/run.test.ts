@@ -198,31 +198,38 @@ it("renders specific actionable exit-2 messages for --fresh-context refusals in 
         error: { code: "precondition", message: "--fresh-context requires --thread." },
       });
   }
-  vi.mocked(dispatchPrompt).mockRejectedValueOnce(
-    new SafePreconditionError(
-      "The selected server does not advertise freshContext. It cannot start a fresh session.",
-    ),
-  );
-  const capOut: string[] = [];
-  const capErr: string[] = [];
-  const capExit = await main(
-    ["thread", "send", "sample-thread", "prompt", "--fresh-context", "--json"],
-    surface,
-    { stdout: (s) => capOut.push(s), stderr: (s) => capErr.push(s) },
-    handlers,
-  );
-  expect(capExit).toBe(2);
-  expect(capErr.join("")).toBe(
-    "t3c: The selected server does not advertise freshContext. It cannot start a fresh session.\n",
-  );
-  expect(JSON.parse(capOut.join(""))).toMatchObject({
-    exitCode: 2,
-    error: {
-      code: "precondition",
-      message:
-        "The selected server does not advertise freshContext. It cannot start a fresh session.",
-    },
-  });
+  for (const [message] of [
+    ["The selected server does not advertise freshContext. It cannot start a fresh session."],
+    [
+      "Cannot start a fresh session while the thread has a pending request. Respond to or interrupt the active run first.",
+    ],
+  ] as const) {
+    for (const json of [false, true]) {
+      vi.mocked(dispatchPrompt).mockRejectedValueOnce(new SafePreconditionError(message));
+      const out: string[] = [];
+      const err: string[] = [];
+      const exit = await main(
+        [
+          "thread",
+          "send",
+          "sample-thread",
+          "prompt",
+          "--fresh-context",
+          ...(json ? ["--json"] : []),
+        ],
+        surface,
+        { stdout: (s) => out.push(s), stderr: (s) => err.push(s) },
+        handlers,
+      );
+      expect(exit).toBe(2);
+      expect(err.join("")).toBe(`t3c: ${message}\n`);
+      if (json)
+        expect(JSON.parse(out.join(""))).toMatchObject({
+          exitCode: 2,
+          error: { code: "precondition", message },
+        });
+    }
+  }
 });
 it.each([false, true])(
   "retains known ids after a dispatch/follow failure (wait %j)",
