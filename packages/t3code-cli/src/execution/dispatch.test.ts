@@ -12,6 +12,7 @@ import {
   type TurnHandle,
 } from "@wyrd-company/t3code-lib";
 import { closeDispatchClients, setup } from "../../test/dispatchSetup.ts";
+import { exitCodeFor, failureFor, SafePreconditionError } from "../errors.ts";
 import { dispatchPrompt, dispatchedRunId } from "./dispatch.ts";
 import type { FollowTarget } from "./followTarget.ts";
 
@@ -74,6 +75,7 @@ it("unqualified continuation preserves the existing model and mode", async () =>
   const fixture = setup();
   await dispatchPrompt(fixture.invocation, "next prompt", { thread: fixture.existing.id });
   expect(fixture.environment).not.toHaveBeenCalled();
+  expect(fixture.pendingRequests).not.toHaveBeenCalled();
   expect(fixture.start).toHaveBeenCalledExactlyOnceWith({
     threadId: fixture.existing.id,
     text: "next prompt",
@@ -88,6 +90,7 @@ it("continuation with freshContext verifies server capability and forwards fresh
     freshContext: true,
   });
   expect(fixture.environment).toHaveBeenCalledOnce();
+  expect(fixture.pendingRequests).toHaveBeenCalledExactlyOnceWith(fixture.existing.id);
   expect(fixture.start).toHaveBeenCalledExactlyOnceWith({
     threadId: fixture.existing.id,
     text: "next prompt",
@@ -102,14 +105,22 @@ it.each([undefined, {}, { freshContext: false }])(
       ReturnType<typeof fixture.client.server.environment>
     >);
     const known = vi.fn();
-    await expect(
-      dispatchPrompt(
+    let caught: unknown;
+    try {
+      await dispatchPrompt(
         fixture.invocation,
         "next prompt",
         { thread: fixture.existing.id, freshContext: true, title: "Ignored" },
         known,
-      ),
-    ).rejects.toBeInstanceOf(T3PreconditionError);
+      );
+    } catch (error) {
+      caught = error;
+    }
+    expect(caught).toBeInstanceOf(SafePreconditionError);
+    expect(exitCodeFor(caught, fixture.invocation.errorContext)).toBe(2);
+    expect(failureFor(caught, fixture.invocation.errorContext).message).toBe(
+      "The selected server does not advertise freshContext. It cannot start a fresh session.",
+    );
     expect(fixture.environment).toHaveBeenCalledOnce();
     expect(fixture.config).not.toHaveBeenCalled();
     expect(fixture.getThread).not.toHaveBeenCalled();
@@ -118,12 +129,49 @@ it.each([undefined, {}, { freshContext: false }])(
     expect(known).not.toHaveBeenCalled();
   },
 );
+it("refuses freshContext when the thread has a pending request without mutating the thread", async () => {
+  const fixture = setup();
+  fixture.pendingRequests.mockResolvedValue([
+    { requestId: "req-1", kind: "user-input" },
+  ] as unknown as Awaited<ReturnType<typeof fixture.client.threads.pendingRequests>>);
+  const known = vi.fn();
+  let caught: unknown;
+  try {
+    await dispatchPrompt(
+      fixture.invocation,
+      "next prompt",
+      { thread: fixture.existing.id, freshContext: true, title: "Ignored" },
+      known,
+    );
+  } catch (error) {
+    caught = error;
+  }
+  expect(caught).toBeInstanceOf(SafePreconditionError);
+  expect(exitCodeFor(caught, fixture.invocation.errorContext)).toBe(2);
+  expect(failureFor(caught, fixture.invocation.errorContext).message).toBe(
+    "Cannot start a fresh session while the thread has a pending request. Respond to or interrupt the active run first.",
+  );
+  expect(fixture.pendingRequests).toHaveBeenCalledExactlyOnceWith(fixture.existing.id);
+  expect(fixture.update).not.toHaveBeenCalled();
+  expect(fixture.start).not.toHaveBeenCalled();
+  expect(known).not.toHaveBeenCalled();
+});
 it("refuses freshContext when creating a new thread before any server call", async () => {
   const fixture = setup();
   const known = vi.fn();
-  await expect(
-    dispatchPrompt(fixture.invocation, "sample prompt", { freshContext: true }, known),
-  ).rejects.toBeInstanceOf(T3PreconditionError);
+  let caught: unknown;
+  try {
+    await dispatchPrompt(fixture.invocation, "sample prompt", { freshContext: true }, known);
+  } catch (error) {
+    caught = error;
+  }
+  expect(caught).toBeInstanceOf(SafePreconditionError);
+  expect(exitCodeFor(caught, "local")).toBe(2);
+  expect(failureFor(caught, "local").message).toBe("--fresh-context requires --thread.");
+  // Plain T3PreconditionError remains redacted.
+  expect(failureFor(new T3PreconditionError("internal detail"), "local").message).toBe(
+    "Invalid command input or profile selection.",
+  );
   expect(fixture.session).not.toHaveBeenCalled();
   expect(fixture.environment).not.toHaveBeenCalled();
   expect(fixture.create).not.toHaveBeenCalled();

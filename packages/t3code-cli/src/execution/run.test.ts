@@ -15,6 +15,7 @@ import { createInvocation } from "../context.ts";
 import { Output, emptyExecution } from "../output.ts";
 import { main } from "../main.ts";
 import type { CommandSurface } from "../registration.ts";
+import { SafePreconditionError } from "../errors.ts";
 import { dispatchHandler } from "./run.ts";
 import { threadStartHandler } from "./threadStart.ts";
 import { threadSendHandler } from "./threadSend.ts";
@@ -167,6 +168,61 @@ it("run rejects --fresh-context without --thread before reading prompt or dispat
   ).rejects.toBeInstanceOf(T3PreconditionError);
   expect(readPrompt).not.toHaveBeenCalled();
   expect(dispatchPrompt).not.toHaveBeenCalled();
+});
+it("renders specific actionable exit-2 messages for --fresh-context refusals in text and JSON", async () => {
+  const surface = JSON.parse(
+    await NodeFSP.readFile(
+      new URL("../../../../docs/specifications/command-line.cli.json", import.meta.url),
+      "utf8",
+    ),
+  ) as CommandSurface;
+  const f = setup();
+  const handlers = {
+    run: dispatchHandler("run", f.follower),
+    "thread send": threadSendHandler(f.follower),
+  };
+  for (const json of [false, true]) {
+    const stdout: string[] = [];
+    const stderr: string[] = [];
+    const exit = await main(
+      ["run", "prompt", "--fresh-context", ...(json ? ["--json"] : [])],
+      surface,
+      { stdout: (s) => stdout.push(s), stderr: (s) => stderr.push(s) },
+      handlers,
+    );
+    expect(exit).toBe(2);
+    expect(stderr.join("")).toBe("t3c: --fresh-context requires --thread.\n");
+    if (json)
+      expect(JSON.parse(stdout.join(""))).toMatchObject({
+        exitCode: 2,
+        error: { code: "precondition", message: "--fresh-context requires --thread." },
+      });
+  }
+  vi.mocked(dispatchPrompt).mockRejectedValueOnce(
+    new SafePreconditionError(
+      "The selected server does not advertise freshContext. It cannot start a fresh session.",
+    ),
+  );
+  const capOut: string[] = [];
+  const capErr: string[] = [];
+  const capExit = await main(
+    ["thread", "send", "sample-thread", "prompt", "--fresh-context", "--json"],
+    surface,
+    { stdout: (s) => capOut.push(s), stderr: (s) => capErr.push(s) },
+    handlers,
+  );
+  expect(capExit).toBe(2);
+  expect(capErr.join("")).toBe(
+    "t3c: The selected server does not advertise freshContext. It cannot start a fresh session.\n",
+  );
+  expect(JSON.parse(capOut.join(""))).toMatchObject({
+    exitCode: 2,
+    error: {
+      code: "precondition",
+      message:
+        "The selected server does not advertise freshContext. It cannot start a fresh session.",
+    },
+  });
 });
 it.each([false, true])(
   "retains known ids after a dispatch/follow failure (wait %j)",

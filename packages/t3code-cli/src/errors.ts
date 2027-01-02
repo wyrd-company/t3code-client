@@ -18,6 +18,9 @@ import { ConfigurationError } from "./settings/load.ts";
 
 export class UnimplementedCommandError extends Error {}
 
+/** Fixed, CLI-authored precondition failure safe to print directly to users. */
+export class SafePreconditionError extends T3PreconditionError {}
+
 /** An accepted command was replayed with a different message ID. */
 export class DispatchIdConflictError extends T3PreconditionError {
   constructor() {
@@ -113,7 +116,9 @@ export function failureFor(cause: unknown, context: ErrorContext = "connection")
           ? "Pairing session could not be renewed. Run t3c auth pair --renewable with a new pairing link."
           : error instanceof T3AuthError && error.reason === "pairing_renewal_conflict"
             ? "Profile credentials changed during renewal. Retry the command."
-            : error instanceof T3VaultCredentialError || error instanceof ConfigurationError
+            : error instanceof T3VaultCredentialError ||
+                error instanceof ConfigurationError ||
+                error instanceof SafePreconditionError
               ? error.message
               : refusedWorkspaceMove
                 ? "The server refused the workspace move. Check that the thread is idle and the destination is available."

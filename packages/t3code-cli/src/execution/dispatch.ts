@@ -17,7 +17,7 @@ import {
 import type { SignalScope } from "./signals.ts";
 import type { Invocation } from "../context.ts";
 import type { FollowTarget } from "./followTarget.ts";
-import { DispatchIdConflictError } from "../errors.ts";
+import { DispatchIdConflictError, SafePreconditionError } from "../errors.ts";
 import {
   missingResource,
   selectModel,
@@ -58,7 +58,7 @@ export async function dispatchPrompt(
   if (options.freshContext) {
     const { capabilities } = await preflight(client.server.environment());
     if (capabilities?.freshContext !== true)
-      throw new T3PreconditionError(
+      throw new SafePreconditionError(
         "The selected server does not advertise freshContext. It cannot start a fresh session.",
       );
   }
@@ -68,6 +68,13 @@ export async function dispatchPrompt(
       ? undefined
       : await preflight(client.threads.get(threadId(options.thread)));
   if (options.thread !== undefined && !existing) throw missingResource("thread");
+  if (existing !== undefined && options.freshContext) {
+    const openRequests = await preflight(client.threads.pendingRequests(existing.id));
+    if (openRequests.length > 0)
+      throw new SafePreconditionError(
+        "Cannot start a fresh session while the thread has a pending request. Respond to or interrupt the active run first.",
+      );
+  }
   const project =
     existing === undefined
       ? await preflight(selectProject(client, options))
