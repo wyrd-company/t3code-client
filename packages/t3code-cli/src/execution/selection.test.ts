@@ -114,6 +114,7 @@ it.each([
   { worktree: true, branch: " " },
   { modelOption: ["missing-separator"] },
   { modelOption: ["key=value", "key=other"] },
+  { freshContext: true },
 ])("rejects invalid flags before resource calls: %j", (options) => {
   expect(() => validateDispatchOptions(options)).toThrow(T3PreconditionError);
 });
@@ -121,6 +122,7 @@ it.each([
   { worktree: true, branch: "sample-branch", startFromOrigin: false },
   { existingWorktree: "/sample-worktree" },
   { thread: "t", modelOption: ["key=value"], clearModelOptions: true },
+  { thread: "t", freshContext: true },
 ])("accepts workspace and model option selections: %j", (options) => {
   expect(() => validateDispatchOptions(options)).not.toThrow();
 });

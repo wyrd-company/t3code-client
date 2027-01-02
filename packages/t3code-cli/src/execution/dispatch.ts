@@ -55,6 +55,13 @@ export async function dispatchPrompt(
       body: undefined,
     });
   ensureScopes(grantedScopes(session), ["orchestration:read", "orchestration:operate"]);
+  if (options.freshContext) {
+    const { capabilities } = await preflight(client.server.environment());
+    if (capabilities?.freshContext !== true)
+      throw new T3PreconditionError(
+        "The selected server does not advertise freshContext. It cannot start a fresh session.",
+      );
+  }
   const config = await preflight(client.server.getConfig());
   const existing =
     options.thread === undefined
@@ -112,6 +119,7 @@ export async function dispatchPrompt(
       ...commandIdentity,
       ...messageIdentity,
       ...mode,
+      ...(options.freshContext ? { freshContext: true } : {}),
       ...(options.provider === undefined &&
       options.model === undefined &&
       !changesModelOptions(options)
