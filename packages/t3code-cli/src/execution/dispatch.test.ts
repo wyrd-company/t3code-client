@@ -152,10 +152,73 @@ it("refuses freshContext when the thread has a pending request without mutating 
     "Cannot start a fresh session while the thread has a pending request. Respond to or interrupt the active run first.",
   );
   expect(fixture.pendingRequests).toHaveBeenCalledExactlyOnceWith(fixture.existing.id);
+  expect(fixture.detail).not.toHaveBeenCalled();
   expect(fixture.update).not.toHaveBeenCalled();
   expect(fixture.start).not.toHaveBeenCalled();
   expect(known).not.toHaveBeenCalled();
 });
+it("refuses a new --command-id freshContext send when the thread has a pending request", async () => {
+  const fixture = setup();
+  fixture.pendingRequests.mockResolvedValue([
+    { requestId: "req-1", kind: "user-input" },
+  ] as unknown as Awaited<ReturnType<typeof fixture.client.threads.pendingRequests>>);
+  fixture.detail.mockResolvedValue({
+    projection: { messages: [{ id: "earlier-command" }] },
+  } as unknown as Awaited<ReturnType<typeof fixture.client.threads.detail>>);
+  const known = vi.fn();
+  let caught: unknown;
+  try {
+    await dispatchPrompt(
+      fixture.invocation,
+      "next prompt",
+      { thread: fixture.existing.id, commandId: "brand-new-command", freshContext: true },
+      known,
+    );
+  } catch (error) {
+    caught = error;
+  }
+  expect(caught).toBeInstanceOf(SafePreconditionError);
+  expect(exitCodeFor(caught, fixture.invocation.errorContext)).toBe(2);
+  expect(failureFor(caught, fixture.invocation.errorContext).message).toBe(
+    "Cannot start a fresh session while the thread has a pending request. Respond to or interrupt the active run first.",
+  );
+  expect(fixture.detail).toHaveBeenCalledExactlyOnceWith(fixture.existing.id);
+  expect(fixture.start).not.toHaveBeenCalled();
+  expect(known).not.toHaveBeenCalled();
+});
+it.each([
+  { commandId: "retry-cmd", storedId: "retry-cmd" },
+  { commandId: "retry-cmd", messageId: "retry-msg", storedId: "retry-msg" },
+])(
+  "allows retrying an accepted freshContext command while its run has a pending request: %j",
+  async ({ commandId: retryCommandId, messageId: retryMessageId, storedId }) => {
+    const fixture = setup();
+    fixture.pendingRequests.mockResolvedValue([
+      { requestId: "req-1", kind: "user-input" },
+    ] as unknown as Awaited<ReturnType<typeof fixture.client.threads.pendingRequests>>);
+    fixture.detail.mockResolvedValue({
+      projection: { messages: [{ id: storedId }] },
+    } as unknown as Awaited<ReturnType<typeof fixture.client.threads.detail>>);
+    fixture.start.mockResolvedValue({
+      ...fixture.turn,
+      messageId: storedId as typeof fixture.turn.messageId,
+    });
+    const target = await dispatchPrompt(fixture.invocation, "next prompt", {
+      thread: fixture.existing.id,
+      commandId: retryCommandId,
+      ...(retryMessageId === undefined ? {} : { messageId: retryMessageId }),
+      freshContext: true,
+    });
+    expect(fixture.start).toHaveBeenCalledExactlyOnceWith({
+      threadId: fixture.existing.id,
+      text: "next prompt",
+      commandId: retryCommandId,
+      messageId: storedId,
+      freshContext: true,
+    });
+    expect(target.threadId).toBe(fixture.existing.id);
+  },
+);
 it("refuses freshContext when creating a new thread before any server call", async () => {
   const fixture = setup();
   const known = vi.fn();

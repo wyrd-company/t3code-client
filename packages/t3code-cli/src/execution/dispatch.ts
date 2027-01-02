@@ -68,12 +68,22 @@ export async function dispatchPrompt(
       ? undefined
       : await preflight(client.threads.get(threadId(options.thread)));
   if (options.thread !== undefined && !existing) throw missingResource("thread");
+  const command = options.commandId?.trim();
+  // Keep omitted IDs stable when the caller supplies a retry key.
+  const message = options.messageId?.trim() ?? command;
   if (existing !== undefined && options.freshContext) {
     const openRequests = await preflight(client.threads.pendingRequests(existing.id));
-    if (openRequests.length > 0)
-      throw new SafePreconditionError(
-        "Cannot start a fresh session while the thread has a pending request. Respond to or interrupt the active run first.",
-      );
+    if (openRequests.length > 0) {
+      const isAcceptedRetry =
+        message !== undefined &&
+        (await preflight(client.threads.detail(existing.id))).projection.messages.some(
+          (candidate) => candidate.id === message,
+        );
+      if (!isAcceptedRetry)
+        throw new SafePreconditionError(
+          "Cannot start a fresh session while the thread has a pending request. Respond to or interrupt the active run first.",
+        );
+    }
   }
   const project =
     existing === undefined
@@ -103,9 +113,6 @@ export async function dispatchPrompt(
   const sentMode = options.mode ?? serverMode;
   const runtimeMode = sentMode ?? null;
   const mode = sentMode === undefined ? {} : { runtimeMode: sentMode };
-  const command = options.commandId?.trim();
-  // Keep omitted IDs stable when the caller supplies a retry key.
-  const message = options.messageId?.trim() ?? command;
   const messageIdentity = message === undefined ? {} : { messageId: messageId(message) };
   const commandIdentity = command === undefined ? {} : { commandId: commandId(command) };
   if (signals?.interrupted) throw new T3InterruptedError("Operation interrupted.");
