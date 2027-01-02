@@ -112,6 +112,8 @@ t3c run --thread <thread-id> 'Put the colors in alphabetical order.'
 Blue, red, and yellow.
 ```
 
+Pass `--fresh-context` to `t3c run --thread` or `t3c thread send` to start a new provider session inside the same thread without prior model context while keeping the visible transcript.
+
 Now let's list the projects and threads on the server:
 
 ```sh

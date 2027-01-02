@@ -59,6 +59,9 @@ export function setup() {
       },
     ],
   } as unknown as Awaited<ReturnType<typeof client.server.getConfig>>);
+  const environment = vi.spyOn(client.server, "environment").mockResolvedValue({
+    capabilities: { freshContext: true },
+  } as unknown as Awaited<ReturnType<typeof client.server.environment>>);
   const settings = vi.spyOn(client.server, "getSettings").mockResolvedValue({});
   const getProject = vi.spyOn(client.projects, "get").mockResolvedValue(project);
   vi.spyOn(client.projects, "ensureScratch").mockResolvedValue({ projectId: project.id });
@@ -80,6 +83,7 @@ export function setup() {
     existing,
     session,
     config,
+    environment,
     settings,
     getProject,
     getThread,

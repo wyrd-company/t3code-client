@@ -32,6 +32,7 @@ export interface DispatchOptions extends ModelOptionInput {
   threadId?: string;
   commandId?: string;
   messageId?: string;
+  freshContext?: boolean;
   promptFile?: string;
   wait?: boolean;
 }
@@ -48,6 +49,8 @@ export function missingResource(kind: string): T3NotFoundError {
 export function validateDispatchOptions(options: DispatchOptions): void {
   if (options.messageId !== undefined && options.commandId === undefined)
     throw new T3PreconditionError("--message-id requires --command-id.");
+  if (options.freshContext && options.thread === undefined)
+    throw new T3PreconditionError("--fresh-context requires --thread.");
   if (options.thread !== undefined && options.threadId !== undefined)
     throw new T3PreconditionError("--thread-id conflicts with --thread.");
   if (options.project !== undefined && options.projectPath !== undefined)

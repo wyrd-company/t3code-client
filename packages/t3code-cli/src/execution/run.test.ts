@@ -5,7 +5,12 @@
 import * as NodeFSP from "node:fs/promises";
 import { Command } from "commander";
 import { afterEach, expect, it, vi } from "vite-plus/test";
-import { T3ConnectionError, runId, type TurnHandle } from "@wyrd-company/t3code-lib";
+import {
+  T3ConnectionError,
+  T3PreconditionError,
+  runId,
+  type TurnHandle,
+} from "@wyrd-company/t3code-lib";
 import { createInvocation } from "../context.ts";
 import { Output, emptyExecution } from "../output.ts";
 import { main } from "../main.ts";
@@ -143,6 +148,25 @@ it("thread send takes its own positional prompt and default interrupt policy", a
   );
   expect(f.followPolicy).toHaveBeenCalledWith({}, "interrupt");
   expect(f.stdout.join("")).toBe("SAMPLE\n");
+});
+it("thread send forwards freshContext to dispatchPrompt", async () => {
+  const f = setup({ freshContext: true });
+  await threadSendHandler(f.follower)(["sample-thread", "next prompt"], f.command, f.invocation);
+  expect(dispatchPrompt).toHaveBeenCalledWith(
+    f.invocation,
+    "prompt text",
+    expect.objectContaining({ thread: "sample-thread", freshContext: true }),
+    expect.any(Function),
+    expect.objectContaining({ close: expect.any(Function) }),
+  );
+});
+it("run rejects --fresh-context without --thread before reading prompt or dispatching", async () => {
+  const f = setup({ freshContext: true });
+  await expect(
+    dispatchHandler("run", f.follower)(["prompt"], f.command, f.invocation),
+  ).rejects.toBeInstanceOf(T3PreconditionError);
+  expect(readPrompt).not.toHaveBeenCalled();
+  expect(dispatchPrompt).not.toHaveBeenCalled();
 });
 it.each([false, true])(
   "retains known ids after a dispatch/follow failure (wait %j)",

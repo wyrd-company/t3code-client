@@ -7,6 +7,7 @@ import {
   T3ConnectionError,
   T3NotFoundError,
   T3AuthError,
+  T3PreconditionError,
   runId,
   type TurnHandle,
 } from "@wyrd-company/t3code-lib";
@@ -72,12 +73,63 @@ it("continuation retains project/workspace and applies selected model, mode and 
 it("unqualified continuation preserves the existing model and mode", async () => {
   const fixture = setup();
   await dispatchPrompt(fixture.invocation, "next prompt", { thread: fixture.existing.id });
+  expect(fixture.environment).not.toHaveBeenCalled();
   expect(fixture.start).toHaveBeenCalledExactlyOnceWith({
     threadId: fixture.existing.id,
     text: "next prompt",
   });
   expect(fixture.update).not.toHaveBeenCalled();
   expect(fixture.settings).not.toHaveBeenCalled();
+});
+it("continuation with freshContext verifies server capability and forwards freshContext: true", async () => {
+  const fixture = setup();
+  await dispatchPrompt(fixture.invocation, "next prompt", {
+    thread: fixture.existing.id,
+    freshContext: true,
+  });
+  expect(fixture.environment).toHaveBeenCalledOnce();
+  expect(fixture.start).toHaveBeenCalledExactlyOnceWith({
+    threadId: fixture.existing.id,
+    text: "next prompt",
+    freshContext: true,
+  });
+});
+it.each([undefined, {}, { freshContext: false }])(
+  "refuses freshContext when server capabilities are %j without mutating the thread",
+  async (capabilities) => {
+    const fixture = setup();
+    fixture.environment.mockResolvedValue({ capabilities } as unknown as Awaited<
+      ReturnType<typeof fixture.client.server.environment>
+    >);
+    const known = vi.fn();
+    await expect(
+      dispatchPrompt(
+        fixture.invocation,
+        "next prompt",
+        { thread: fixture.existing.id, freshContext: true, title: "Ignored" },
+        known,
+      ),
+    ).rejects.toBeInstanceOf(T3PreconditionError);
+    expect(fixture.environment).toHaveBeenCalledOnce();
+    expect(fixture.config).not.toHaveBeenCalled();
+    expect(fixture.getThread).not.toHaveBeenCalled();
+    expect(fixture.update).not.toHaveBeenCalled();
+    expect(fixture.start).not.toHaveBeenCalled();
+    expect(known).not.toHaveBeenCalled();
+  },
+);
+it("refuses freshContext when creating a new thread before any server call", async () => {
+  const fixture = setup();
+  const known = vi.fn();
+  await expect(
+    dispatchPrompt(fixture.invocation, "sample prompt", { freshContext: true }, known),
+  ).rejects.toBeInstanceOf(T3PreconditionError);
+  expect(fixture.session).not.toHaveBeenCalled();
+  expect(fixture.environment).not.toHaveBeenCalled();
+  expect(fixture.create).not.toHaveBeenCalled();
+  expect(fixture.launch).not.toHaveBeenCalled();
+  expect(fixture.start).not.toHaveBeenCalled();
+  expect(known).not.toHaveBeenCalled();
 });
 it.each([undefined, "sample-base"])(
   "launches worktree with initial message and exact linked run (base %j)",

@@ -72,7 +72,7 @@ it.each([["run"], ["thread", "start"]])(
     expect(plain.options).not.toHaveProperty("clearModelOptions");
   },
 );
-it("thread send accepts model option controls only", async () => {
+it("thread send accepts model option controls and fresh-context", async () => {
   const parsed = await parse([
     "thread",
     "send",
@@ -81,8 +81,15 @@ it("thread send accepts model option controls only", async () => {
     "--model-option",
     "first=one",
     "--clear-model-options",
+    "--fresh-context",
   ]);
-  expect(parsed.options).toMatchObject({ modelOption: ["first=one"], clearModelOptions: true });
+  expect(parsed.options).toMatchObject({
+    modelOption: ["first=one"],
+    clearModelOptions: true,
+    freshContext: true,
+  });
+  const plain = await parse(["thread", "send", "sample-thread", "prompt"]);
+  expect(plain.options).not.toHaveProperty("freshContext");
   for (const flag of [
     "--worktree",
     "--existing-worktree=/x",
@@ -90,6 +97,15 @@ it("thread send accepts model option controls only", async () => {
     "--no-start-from-origin",
   ])
     expect((await parse(["thread", "send", "sample-thread", "prompt", flag])).exit).toBe(2);
+});
+it("run accepts --fresh-context with --thread and omits it when absent", async () => {
+  const withFresh = await parse(["run", "prompt", "--thread", "sample-thread", "--fresh-context"]);
+  expect(withFresh.exit).toBe(0);
+  expect(withFresh.options).toMatchObject({ thread: "sample-thread", freshContext: true });
+  const withoutFresh = await parse(["run", "prompt", "--thread", "sample-thread"]);
+  expect(withoutFresh.exit).toBe(0);
+  expect(withoutFresh.options).not.toHaveProperty("freshContext");
+  expect((await parse(["thread", "start", "prompt", "--fresh-context"])).exit).toBe(2);
 });
 it.each([
   ["--existing-worktree", "/x", "--worktree"],
